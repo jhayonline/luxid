@@ -16,3 +16,12 @@ end
 function Relations.new()
     return setmetatable({ parents = {}, loaded = setmetatable({}, { __mode = "k" }) }, Relations)
 end
+
+function Relations:register(name, model, query, owner_key)
+    assert(not models[name], "duplicate model: " .. name)
+    models[name] = query
+
+    local function check_name(relation)
+        Database.identifier(relation)
+end
+end
