@@ -29,3 +29,11 @@ local function base64_lines(value)
     end
     return table.concat(lines, "\r\n")
 end
+
+local function safe_header(value, name, required)
+    if type(value) ~= "string" or (required and value == "") then
+        return nil, name .. " must be " .. (required and "a non-empty string" or "a string")
+    end
+    if value:find("[\r\n%z]") then return nil, name .. " cannot contain a line break or NUL byte" end
+    return value
+end
