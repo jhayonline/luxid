@@ -204,3 +204,14 @@ Database connection details are selected from `LUXID_DATABASE` and the matching 
 ## Email delivery errors
 
 `engine.mail.send` returns `true` after SMTP accepts the message or `nil, error` when validation, configuration, connection, TLS, authentication, or delivery fails. Check the returned error before returning an HTTP response.
+
+| Error text | Meaning | What to do |
+| --- | --- | --- |
+| `worker email requires libcurl with SMTP support` | The standalone worker could not load libcurl. | Install the system libcurl library with SMTP and TLS support on the worker host. |
+| `SMTP delivery failed: ...` | Libcurl could not send the message from the worker. | Check the detail in the worker log, including the SMTP host, credentials, timeout, or CA trust as applicable. |
+| `set MAIL_HOST to your SMTP server` | The SMTP hostname is not configured. | Add `MAIL_HOST` to `.env` or the server environment. |
+| `MAIL_FROM must be ...` | The sender address is missing or malformed. | Set `MAIL_FROM` to a bare email address without a display name. |
+| `to must be an email address or a non-empty list of addresses` / `to[N] must be ...` | A recipient is missing or malformed. | Pass one bare address or a non-empty list of bare addresses. |
+| `subject must be a non-empty string` / `subject cannot contain a line break` | The subject is missing, invalid, or contains header-injection characters. | Provide a non-empty subject without CR/LF or NUL. |
+| `provide a text body, an HTML body, or both` | The message has no body. | Supply `text`, `html`, or both. |
+| `MAIL_PORT must be an integer from 1 to 65535` | The configured SMTP port is invalid. | Set a valid TCP port; typical values are 587 (STARTTLS) and 465 (implicit TLS). |
