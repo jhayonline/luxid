@@ -239,3 +239,14 @@ function Todos.show(context)
     return context:json(present(todo))
 end
 ```
+
+Run `luxid gen request edit_todo` and replace `src/requests/edit_todo.lua` with this definition. Fields omitted from a PATCH remain unchanged.
+
+```lua
+local Validation = require("engine.validation.validation")
+
+return Validation.define({
+    title = { type = "string", max = 200 },
+    completed = { type = "boolean" },
+}, { partial = true })
+```
