@@ -612,3 +612,13 @@ curl -i http://127.0.0.1:8080/issues \
   -H 'Content-Type: application/json' \
   -d '{"title":"Fix the signup form"}'
 ```
+
+A successful request returns 201 and assigns the authenticated user as the author. Missing or invalid credentials return 401. The action reads the body after authentication, accepts a JSON object, and requires a nonblank title of at most 200 Unicode code points. Invalid JSON returns 400, an unsupported media type returns 415, and field validation errors return 422 with an `errors` object keyed by field name.
+
+### Editing an issue
+
+Send `PATCH /issues/:id` with the author’s bearer token and a JSON object containing `title`, `description`, or both. Omitted fields keep their current values. A supplied title must be nonblank and at most 200 Unicode code points. A description can be a string or JSON `null` to clear it. Unknown fields, including `author_id` and `status`, produce 422 and leave the issue unchanged. An empty object returns the current issue without an update. On success the response is 200 and includes the description when set. Another user receives 403.
+
+### Closing an issue
+
+Send `POST /issues/:id/close` with the author’s bearer token. The action calls `context:authorize("close", issue)`. The policy in `examples/issues/policy.lua` compares the authenticated user’s ID with the issue’s author ID. The action holds a row lock through authorization and the update so concurrent closes see the latest status.
