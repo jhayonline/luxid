@@ -4,6 +4,7 @@ local Schedule = {}
 
 local migration = [[local migration = {}
 
+---@param schema Luxid.Schema
 function migration.up(schema)
     schema:create_table("luxid_schedule_runs", function(columns)
         columns:string("name", 100):primary_key()
@@ -11,6 +12,7 @@ function migration.up(schema)
     end)
 end
 
+---@param schema Luxid.Schema
 function migration.down(schema)
     schema:drop_table("luxid_schedule_runs")
 end
@@ -76,6 +78,9 @@ local function enqueue(task, slot)
     end)
 end
 
+---@param tasks? Luxid.ScheduledJob[]
+---@param now? integer
+---@return integer
 function Schedule.run(tasks, now)
     if tasks == nil then
         local load, err = loadfile("src/schedule.lua")

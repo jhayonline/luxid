@@ -1,10 +1,13 @@
 local Database = require("engine.database.database")
 local identifier = Database.identifier
 
+---@class Luxid.Schema
 local Schema = {}
 Schema.__index = Schema
+---@class Luxid.Columns
 local Columns = {}
 Columns.__index = Columns
+---@class Luxid.Column
 local Column = {}
 Column.__index = Column
 
@@ -130,6 +133,7 @@ local function foreign_key(table_name, column)
     return sql
 end
 
+---@param define fun(columns: Luxid.Columns)
 function Schema:add_column(table_name, define)
     local columns = setmetatable({}, Columns)
     define(columns)
@@ -151,6 +155,7 @@ function Schema:drop_column(table_name, column, options)
     self.execute("ALTER TABLE " .. identifier(table_name) .. " DROP COLUMN " .. identifier(column))
 end
 
+---@param define fun(columns: Luxid.Columns)
 function Schema:create_table(name, define)
     local columns = setmetatable({}, Columns)
     define(columns)

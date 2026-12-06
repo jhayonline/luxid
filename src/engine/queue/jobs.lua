@@ -65,6 +65,10 @@ function Jobs.handler(name)
     return handler
 end
 
+---@param name string
+---@param payload? table
+---@param options? Luxid.JobOptions
+---@return integer
 function Jobs.push(name, payload, options)
     valid_name(name, "job name")
     options = options or {}
@@ -98,6 +102,7 @@ end
 function Jobs.install(migrations_dir)
     local source = [[local migration = {}
 
+---@param schema Luxid.Schema
 function migration.up(schema)
     schema:create_table("luxid_jobs", function(columns)
         columns:id()
@@ -117,6 +122,7 @@ function migration.up(schema)
     schema:create_index("luxid_jobs", { "reserved_at" }, { name = "index_luxid_jobs_reserved_at" })
 end
 
+---@param schema Luxid.Schema
 function migration.down(schema)
     schema:drop_index("index_luxid_jobs_reserved_at", "luxid_jobs")
     schema:drop_index("index_luxid_jobs_queue_available", "luxid_jobs")

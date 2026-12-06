@@ -160,6 +160,8 @@ local function tls(connection, host)
     if not session then error("SMTP TLS handshake failed: " .. tostring(err), 0) end
 end
 
+---@param options Luxid.MailMessage
+---@return boolean?, string?
 local function send(options)
     if type(options) ~= "table" then return nil, "mail.send expects a message table" end
 

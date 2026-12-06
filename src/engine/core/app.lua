@@ -7,6 +7,13 @@ local Validation = require("engine.validation.validation")
 local App = {}
 App.__index = App
 
+---@class Luxid.Context
+---@field params table<string, string>
+---@field query table<string, string|string[]>
+---@field user? Luxid.User
+---@field models? table<string, Luxid.Record>
+---@field request? Luxid.Request
+---@field current_token? string
 local Context = {}
 function Context:__index(key)
     if key ~= "query" then return Context[key] end
@@ -21,22 +28,27 @@ function Context:__index(key)
     return self.query
 end
 
+---@return Luxid.Response
 function Context:no_content()
     return { status = 204 }
 end
 
+---@return Luxid.Response
 function Context:json(body, status)
     return { status = status or 200, body = body }
 end
 
+---@return Luxid.Response
 function Context:json_array(items, status)
     return { status = status or 200, body = items, is_array = true }
 end
 
+---@return Luxid.Response
 function Context:json_page(page, items)
     return { status = 200, body = { data = items or page.data, next_cursor = page.next_cursor }, is_page = true }
 end
 
+---@return Luxid.Response
 function Context:download(data, filename)
     assert(type(data) == "string", "download data must be a string")
     assert(type(filename) == "string" and #filename <= 255 and filename:match("^[A-Za-z0-9_][A-Za-z0-9_.-]*$"),
@@ -44,6 +56,7 @@ function Context:download(data, filename)
     return { status = 200, body = data, download_name = filename }
 end
 
+---@return Luxid.Upload
 function Context:upload(name, options)
     assert(type(name) == "string" and name ~= "", "expected an upload field name")
     assert(options == nil or type(options) == "table", "expected upload options as a table")
@@ -185,6 +198,7 @@ local function dispatch(self, method, path, request)
     return run(route.handlers, context, method, path)
 end
 
+---@return Luxid.Response
 function App:dispatch(method, path, request)
     local cors = self.cors
     if cors and method == "OPTIONS" and request and request.cors_method then

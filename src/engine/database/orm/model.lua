@@ -26,6 +26,7 @@ end
 
 local integer = require("engine.validation.validation").integer
 
+---@return Luxid.Model<Luxid.Record>
 function Model.define(name, fields)
     assert(name:match("^[A-Z][A-Za-z0-9]*$"), "expected a model name such as Issue")
     local singular = name:gsub("(%l)(%u)", "%1_%2"):lower()

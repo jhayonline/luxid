@@ -7,6 +7,11 @@ function Test.client(app, client_ip)
     return setmetatable({ app = app, client_ip = client_ip }, Client)
 end
 
+---@generic T
+---@overload fun<T>(work: fun(fakes: Luxid.TestFakes): T): T
+---@param options table
+---@param work fun(fakes: Luxid.TestFakes): T
+---@return T
 function Test.with_fakes(options, work)
     return require("engine.testing.test_fakes").run(options, work)
 end
@@ -42,18 +47,22 @@ local function send(client, method, path, body, query)
     return client.app:dispatch(method, path, request)
 end
 
+---@return Luxid.Response
 function Client:get(path, query)
     return send(self, "GET", path, nil, query)
 end
 
+---@return Luxid.Response
 function Client:post(path, body, query)
     return send(self, "POST", path, body, query)
 end
 
+---@return Luxid.Response
 function Client:patch(path, body, query)
     return send(self, "PATCH", path, body, query)
 end
 
+---@return Luxid.Response
 function Client:delete(path, query)
     return send(self, "DELETE", path, nil, query)
 end

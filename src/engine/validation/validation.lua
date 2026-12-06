@@ -2,12 +2,18 @@ local NULL = require("engine.database.database").NULL
 local Rejection = require("engine.http.rejection")
 local reject = Rejection.raise
 local Validation = { is_response = Rejection.is_response }
+---@class Luxid.ValidationDefinition
+---@field rules Luxid.ValidationRules
+---@field options Luxid.ValidationOptions
 local Definition = {}
 
 local function supported(rule)
     return type(rule) == "table" and (rule.type == "string" or rule.type == "integer" or rule.type == "boolean")
 end
 
+---@param rules Luxid.ValidationRules
+---@param options? Luxid.ValidationOptions
+---@return Luxid.ValidationDefinition
 function Validation.define(rules, options)
     assert(type(rules) == "table", "expected a table of validation rules")
     assert(options == nil or type(options) == "table", "expected validation options as a table")
@@ -64,6 +70,10 @@ end
 
 Validation.text_length = length
 
+---@param context Luxid.Context
+---@param rules Luxid.ValidationRules|Luxid.ValidationDefinition
+---@param options? Luxid.ValidationOptions
+---@return table<string, any>
 function Validation.validate(context, rules, options)
     if getmetatable(rules) == Definition then
         options = options or rules.options
