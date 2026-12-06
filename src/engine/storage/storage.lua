@@ -93,3 +93,13 @@ local function fake_disk(disk)
     local storage = scope and scope.get("storage")
     return storage and storage:disk(disk)
 end
+
+function Disk:put(key, data)
+    assert(type(data) == "string", "storage data must be a string")
+    local parts = segments(key)
+    local fake = fake_disk(self)
+    if fake then return fake:put(key, data) end
+    local temp, err = temporary_name()
+    if not temp then return nil, err end
+    local folder, name = parent(self.root, parts, true)
+end
