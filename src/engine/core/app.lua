@@ -82,3 +82,12 @@ Context.validate = Validation.validate
 local function routes_for_method()
     return { exact = {}, dynamic = { children = {} }, shapes = {} }
 end
+
+local verbs = { "GET", "POST", "PATCH", "DELETE" }
+
+function App.new(options)
+    options = options or {}
+    local database = options.database or {}
+    require("engine.database.database").configure(database)
+    local environment = options.environment or os.getenv("LUXID_ENV") or "development"
+end
