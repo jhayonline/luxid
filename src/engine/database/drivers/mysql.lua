@@ -108,3 +108,16 @@ function Mysql.query(connection, null, sql, ...)
     end
     return rows_from_cursor(result)
 end
+
+local function options(database)
+    return {
+        host = os.getenv("MYSQLHOST") or "127.0.0.1",
+        port = tonumber(os.getenv("MYSQLPORT") or "3306"),
+        database = database or assert(os.getenv("MYSQLDATABASE"), "set MYSQLDATABASE for MySQL"),
+        user = os.getenv("MYSQLUSER") or os.getenv("USER") or "root",
+        password = os.getenv("MYSQLPASSWORD"),
+        charset = "utf8mb4",
+        pool_size = 10,
+        backlog = 20,
+    }
+end
