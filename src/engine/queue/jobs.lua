@@ -7,3 +7,11 @@ local function file_for(name)
         return "src/jobs/" .. name .. ".lua"
     end
 end
+
+function Jobs.generate(name)
+    local path = assert(file_for(name), "expected a job name such as send_receipt (lowercase letters, digits, and underscores)")
+    local project = require("engine.core.project")
+    local application = project.application_path()
+    local app = assert(io.open(application, "r"), "run luxid gen job from the application root")
+    app:close()
+end
