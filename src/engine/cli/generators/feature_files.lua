@@ -66,3 +66,14 @@ function Files.paths(name)
     local directory = "features/" .. name .. "/"
     return { model = directory .. "model.lua", controller = directory .. "controller.lua", test = directory .. "test.lua" }
 end
+
+function Files.module(path)
+    return (path:gsub("%.lua$", ""):gsub("/", "."))
+end
+
+local function read_file(path)
+    local file = assert(io.open(path, "rb"))
+    local source = assert(file:read("*a"))
+    assert(file:close())
+    return source
+end
