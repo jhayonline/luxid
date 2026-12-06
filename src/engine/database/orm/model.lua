@@ -166,5 +166,10 @@ function Model.define(name, fields)
         end
         self.id = nil
         return Database.mysql and rows.affected_rows > 0 or rows[1] ~= nil
+    end
+
+    relations:register(name, model, root, singular .. "_id")
+    return model
 end
-end
+
+return Model
