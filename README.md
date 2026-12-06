@@ -200,3 +200,11 @@ In a new table, use `columns:string("email"):unique()` for a unique column. Add 
 The issues example uses a PostgreSQL-backed model. Its controller declares `GET /issues/:id` and reads the matched segment from `context.params.id`. Each request receives its own parameter table. A literal segment takes priority when both routes match.
 
 Run these commands from the repository root. Use a local development database and a database user with permission to create tables. Install pgmoon 1.16 or later for your LuaJIT environment, plus LuaSocket for command-line use. SCRAM password authentication also needs a crypto provider supported by pgmoon. [pgmoon installation and dependencies](https://github.com/leafo/pgmoon#dependencies)
+
+```sh
+createdb luxid_dev
+./bin/luxid migrate
+luajit -e 'local Issue = require("examples.issues.model"); local issue = Issue:create({title = "First issue"}); print(issue.id, issue.title, issue.status)'
+```
+
+Run app commands from the application root. Use `luxid gen <thing>` to generate files, `luxid <action>` for everyday operations, and `luxid <area> <action>` for grouped operations such as jobs. Commands that need the app load `src/application.lua`. The checkout’s `src/application.lua` loads the issues example. Set `app.migrations_dir` to the directory containing the numbered migration files. New apps use `src/migrations`, and the issues example uses `examples/issues/migrations`.
