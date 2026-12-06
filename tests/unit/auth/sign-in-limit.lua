@@ -20,3 +20,10 @@ end
 for i = 1, 10 do assert(sign_in(first, "wrong").status == 401) end
 now = now + 12
 local limited = sign_in(first, "correct")
+assert(limited.status == 429 and limited.retry_after == 48 and checks == 10)
+assert(sign_in(second, "correct").status == 201 and checks == 11)
+now = now + 47
+assert(first:post("/tokens", {}).retry_after == 1)
+now = now + 1
+assert(sign_in(first, "correct").status == 201 and checks == 12)
+print("Sign-in rate limit checks passed")
