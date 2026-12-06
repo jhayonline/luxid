@@ -87,5 +87,19 @@ function Validation.validate(context, rules, options)
     for field, rule in pairs(rules) do
         assert(supported(rule), "unsupported validation type")
         local value = context.input[field]
+        if value == nil then
+            if rule.required and not partial then errors[field] = "Required" end
+        elseif rule.nullable and (value == NULL or value == context.request.json_null) then
+            result[field] = NULL
+        elseif rule.type == "integer" then
+            if not Validation.integer(value) then errors[field] = "Expected a 32-bit integer"
+            elseif rule.min and value < rule.min then errors[field] = "Too small"
+            elseif rule.max and value > rule.max then errors[field] = "Too large"
+            else result[field] = value end
+        elseif rule.type == "boolean" then
+            if type(value) == "boolean" then result[field] = value else errors[field] = "Expected a boolean" end
+        elseif type(value) ~= "string" then
+            errors[field] = "Expected a string"
+end
 end
 end
