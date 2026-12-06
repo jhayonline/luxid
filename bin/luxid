@@ -193,5 +193,14 @@ local function main()
         print("Created " .. path)
         print(string.format('Add rules and pass require("src.requests.%s") to context:validate().', action))
         return 0
+    elseif command == "factory" and count == 2 then
+        load_app_environment()
+        local path = require("engine.database.seeding.factory").generate(action)
+        print("Created " .. path)
+        print("Add default attributes, then use Model:factory():make() or Model:factory():create().")
+        return 0
+    elseif command == "seeder" and count == 2 then
+        load_app_environment()
+        local path = require("engine.database.seeding.seeder").generate(action)
 end
 end
