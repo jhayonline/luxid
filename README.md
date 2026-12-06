@@ -652,3 +652,16 @@ Pass request bodies as Lua objects and use `Test.NULL` for an explicit JSON null
 ### Fake mail, jobs, and storage
 
 Wrap an in-process request in `Test.with_fakes` to capture its side effects. For example, if `POST /orders` sends a confirmation, queues a receipt, and saves a file:
+
+```lua
+local Test = require("engine.testing.test")
+local client = Test.client()
+
+Test.with_fakes(function(fakes)
+    local response = client:post("/orders", { email = "buyer@example.test" })
+    assert(response.status == 201)
+    assert(fakes.mail.sent[1].to[1] == "buyer@example.test")
+    assert(fakes.jobs.pushed[1].name == "send_receipt")
+    assert(fakes.storage:disk():get("orders/confirmation.txt") ~= nil)
+end)
+```
