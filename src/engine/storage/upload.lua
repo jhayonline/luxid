@@ -8,5 +8,17 @@ local function parameters(value)
         local key, start = tail:match("^%s*;%s*([%w_*-]+)%s*=%s*()")
         if not key then return nil end
         key = key:lower()
+        if parsed[key] ~= nil then return nil end
+        tail = tail:sub(start)
+        local parameter
+        if tail:sub(1, 1) == '"' then
+            local chunks, index = {}, 2
+            while index <= #tail and tail:sub(index, index) ~= '"' do
+                local byte = tail:sub(index, index)
+                if byte == "\\" and index < #tail then
+                    index = index + 1
+end
+end
+end
 end
 end
