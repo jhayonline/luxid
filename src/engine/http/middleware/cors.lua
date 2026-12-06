@@ -73,7 +73,14 @@ local function merge_vary(current, additions)
             local key = name:lower()
             if name ~= "" and not seen[key] then
                 values[#values + 1], seen[key] = name, true
+            end
+        end
+    end
+    for _, name in ipairs(additions) do
+        if not seen[name:lower()] then values[#values + 1] = name end
+    end
+    return table.concat(values, ", ")
 end
-end
-end
-end
+
+local request_vary = { "Origin" }
+local preflight_vary = { "Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers" }
