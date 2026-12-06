@@ -148,3 +148,11 @@ function App:routes()
     end)
     return mounted
 end
+
+local function lookup(index, path)
+    if index then
+        local route = index.exact[path]
+        if route then return route end
+        return Path.lookup(index.dynamic, path)
+    end
+end
