@@ -192,3 +192,11 @@ function migration.down(schema)
     schema:drop_column("tasks", "owner_id")
 end
 ```
+
+In a new table, use `columns:string("email"):unique()` for a unique column. Add `{ on_delete = "cascade" }` as the third argument to `references` when child rows should be deleted with their parent.
+
+## Running the first controller
+
+The issues example uses a PostgreSQL-backed model. Its controller declares `GET /issues/:id` and reads the matched segment from `context.params.id`. Each request receives its own parameter table. A literal segment takes priority when both routes match.
+
+Run these commands from the repository root. Use a local development database and a database user with permission to create tables. Install pgmoon 1.16 or later for your LuaJIT environment, plus LuaSocket for command-line use. SCRAM password authentication also needs a crypto provider supported by pgmoon. [pgmoon installation and dependencies](https://github.com/leafo/pgmoon#dependencies)
