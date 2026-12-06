@@ -9,3 +9,15 @@ local pages = {
     { name = "first page", sql = select_page .. ' ORDER BY "id" DESC LIMIT $2', args = { "open", 21 } },
     { name = "later page", sql = select_page .. ' AND "id" < $2 ORDER BY "id" DESC LIMIT $3', args = { "open", 50000, 21 } },
 }
+
+local function measure(execute, stage)
+    for _, page in ipairs(pages) do
+        execute(page.sql, unpack(page.args))
+        local samples = {}
+        for sample = 1, 5 do
+            local plan = execute("EXPLAIN (ANALYZE, BUFFERS) " .. page.sql, unpack(page.args))
+            local lines = {}
+            for i, row in ipairs(plan) do lines[i] = row["QUERY PLAN"] end
+end
+end
+end
