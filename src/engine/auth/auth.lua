@@ -23,3 +23,10 @@ local function issue(user_id)
     ]], user_id, expires_at)
     return rows[1].token, expires_at
 end
+
+function Auth.issue(user_id)
+    local token = issue(user_id)
+    return token
+end
+
+local dummy_hash = "$argon2id$v=19$m=65536,t=2,p=1$zn45ct+R5fhrIJ1WvpDxXQ$qdenzY63Eq0Cuyvf6XF1vQij6SCuI63cm/YtODV8VkQ"
