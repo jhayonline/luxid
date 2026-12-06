@@ -127,3 +127,8 @@ local function compile(self, sql, ordering, maximum)
     end
     return sql, parameters
 end
+
+local function fetch(self)
+    local sql, parameters = compile(self, self.select_sql, self.ordering, self.maximum)
+    return Database.query(sql, unpack(parameters))
+end
