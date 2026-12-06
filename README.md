@@ -558,3 +558,14 @@ local page = Issue:where("status", "open")
 ```
 
 The response contains `data` and `next_cursor`. Pass the returned cursor unchanged to `GET /issues?after=<cursor>`. The last page has a JSON `null` cursor, and an empty page is `{"data":[],"next_cursor":null}`. Malformed or repeated cursors return 400. Newer inserts appear on a fresh first page and do not shift the boundary of an ongoing traversal.
+
+`paginate` applies its own order and limit, fetches one extra row to detect another page, and eager-loads only the returned records. The issues model declares `belongs_to("author", { model = "User", foreign_key = "author_id" })`. For a page with assigned authors, `:with("author")` fetches every distinct author in one additional query. Issues with no author return `nil` for the loaded relationship. Reading an unloaded relationship raises an error. The reverse `user:issues()` returns a lazy query scoped to that user’s ID. Load the related model modules at application startup so named relationships can resolve.
+
+A scoped query can also fetch one record, check for a match, or count matches:
+
+```lua
+local open = user:issues():where("status", "open")
+local newest = open:order_by("id", "desc"):first()
+local has_open_issues = open:exists()
+local open_count = open:count()
+```
