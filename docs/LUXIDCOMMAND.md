@@ -80,3 +80,17 @@ luxid test
 Run `luxid migrate` separately if the app has pending migrations.
 
 ## File generators
+
+Run generators from the app root. They write source files and migration files. Use `luxid migrate` separately to apply schema changes.
+
+### `luxid gen controller <name>`
+
+Scaffolds a controller, model, request test, and numbered create-table migration. Use a lowercase plural name such as `todos` or `project_tasks`. For `todos`, it creates `src/controllers/todos.lua`, `src/models/todos.lua`, `src/tests/todos.lua`, and a `create_todos` migration in the configured migrations directory.
+
+The generator mounts the controller at `/todos` in `src/application.lua`. Keep the final `return app` on its own line so Luxid can insert the mount. Add the model fields and columns, then run `luxid migrate` and `luxid test`.
+
+```sh
+luxid gen controller todos
+```
+
+### `luxid gen auth`
