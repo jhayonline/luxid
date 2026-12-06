@@ -14,3 +14,20 @@ Luxid combines a small request runtime with application-owned controllers, model
 - Migrations create or change the application's database schema.
 - Jobs are stored durably in the configured database and claimed by independent worker processes.
 - PostgreSQL and MySQL are server database options. SQLite is the default for new apps and is available for local development and tests.
+
+```mermaid
+flowchart TD
+    CLI[luxid CLI] -->|dev| SH[scripts/serve.sh]
+    SH --> OR[OpenResty worker]
+    OR --> APP[src/application.lua loaded at startup]
+    APP --> MOUNT[Mounted controller routers]
+    MOUNT --> MATCH[Prebuilt exact and dynamic route indexes]
+    MATCH --> CTX[Fresh context for request]
+    CTX --> MW[Middleware and controller handlers]
+    MW -->|Model calls| DB[engine.database.database]
+    DB --> PG[pgmoon / PostgreSQL]
+    DB --> MY[resty.mysql / MySQL]
+    DB --> SQ[SQLite FFI adapter]
+    MW --> RESP[Response table]
+    RESP --> JSON[engine.runtime.openresty encodes JSON]
+```
