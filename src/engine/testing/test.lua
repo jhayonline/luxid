@@ -32,6 +32,12 @@ local function send(client, method, path, body, query)
         json_null = Test.NULL,
         query = copy(query),
         read_json = function()
-end
-}
+            if type(body) ~= "table" or body == Test.NULL then return nil, 400, "Expected a JSON object" end
+            for key in pairs(body) do
+                if type(key) ~= "string" then return nil, 400, "Expected a JSON object" end
+            end
+            return copy(body)
+        end,
+    }
+    return client.app:dispatch(method, path, request)
 end
