@@ -63,3 +63,12 @@ function Issues.edit(context)
     return context:json(detail(issue))
   end)
 end
+
+function Issues.close(context)
+  return Issue:with_locked(context.params.id, function(issue)
+    if not issue then return context:json({ error = "Issue not found" }, 404) end
+    context:authorize("close", issue)
+    issue:close()
+    return context:json(summary(issue))
+  end)
+end
