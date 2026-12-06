@@ -143,5 +143,16 @@ function Disk:get(key)
     local buffer = ffi.new("char[?]", 65536)
     local chunks, failure = {}, nil
     while true do
-end
+        local size = tonumber(C.read(fd, buffer, 65536))
+        if size == 0 then break end
+        if size > 0 then
+            chunks[#chunks + 1] = ffi.string(buffer, size)
+        elseif ffi.errno() ~= 4 then
+            failure = detail("cannot read storage object")
+            break
+        end
+    end
+    C.close(fd)
+    if failure then return nil, failure end
+    return table.concat(chunks)
 end
