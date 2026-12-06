@@ -30,7 +30,11 @@ function Jobs.generate(name)
         local closed, close_error = file:close()
         assert(written and closed, write_error or close_error)
         if not app.migrations or #app.migrations == 0 then
-end
-end
-)
+            return Jobs.install(app.migrations_dir)
+        end
+    end)
+    if not ok and written_path then os.remove(written_path) end
+    ffi.C.close(lock)
+    if not ok then error(migration, 0) end
+    return path, migration, created
 end
