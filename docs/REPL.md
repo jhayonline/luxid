@@ -82,3 +82,13 @@ models.issues:where("status", "open"):first()
 ```
 
 Supported query operations include:
+
+- `:where(field, value)` for equality, or `:where(field, operator, value)` using `=`, `<>`, `!=`, `<`, `<=`, `>`, or `>=`.
+- `:order_by(field)` or `:order_by(field, "asc")` / `:order_by(field, "desc")`.
+- `:limit(number)` with a non-negative whole number.
+- `:select(field, ...)` to fetch only selected model fields.
+- `:with(relation)` to eager-load a declared `belongs_to` relation. Include its foreign-key field when using `:select`.
+- `:all()`, `:first()`, `:exists()`, and `:count()` to execute the query.
+- `:paginate({ per_page = 20, after = cursor })` for cursor pagination.
+
+Use `db.NULL` or `require("engine.database.orm.model").NULL` to filter for SQL `NULL`:
