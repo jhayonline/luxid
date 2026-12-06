@@ -20,3 +20,12 @@ function Tokens.revoke(context)
     auth.revoke_current(context)
     return context:no_content()
 end
+
+function Tokens.route()
+    local routes = Router.new()
+    routes:post("/", sign_in_limit(), Tokens.create)
+    routes:delete("/current", auth.required, Tokens.revoke)
+    return routes
+end
+
+return Tokens
