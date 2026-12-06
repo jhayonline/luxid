@@ -30,3 +30,12 @@ end
 
 return controller
 ]]
+
+local test = [[local Test = require("engine.testing.test")
+local client = Test.client()
+
+local response = client:get("/FEATURE")
+assert(response.status == 200, "GET /FEATURE: expected 200, got " .. tostring(response.status))
+assert(response.is_array and type(response.body) == "table" and next(response.body) == nil,
+    "GET /FEATURE: expected an empty array")
+]]
