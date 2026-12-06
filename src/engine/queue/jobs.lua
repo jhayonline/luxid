@@ -14,4 +14,11 @@ function Jobs.generate(name)
     local application = project.application_path()
     local app = assert(io.open(application, "r"), "run luxid gen job from the application root")
     app:close()
+    app = project.load()
+    assert(os.execute("mkdir -p src/jobs") == 0, "cannot create src/jobs")
+    local ffi = require("ffi")
+    ffi.cdef[[int open(const char *, int, ...); int flock(int, int); int close(int);]]
+    local lock = ffi.C.open("src/jobs", 0)
+    assert(lock >= 0, "cannot open src/jobs")
+    local written_path
 end
