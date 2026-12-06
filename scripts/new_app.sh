@@ -12,7 +12,7 @@ mkdir "./$name" || exit 1
 cd "./$name"
 cleanup() {
     rm -rf .luxid src
-    rm -f .gitignore
+    rm -f .gitignore README.md
     rm -f .env .env.example
     rmdir storage 2>/dev/null || :
     rmdir "../$name" 2>/dev/null || :
@@ -51,6 +51,10 @@ LUXID_DATABASE=sqlite
 LUXID_SQLITE_PATH=storage/development.sqlite3
 EOF
 cp .env.example .env
+{
+    printf '# %s\n' "$name"
+    cat "$root/resources/templates/README.md"
+} > README.md
 trap - EXIT HUP INT TERM
 printf 'Created %s\n' "$name"
 printf '%s\n' "Next steps:" "1. cd $name" "2. Run luxid doctor to check your setup." "3. Run luxid gen controller todos to generate a model, controller, test, and migration." "4. Run luxid dev to start the development server."

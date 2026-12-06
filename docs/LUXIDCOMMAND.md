@@ -34,7 +34,7 @@ Prints the active Luxid release. From an app root, it reports the bundled versio
 
 ### `luxid new <name>`
 
-Creates a new application directory with a bundled engine, a starter `src/application.lua`, `.env`, `.env.example`, and the source and storage directories. The default SQLite database path is `storage/development.sqlite3`. Pick a directory name such as `todo-api` or `tracker`. Luxid rejects an existing destination.
+Creates a new application directory with a bundled engine, a project `README.md`, a starter `src/application.lua`, `.env`, `.env.example`, and the source and storage directories. The README walks you through generating a controller and making your first request. The default SQLite database path is `storage/development.sqlite3`. Pick a directory name such as `todo-api` or `tracker`. Luxid rejects an existing destination.
 
 ```sh
 luxid new todo-api

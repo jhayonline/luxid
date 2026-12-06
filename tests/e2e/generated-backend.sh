@@ -7,6 +7,8 @@ trap 'rm -rf "$runtime"' EXIT
 cd "$runtime"
 "$root/bin/luxid" new tracker
 cd tracker
+rg -Fx '# tracker' README.md
+rg -Fx 'luxid migrate' README.md
 test ! -e engine && test ! -L engine
 test ! -e luxid && test ! -L luxid
 test -f .env && test -f .env.example
@@ -49,6 +51,7 @@ LUA
 luajit "$root/tests/unit/database/record-fields.lua"
 mkdir "$runtime/original"
 cp -R src "$runtime/original/"
+cp README.md "$runtime/original/"
 mkdir -p "$runtime/release/src"
 cp -R "$root/bin" "$root/scripts" "$root/config" "$root/resources" "$runtime/release/"
 cp -R "$root/src/engine" "$runtime/release/src/engine"
@@ -60,6 +63,7 @@ test "$("$root/bin/luxid" --version)" = "Luxid fixture.2"
 test "$("$root/bin/luxid" migrate)" = "0 migrations applied"
 "$root/bin/luxid" test
 diff -r src "$runtime/original/src"
+cmp README.md "$runtime/original/README.md"
 cd "$runtime"
 mkdir -p old-bundle/src old-bundle/.luxid/releases/bundled/engine
 cd old-bundle
