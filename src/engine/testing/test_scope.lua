@@ -10,3 +10,12 @@ end
 local function pack(...)
     return { n = select("#", ...), ... }
 end
+
+function Scope.run(fakes, work)
+    local owner = coroutine.running() or main
+    local previous = active[owner]
+    local services = {}
+    for name, fake in pairs(previous or {}) do services[name] = fake end
+    for name, fake in pairs(fakes) do services[name] = fake end
+    active[owner] = services
+end
