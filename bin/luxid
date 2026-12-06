@@ -302,8 +302,12 @@ local function main()
                 else
                     io.stderr:write("Usage: luxid jobs work [--once] [--queue <name>] [--sleep <seconds>]\n")
                     return 2
-end
-end
-end
-end
+                end
+            end
+            return require("engine.queue.worker").run(options)
+        end
+    end
+
+    local prune = command == "tokens" and action == "prune" and count == 2
+    local list = command == "routes" and count == 1
 end
