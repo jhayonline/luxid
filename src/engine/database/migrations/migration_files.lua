@@ -40,3 +40,8 @@ local function scan(path)
     table.sort(modules)
     return modules, latest
 end
+
+function Files.discover(path)
+    local modules = scan(directory(path))
+    return modules
+end
