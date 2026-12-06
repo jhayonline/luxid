@@ -38,3 +38,13 @@ assert(as_sam:patch(path, { description = Test.NULL }).status == 200)
 assert(Issue:find(id).description == nil)
 assert(client:get(path).body.title == "Changed by Sam")
 assert(client:get("/issues", { after = "invalid" }).status == 400)
+
+assert(as_sam:delete("/tokens/current").status == 204)
+assert(as_sam:post("/issues", { title = "Revoked" }).status == 401)
+assert(as_lee:post("/issues", { title = "Still active" }).status == 201)
+local expiring = client:post("/tokens", { email = "sam@example.test", password = password })
+assert(expiring.status == 201 and expiring.body.expires_at == issued_at + 2592000)
+local expiring_client = client:bearer(expiring.body.token)
+os.time = function() return expiring.body.expires_at - 1 end
+assert(expiring_client:post("/issues", { title = "Before expiry" }).status == 201)
+local count = Issue:count()
