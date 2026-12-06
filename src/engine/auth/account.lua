@@ -7,5 +7,11 @@ local function run()
         print("Created user " .. id)
     else
         auth.reset_password(arg[2], password)
+        print("Password reset")
+    end
 end
+local ok, err = pcall(run)
+if not ok then
+    io.stderr:write("luxid: ", tostring(err), "\n")
+    os.exit(1)
 end
