@@ -56,3 +56,14 @@ function Relations:read(record, name)
         error('load the relationship with :with("' .. name .. '")', 2)
     end
 end
+
+function Relations:load(name, records)
+    local relation = self.parents[name]
+    local ids, seen = {}, {}
+    for _, record in ipairs(records) do
+        local id = rawget(record, relation.key)
+        if id and not seen[id] then
+            ids[#ids + 1] = id
+end
+end
+end
