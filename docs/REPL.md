@@ -158,3 +158,15 @@ Luxid formats returned Lua tables as readable, indented key/value output. It lim
 The REPL evaluates each input line independently. It does not provide command history, tab completion, multiline editing, automatic transaction wrapping, or a database write confirmation prompt. A database write happens when its model method or SQL statement is executed.
 
 ## Common problems
+
+| Problem | What it means / what to do |
+| --- | --- |
+| `src/application.lua` cannot load | Fix its Lua error or missing module first. Run `luxid doctor` for runtime and database checks. |
+| `models` is empty | Add model files under `src/models/`, or load a model with `require`. |
+| A model load warning appears | The named model module raised an error while loading. Read that error; check its imports, model definition, and database configuration. |
+| `no such table` / `relation ... does not exist` | The selected database is missing a table. Run `luxid migrate` against the intended database. |
+| `connection refused` or authentication failure | Check `.env`, exported shell variables, and whether the configured database server is running and accepts those credentials. |
+| `unknown query column` | The field is not declared in that model. Check its model definition and spelling. |
+| `no such column` | The model/query expects a column absent from the database. Update and run the appropriate migration. |
+
+See [ERRORS.md](ERRORS.md) for the wider list of Luxid errors and suggested fixes.
