@@ -60,3 +60,16 @@ local function encode(response)
 end
 
 local OpenResty = {}
+
+function OpenResty.serve(app)
+    local request = { read_query = ngx.req.get_uri_args, read_json = read_json, read_uploads = read_uploads,
+        json_null = json.null, authorization = ngx.var.http_authorization }
+    local method, path = ngx.req.get_method(), ngx.var.uri
+    if app.cors then
+        request.origin = ngx.var.http_origin
+        if method == "OPTIONS" then
+            request.cors_method = ngx.var.http_access_control_request_method
+            request.cors_headers = ngx.var.http_access_control_request_headers
+end
+end
+end
