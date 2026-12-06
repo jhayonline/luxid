@@ -55,3 +55,9 @@ function Column:default(value)
     self.default_sql = "E'" .. value:gsub("\\", "\\\\"):gsub("'", "''") .. "'"
     return self
 end
+
+local function add(columns, name, sql_type)
+    local column = setmetatable({ name = identifier(name), raw_name = name, sql_type = sql_type }, Column)
+    columns[#columns + 1] = column
+    return column
+end
