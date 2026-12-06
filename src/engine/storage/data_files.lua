@@ -39,4 +39,10 @@ function Files.generate(directory, name, source)
     local closed = ffi.C.close(descriptor)
     local staged = written == #source and closed == 0
     local published = staged and ffi.C.link(temporary, path) == 0
+    os.remove(temporary)
+    assert(staged, "cannot write " .. path)
+    assert(published, "cannot create " .. path .. "; check whether the file already exists")
+    return path
 end
+
+return Files
