@@ -346,3 +346,14 @@ expect('DROP TABLE "users"')
 expect("DELETE FROM luxid_migrations WHERE name = $1", { author_migration })
 expect("COMMIT")
 assert(Migrations.run(modules, "down") == 1)
+
+local index_migration = "examples.issues.migrations.20261205_004_index_issue_status_id"
+local token_migration = "examples.issues.migrations.20261205_003_create_api_tokens"
+local all_modules = { name, author_migration, token_migration, index_migration }
+local previous = { { name = name }, { name = author_migration }, { name = token_migration } }
+history(previous)
+expect('CREATE INDEX "issues_status_id_idx" ON "issues" ("status", "id")')
+expect("INSERT INTO luxid_migrations (name) VALUES ($1)", { index_migration })
+expect("COMMIT")
+assert(Migrations.run(all_modules, "up") == 1)
+previous[4] = { name = index_migration }
