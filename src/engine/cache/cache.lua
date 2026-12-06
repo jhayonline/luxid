@@ -36,3 +36,9 @@ local function shared_dictionary()
     assert(dictionary, "shared cache is unavailable; use OpenResty with the luxid_cache shared dictionary")
     return dictionary
 end
+
+local function json_codec()
+    local ok, codec = pcall(require, "cjson.safe")
+    assert(ok, "shared cache requires OpenResty's cjson.safe module")
+    return codec
+end
