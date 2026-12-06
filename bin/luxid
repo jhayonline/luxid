@@ -22,6 +22,7 @@ local usage = [[Usage:
   luxid migrate [rollback]
   luxid seed [name]
   luxid upgrade <app-directory>
+  luxid update self
   luxid user create <email> <name>
   luxid user reset-password <email>
   luxid tokens prune
@@ -125,6 +126,24 @@ end
 local function main()
     package.path = cli_root() .. "/src/?.lua;./?.lua;./?/init.lua;" .. package.path
     Output = require("luxid.cli.output")
+    if arg[1] == "update" then
+        if arg[2] ~= "self" or #arg ~= 2 then return usage_error("Expected luxid update self.") end
+        local root = cli_root()
+        local file = assert(io.open(root .. "/src/luxid/VERSION"))
+        local current = assert(file:read("*l"))
+        file:close()
+        local base, installed = root:match("^(.*)/releases/([^/]+)$")
+        local bindir = arg[0]:match("^(.*)/luxid$")
+        if installed ~= current or not bindir or bindir == root .. "/bin" then
+            return usage_error("Self-update requires the installed Luxid launcher.", "the installer in docs/INSTALL.md")
+        end
+        local latest = require("luxid.cli.update").latest(current)
+        if not latest then
+            Output.line("Luxid " .. current .. " is up to date", "heading")
+            return 0
+        end
+        return run_script("update-self", latest, base, bindir)
+    end
     if arg[1] == "agent" and arg[2] == "mcp" and #arg == 3 then
         local ffi = require("ffi")
         ffi.cdef("int chdir(const char *);")
