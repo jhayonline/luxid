@@ -19,5 +19,10 @@ function Issues.index(context)
       :paginate({ after = context.query.after, per_page = 20 })
   local items = {}
   for index, issue in ipairs(page.data) do
-end
+    local item = summary(issue)
+    local author = issue.author
+    if author then item.author = { id = author.id, name = author.name } end
+    items[index] = item
+  end
+  return context:json_page(page, items)
 end
