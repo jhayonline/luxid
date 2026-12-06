@@ -548,3 +548,13 @@ After generating a controller, auth module, or migration, Luxid prints the files
 Rolling back the fifth issues migration drops sign-in credentials and preserves existing users and bearer tokens. Rolling back the fourth migration drops the listing index. Rolling back the author migration removes the author links and users table. Rolling back the initial migration drops the issues table and its rows.
 
 The `Issue` model supports `create`, `find`, and record-level `update`. The example’s `issue:close()` updates its status. To clear a nullable field explicitly, pass `Model.NULL`. Wrap related writes in `Database.transaction(function() ... end)` to share one connection in the calling coroutine and roll back the group on failure.
+
+`GET /issues` returns open issues ordered by descending integer ID, 20 per page:
+
+```lua
+local page = Issue:where("status", "open")
+    :with("author")
+    :paginate({ after = context.query.after, per_page = 20 })
+```
+
+The response contains `data` and `next_cursor`. Pass the returned cursor unchanged to `GET /issues?after=<cursor>`. The last page has a JSON `null` cursor, and an empty page is `{"data":[],"next_cursor":null}`. Malformed or repeated cursors return 400. Newer inserts appear on a fresh first page and do not shift the boundary of an ongoing traversal.
