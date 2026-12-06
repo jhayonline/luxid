@@ -36,5 +36,12 @@ local function upgrade()
     local legacy_paths = modern and {} or { "engine", cli }
     for _, path in ipairs(legacy_paths) do
         assert(exists(path) or exists(".luxid/legacy/" .. path), "missing app " .. path)
-end
+        if not managed(path) and exists(path) then
+            assert(os.execute("test ! -L " .. path) == 0 and not exists(".luxid/legacy/" .. path),
+                "unexpected app path: " .. path)
+        end
+    end
+    run("mkdir -p .luxid/releases")
+    local release_paths = { "bin", "scripts", "config", "resources", "src/engine" }
+    local current = ".luxid/current/"
 end
