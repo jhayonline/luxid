@@ -98,3 +98,9 @@ function App.new(options)
         database = database, environment = environment, dev = options.dev,
         cors = options.cors and require("engine.http.middleware.cors").new(options.cors) }, App)
 end
+
+function App:policy(model, rules)
+    assert(type(model) == "table" and type(rules) == "table", "expected a model and a policy")
+    assert(not self.policies[model], "policy already registered")
+    self.policies[model] = rules
+end
