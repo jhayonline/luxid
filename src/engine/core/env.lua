@@ -58,6 +58,16 @@ local function read(path)
         local content = trim(line)
         if content ~= "" and content:sub(1, 1) ~= "#" then
             local name, raw = content:match("^([A-Za-z_][A-Za-z0-9_]*)%s*=%s*(.*)$")
+            if not name then
+                file:close()
+                error(string.format("%s:%d: expected KEY=value", path, line_number), 0)
+            end
+            if seen[name] then
+                file:close()
+                error(string.format("%s:%d: duplicate environment variable %s", path, line_number, name), 0)
+            end
+            seen[name] = true
+            local value = value_from(raw, path, line_number)
 end
 end
 end
