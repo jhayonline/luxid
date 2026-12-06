@@ -98,5 +98,12 @@ function Model.define(name, fields)
     end
 
     local function find(id, sql)
+        if type(id) == "string" and id:match("^%-?%d+$") then id = tonumber(id) end
+        if not integer(id) then return nil end
+        local row = Database.query(sql, id)[1]
+        if row then return record.hydrate(row) end
+    end
+
+    function model:find(id)
 end
 end
