@@ -152,5 +152,13 @@ function Model.define(name, fields)
         end
         row = record.hydrate(assert(row, "record no longer exists"))
         for key in pairs(fields) do self[key] = row[key] end
+        return self
+    end
+
+    function model:delete()
+        assert(getmetatable(self) == record and self.id, "delete requires a loaded record with an id")
+        local rows
+        if Database.mysql then
+end
 end
 end
