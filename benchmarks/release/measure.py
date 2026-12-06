@@ -155,3 +155,10 @@ if __name__ == "__main__":
     parser.add_argument("--workload",choices=["public","writes","both"],default="both")
     parser.add_argument("--database",choices=["sqlite","postgres"],default="sqlite")
     parser.add_argument("--connections",type=int,nargs="+",default=[1,8,32,128,256])
+    parser.add_argument("--seconds",type=int,default=10)
+    parser.add_argument("--warmup",type=int,default=3)
+    parser.add_argument("--repeats",type=int,default=3)
+    parser.add_argument("--port",type=int,default=18085)
+    args = parser.parse_args()
+    if min(args.connections+[args.seconds,args.warmup,args.repeats])<1:
+        parser.error("levels, durations and repeats must be positive")
