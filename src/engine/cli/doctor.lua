@@ -72,4 +72,16 @@ function Doctor.run()
         return 1
     end
     report("PASS", "application configuration", "loaded")
+
+    if jit and jit.version then
+        report("PASS", "LuaJIT", jit.version)
+    else
+        report("FAIL", "LuaJIT", "Luxid requires LuaJIT")
+    end
+
+    local openresty = command_version("openresty", "-v")
+    if openresty then
+        report("PASS", "OpenResty", openresty)
+    else
+end
 end
