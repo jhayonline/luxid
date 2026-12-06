@@ -29,6 +29,16 @@ local function interpolate(connection, null, sql, values)
                 index = index + 2
             elseif char == "#" then
                 state = "line"
+                output[#output + 1] = char
+                index = index + 1
+            elseif char == "/" and next_char == "*" then
+                state = "block"
+                output[#output + 1] = "/*"
+                index = index + 2
+            elseif char == "$" then
+                local digits = sql:sub(index + 1):match("^(%d+)")
+                if digits then
+end
 end
 end
 end
