@@ -165,3 +165,10 @@ for _, invalid in ipairs({
     assert(edit_issue(invalid).status == 422)
 end
 editable()
+expect("COMMIT")
+assert(edit_issue({}).body.description == "Keep")
+editable()
+expect('UPDATE "issues" SET "title" = $1 WHERE "id" = $2 RETURNING ' .. projection,
+    { "Edited", 12 }, { { id = 12, title = "Edited", description = "Keep", status = "open", author_id = 17 } })
+expect("COMMIT")
+local edited = edit_issue({ title = "Edited" })
