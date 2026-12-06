@@ -84,5 +84,14 @@ function Migrations.run(modules, direction)
             or "CREATE TABLE IF NOT EXISTS luxid_migrations (name text PRIMARY KEY)"
         execute(table_sql)
         local applied = applied_migrations(execute, ordered)
+
+        local schema = Schema.new(execute)
+        if direction == "down" then
+            if #applied == 0 then return 0 end
+            local name = applied[#applied].name
+            require(name).down(schema)
+            execute("DELETE FROM luxid_migrations WHERE name = $1", name)
+            return 1
+end
 end
 end
