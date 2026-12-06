@@ -224,3 +224,8 @@ assert(list.status == 200 and list.is_page and list.body.data[1].id == 9 and lis
 expect(listing, { "open", 21 }, {})
 local empty = app:dispatch("GET", "/issues")
 assert(empty.is_page and #empty.body.data == 0 and empty.body.next_cursor == nil)
+
+local author_lookup = 'SELECT "id", "name" FROM "users" WHERE "id" = ANY($1::integer[])'
+local open = Issue:where("status", "open")
+local included = open:with("author"):with("author"):limit(20)
+local issue_rows = {}
