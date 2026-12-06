@@ -229,3 +229,13 @@ local function find_authorized(context, action)
     return todo
 end
 ```
+
+Add the detail action:
+
+```lua
+function Todos.show(context)
+    local todo, response = find_authorized(context, "view")
+    if response then return response end
+    return context:json(present(todo))
+end
+```
