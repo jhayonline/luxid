@@ -235,6 +235,16 @@ local function send(options)
             if upper:find("AUTH PLAIN", 1, true) or upper:find("AUTH=PLAIN", 1, true) then
                 local encoded = base64("\0" .. username .. "\0" .. password)
                 local sent, send_error = connection:send("AUTH PLAIN " .. encoded .. "\r\n")
+                if not sent then error("could not send SMTP authentication: " .. tostring(send_error), 0) end
+                local code, response = read_reply(connection)
+                if code == 334 then command(connection, encoded, 235, "PLAIN authentication")
+                elseif code ~= 235 then error("SMTP PLAIN authentication failed: " .. response, 0) end
+            elseif upper:find("AUTH LOGIN", 1, true) or upper:find("AUTH=LOGIN", 1, true) then
+                command(connection, "AUTH LOGIN", 334, "LOGIN authentication")
+                command(connection, base64(username), 334, "LOGIN username")
+                command(connection, base64(password), 235, "LOGIN password")
+            else
+                error("SMTP server did not advertise AUTH PLAIN or AUTH LOGIN", 0)
 end
 end
 end
