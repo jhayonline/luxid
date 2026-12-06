@@ -22,3 +22,7 @@ function Tokens.revoke(context)
     auth.revoke_current(context)
     return context:no_content()
 end
+
+function Tokens.me(context)
+    return context:json(context.user)
+end
