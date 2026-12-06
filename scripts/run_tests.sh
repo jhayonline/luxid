@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 . "$(dirname "$0")/lua_path.sh"
+. "$(dirname "$0")/banner.sh"
 
 luxid=$1
 if [ -f src/application.lua ]; then
@@ -9,7 +10,7 @@ else
     set -- features/*/test.lua
 fi
 if [ ! -f "$1" ]; then
-    echo "No application tests found"
+    luxid_heading 'No application tests found'
     exit 0
 fi
 
@@ -54,14 +55,30 @@ else
 fi
 
 "$luxid" migrate
+if luxid_terminal; then
+    printf '\n'
+    luxid_heading 'Application tests'
+fi
 failed=0
 for file do
     if luajit -e 'require("engine.core.project")' "$file"; then
-        echo "PASS $file"
+        luxid_style '1;32' PASS
+        printf ' %s\n' "$file"
     else
-        echo "FAIL $file" >&2
+        {
+            luxid_style '1;31' FAIL
+            printf ' %s\n' "$file"
+        } >&2
         failed=$((failed + 1))
     fi
 done
-echo "$(($# - failed)) passed, $failed failed"
+if luxid_terminal; then printf '\n'; fi
+luxid_style '1;32' "$(($# - failed)) passed"
+printf ', '
+if [ "$failed" -eq 0 ]; then
+    printf '0 failed'
+else
+    luxid_style '1;31' "$failed failed"
+fi
+printf '\n'
 [ "$failed" -eq 0 ]

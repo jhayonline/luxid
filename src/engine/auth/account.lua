@@ -1,17 +1,19 @@
+local Output = require("engine.cli.output")
+
 local function run()
     require("engine.core.project").load()
     local auth = require("engine.auth.auth")
     local password = assert(io.read("*l"), "a new password is required on stdin")
     if arg[1] == "create" then
         local id = auth.provision(arg[3], arg[2], password)
-        print("Created user " .. id)
+        Output.line("Created user " .. id, "success")
     else
         auth.reset_password(arg[2], password)
-        print("Password reset")
+        Output.line("Password reset", "success")
     end
 end
 local ok, err = pcall(run)
 if not ok then
-    io.stderr:write("luxid: ", tostring(err), "\n")
+    Output.error(tostring(err), "luxid: ")
     os.exit(1)
 end

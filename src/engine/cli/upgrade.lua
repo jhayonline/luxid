@@ -1,4 +1,5 @@
 local ffi = require("ffi")
+local Output = require("engine.cli.output")
 ffi.cdef[[int open(const char *, int, ...); int flock(int, int); int symlink(const char *, const char *);]]
 local source = arg[1]
 local function quote(path)
@@ -52,7 +53,7 @@ local function upgrade()
         end
     end
     if unchanged then
-        print("Already running the supplied Luxid release")
+        Output.line("Already running the supplied Luxid release", "heading")
         return
     end
     local pipe = assert(io.popen("mktemp -d .luxid/releases/build.XXXXXX"))
@@ -77,7 +78,7 @@ local function upgrade()
     link(stage:sub(#".luxid/" + 1), next_link)
     if modern then
         assert(os.rename(next_link, ".luxid/current"))
-        print("Upgraded Luxid")
+        Output.line("Upgraded Luxid", "success")
         return
     end
     if not exists(".luxid/current") then
@@ -100,8 +101,8 @@ local function upgrade()
         end
     end
     assert(os.rename(next_link, ".luxid/current"))
-    print("Upgraded Luxid")
+    Output.line("Upgraded Luxid", "success")
 end
 
 local ok, err = pcall(upgrade)
-if not ok then io.stderr:write("luxid: ", tostring(err), "\n"); os.exit(1) end
+if not ok then Output.error(tostring(err), "luxid: "); os.exit(1) end

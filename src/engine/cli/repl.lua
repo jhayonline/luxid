@@ -1,3 +1,4 @@
+local Output = require("engine.cli.output")
 local Repl = {}
 
 local function pack(...)
@@ -46,9 +47,9 @@ local function load_models()
             local ok, model = pcall(require, module)
             if ok then
                 models[name] = model
-                io.write("Loaded model: models.", name, "\n")
+                Output.line("Loaded model: " .. Output.style("models." .. name, "command"))
             else
-                io.stderr:write("Could not load ", module, ": ", tostring(model):match("^[^\n]+"), "\n")
+                Output.error(tostring(model):match("^[^\n]+"), "Could not load " .. module .. ": ")
             end
         end
     end
@@ -57,7 +58,7 @@ local function load_models()
 end
 
 local function help()
-    io.write([[Luxid REPL
+    Output.usage([[Luxid REPL
 
 Available values:
   app       the loaded application
@@ -85,9 +86,9 @@ function Repl.run()
     values._G = values
     setmetatable(values, { __index = _G })
 
-    io.write("Luxid REPL (", tostring(values.db.driver), "). Type help for examples; Ctrl-D or exit to leave.\n")
+    Output.line("Luxid REPL (" .. tostring(values.db.driver) .. "). Type help for examples; Ctrl-D or exit to leave.", "heading")
     while true do
-        io.write("luxid> ")
+        io.write(Output.style("luxid> ", "command"))
         io.flush()
         local source = io.read("*l")
         if source == nil or source == "exit" or source == "quit" then
@@ -99,12 +100,12 @@ function Repl.run()
             local chunk, compile_error = loadstring("return " .. source, "luxid repl")
             if not chunk then chunk, compile_error = loadstring(source, "luxid repl") end
             if not chunk then
-                io.stderr:write("Syntax error: ", tostring(compile_error), "\n")
+                Output.error(tostring(compile_error), "Syntax error: ")
             else
                 setfenv(chunk, values)
                 local result = pack(pcall(chunk))
                 if not result[1] then
-                    io.stderr:write("Error: ", tostring(result[2]), "\n")
+                    Output.error(tostring(result[2]))
                 else
                     for index = 2, result.n do
                         io.write(inspect(result[index], 0, {}), "\n")
