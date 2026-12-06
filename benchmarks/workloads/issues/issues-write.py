@@ -76,3 +76,15 @@ def dispatch_sample(workers, requests):
             start, finish = proc.stdout.readline().split()
             starts.append(float(start))
             finishes.append(float(finish))
+            timings.extend(map(float, proc.stdout))
+            if proc.wait():
+                raise RuntimeError("SQLite worker failed")
+    rows = sql("SELECT count(*) FROM issues") - before
+    elapsed = max(finishes) - min(starts)
+    timings.sort()
+    successes = len(timings)
+    p99 = f"{1000 * timings[math.ceil(.99 * successes) - 1]:.2f} ms" if successes else "n/a"
+    print(f"{workers:2} Lua processes | {successes / elapsed:.1f} writes/s | p99 {p99} | "
+          f"201s {successes} | new rows {rows} | failed requests {requests - successes}", flush=True)
+    return successes == rows == requests
+
