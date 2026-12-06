@@ -264,3 +264,11 @@ New apps set `app.migrations_dir` to `src/migrations`. The root example points t
 ## 9. Authentication and authorization
 
 The generated auth feature owns its routes and migration. It stores users, Argon2id password hashes, and opaque bearer tokens. The raw token is returned once; the database stores a digest. Tokens expire after 30 days. Authentication queries the digest and expiry before setting `context.user`.
+
+Password hashing uses libsodium. In OpenResty, `engine.auth.auth` sends password work to the configured `luxid_passwords` thread pool instead of blocking the request worker. The token sign-in route includes a per-IP limiter: OpenResty uses `lua_shared_dict` to share counts between workers; the in-process test client uses a local table.
+
+When the application loads, Luxid pairs `src/policies/<name>.lua` with `src/models/<name>.lua`. An explicit `app:policy(model, rules)` registration takes precedence. During a request, `context:authorize("edit", record)` reads the model from the record and looks up its registered policy. Missing rules and rules that do not return exactly `true` reject with 403.
+
+## 10. CLI and app lifecycle
+
+`luxid gen <thing>` generates files. Common operations use top-level commands such as `luxid dev` and `luxid migrate`, while related actions are grouped under names such as `luxid jobs`. The CLI loads `src/application.lua` for commands that need the app.
