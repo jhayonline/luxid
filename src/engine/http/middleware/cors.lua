@@ -14,3 +14,11 @@ local function valid_origin(origin)
     end
     return host ~= nil and (port == nil or (tonumber(port) >= 1 and tonumber(port) <= 65535))
 end
+
+local function header_name(value)
+    return type(value) == "string" and value:match("^[A-Za-z0-9!#$%%&'*+.^_`|~-]+$")
+end
+
+local function configured_header(value)
+    return value ~= "*" and header_name(value)
+end
