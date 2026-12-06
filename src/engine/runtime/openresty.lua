@@ -93,4 +93,13 @@ function OpenResty.serve(app)
     end
     ngx.status = response.status
     ngx.header["Allow"] = response.allow
+    ngx.header["WWW-Authenticate"] = response.challenge
+    if response.retry_after then ngx.header["Retry-After"] = response.retry_after end
+    if response.headers then
+        for name, value in pairs(response.headers) do ngx.header[name] = value end
+    end
+    if response.status == 204 then return ngx.exit(204) end
+    ngx.print(payload)
 end
+
+return OpenResty
