@@ -37,3 +37,15 @@ flowchart TD
 `src/application.lua` is the app loaded by application commands run from this checkout. It points to `examples/issues`. New apps use `src/application.lua` alongside `src/controllers/`, `src/models/`, `src/policies/`, `src/migrations/`, `src/jobs/`, `src/tests/`, and `src/services/`. The checkout keeps the engine in `src/engine/`, the executable in `bin/luxid`, and shell helpers in `scripts/`. Generated apps bundle these framework files under `.luxid/current/`.
 
 ### Application files
+
+| Path | Responsibility |
+| --- | --- |
+| `src/application.lua` | Creates the app, chooses its migration directory, registers policies, and mounts controllers. |
+| `examples/issues/controller.lua` | Defines the issue JSON routes and their actions. |
+| `examples/issues/model.lua` | Declares the Issue fields, author relationship, and `close()` behavior. |
+| `examples/issues/policy.lua` | Allows only the author to edit or close an issue. |
+| `examples/issues/migrations/` | Numbered migrations for issues, authors, tokens, indexes, credentials, and token expiry. |
+| `examples/tokens/controller.lua` | Defines sign-in, revocation, and password-change endpoints. |
+| `examples/users/model.lua` | Declares the user model used by the examples. |
+
+### Engine modules
