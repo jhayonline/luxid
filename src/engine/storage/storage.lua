@@ -18,3 +18,10 @@ local arm = ffi.arch == "arm64" or ffi.arch == "arm"
 local nofollow = mac and 0x100 or arm and 0x8000 or 0x20000
 local directory = mac and 0x100000 or arm and 0x4000 or 0x10000
 local cloexec = mac and 0x1000000 or 0x80000
+local nonblock = mac and 0x4 or 0x800
+local create = mac and 0x200 or 0x40
+local exclusive = mac and 0x800 or 0x80
+local directory_flags = directory + nofollow + cloexec
+local file_flags = nofollow + cloexec + nonblock
+local Disk = {}
+Disk.__index = Disk
