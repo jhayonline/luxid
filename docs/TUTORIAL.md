@@ -63,3 +63,11 @@ app:mount("/todos", require("src.controllers.todos").route())
 
 return app
 ```
+
+The auth router provides `POST /tokens`. The generated todo controller currently provides a simple list endpoint. We will replace it with an authenticated CRUD API.
+
+**Try it:** Run `luxid routes`. Find the route that will receive `GET /todos` and the route that will receive `POST /tokens`.
+
+## 3. Give todos the fields they need
+
+The controller generator created a `Todo` model and a migration containing only an ID. Open `src/models/todos.lua` and define the fields:
