@@ -16,3 +16,11 @@ local function check_module(name)
     report("FAIL", name, tostring(result):match("^[^\n]+"))
     return false
 end
+
+local function command_version(command, args)
+    local pipe = io.popen(command .. " " .. args .. " 2>&1")
+    if not pipe then return nil end
+    local output = pipe:read("*a")
+    local ok = pipe:close()
+    if ok == true or ok == 0 then return output:gsub("%s+$", "") end
+end
