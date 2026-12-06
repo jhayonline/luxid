@@ -92,6 +92,15 @@ function Repl.run()
         local source = io.read("*l")
         if source == nil or source == "exit" or source == "quit" then
             io.write("Goodbye.\n")
+            return 0
+        elseif source == "help" then
+            help()
+        elseif source:match("%S") then
+            local chunk, compile_error = loadstring("return " .. source, "luxid repl")
+            if not chunk then chunk, compile_error = loadstring(source, "luxid repl") end
+            if not chunk then
+                io.stderr:write("Syntax error: ", tostring(compile_error), "\n")
+end
 end
 end
 end
