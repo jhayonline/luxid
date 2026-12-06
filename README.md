@@ -540,3 +540,11 @@ return function(payload)
     }))
 end
 ```
+
+Apply the queue migration with `luxid migrate`. In the controller, queue the job with `Jobs.push("send_receipt", { email = order.email }, { queue = "mail" })`, then run `luxid jobs work --queue mail`. `Mail.send` returns `true` once the SMTP server accepts the message, or `nil, error` on failure. The handler raises that error so the worker retries the job.
+
+After generating a controller, auth module, or migration, Luxid prints the files it created and the commands to run next. Controller and auth generators also print the URL prefix they mounted.
+
+Rolling back the fifth issues migration drops sign-in credentials and preserves existing users and bearer tokens. Rolling back the fourth migration drops the listing index. Rolling back the author migration removes the author links and users table. Rolling back the initial migration drops the issues table and its rows.
+
+The `Issue` model supports `create`, `find`, and record-level `update`. The example’s `issue:close()` updates its status. To clear a nullable field explicitly, pass `Model.NULL`. Wrap related writes in `Database.transaction(function() ... end)` to share one connection in the calling coroutine and roll back the group on failure.
