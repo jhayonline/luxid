@@ -100,5 +100,15 @@ function Migrations.run(modules, direction)
             execute("INSERT INTO luxid_migrations (name) VALUES ($1)", name)
         end
         return #ordered - #applied
+    end
+    if not Database.mysql then return Database.transaction(run) end
+    return Database.with_connection(function(connection)
+        local function execute(sql, ...)
+            return Database.query_connection(connection, sql, ...)
+        end
+        local lock = execute("SELECT GET_LOCK($1, $2) AS acquired", "luxid:migrations", 10)[1]
+        assert(tonumber(lock.acquired) == 1, "could not acquire the MySQL migration lock")
+        local ok, result = xpcall(run, debug.traceback, execute)
 end
+)
 end
