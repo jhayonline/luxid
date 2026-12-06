@@ -16,3 +16,7 @@ end
 local function exists(path)
     return os.execute("test -e " .. quote(path) .. " || test -L " .. quote(path)) == 0
 end
+
+local function managed(path)
+    return os.execute("test \"$(readlink " .. path .. ")\" = .luxid/current/" .. path) == 0
+end
