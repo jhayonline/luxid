@@ -143,3 +143,12 @@ local function edit_issue(input)
         json_null = null,
     })
 end
+
+assert(app:dispatch("PATCH", "/issues/12").status == 401)
+assert(app:dispatch("PUT", "/issues/12").allow == "GET, PATCH")
+lock_issue({})
+expect("COMMIT")
+assert(edit_issue({ title = title }).status == 404)
+lock_issue({ { id = 12, author_id = 19 } })
+expect("ROLLBACK")
+assert(edit_issue({ title = title }).status == 403)
