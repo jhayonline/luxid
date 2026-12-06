@@ -47,3 +47,19 @@ luxid gen controller todos
 ```
 
 Each command adds its mount to `src/application.lua`. Open that file to see how the generated routes are assembled:
+
+```lua
+local App = require("engine.core.app")
+
+local app = App.new({
+    database = {
+        driver = "sqlite",
+        path = "storage/development.sqlite3",
+    },
+})
+app.migrations_dir = "src/migrations"
+app:mount("/", require("src.controllers.auth").route())
+app:mount("/todos", require("src.controllers.todos").route())
+
+return app
+```
