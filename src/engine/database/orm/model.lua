@@ -90,6 +90,13 @@ function Model.define(name, fields)
         for i, key in ipairs(keys) do
             local placeholder = "$" .. i
             names[i] = Database.identifier(key)
-end
+            if not creating then names[i] = names[i] .. " = " .. placeholder end
+            placeholders[i] = placeholder
+            parameters[i] = values[key]
+        end
+        return names, placeholders, parameters
+    end
+
+    local function find(id, sql)
 end
 end
