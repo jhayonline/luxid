@@ -57,3 +57,10 @@ def dispatch_sample(workers, requests):
     before = sql("SELECT count(*) FROM issues")
     timings = []
     starts, finishes = [], []
+    with ExitStack() as stack:
+        processes = []
+        for index in range(workers):
+            count = requests // workers + (index < requests % workers)
+            proc = subprocess.Popen(["luajit", "benchmarks/workloads/issues/issues-write-worker.lua", str(count)],
+                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+            stack.callback(proc.wait)
