@@ -159,3 +159,16 @@ local function tls(connection, host)
     local session, err = connection:sslhandshake(nil, host, true)
     if not session then error("SMTP TLS handshake failed: " .. tostring(err), 0) end
 end
+
+local function send(options)
+    if type(options) ~= "table" then return nil, "mail.send expects a message table" end
+
+    local scope = package.loaded["engine.testing.test_scope"]
+    local fake = scope and scope.get("mail")
+    local host, from
+    if not fake then
+        host = os.getenv("MAIL_HOST")
+        if not host or host == "" then return nil, "set MAIL_HOST to your SMTP server" end
+        if host:find("[%s\r\n%z]") then return nil, "MAIL_HOST cannot contain whitespace or line breaks" end
+end
+end
