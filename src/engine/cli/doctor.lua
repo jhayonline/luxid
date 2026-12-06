@@ -83,5 +83,16 @@ function Doctor.run()
     if openresty then
         report("PASS", "OpenResty", openresty)
     else
+        report("FAIL", "OpenResty", "not found on PATH; install OpenResty and add its bin directory to PATH")
+    end
+
+    check_module("cjson")
+    if check_module("engine.auth.password") then
+        report("PASS", "password hashing", "libsodium is available")
+    end
+
+    local Database = require("engine.database.database")
+    report("PASS", "database driver", Database.driver)
+    if Database.driver == "postgres" then
 end
 end
