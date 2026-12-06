@@ -86,6 +86,11 @@ local function upgrade()
     end
     if cli == "gen" then
         if managed("gen") then
-end
+            assert(os.remove("gen"))
+        else
+            run("mkdir -p .luxid/legacy")
+            assert(os.rename("gen", ".luxid/legacy/gen"))
+        end
+        link(".luxid/current/luxid", "luxid")
 end
 end
