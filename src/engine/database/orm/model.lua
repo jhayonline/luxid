@@ -25,3 +25,15 @@ function Model.field.boolean()
 end
 
 local integer = require("engine.validation.validation").integer
+
+function Model.define(name, fields)
+    assert(name:match("^[A-Z][A-Za-z0-9]*$"), "expected a model name such as Issue")
+    local singular = name:gsub("(%l)(%u)", "%1_%2"):lower()
+    local plural = singular .. "s"
+    local table_name = Database.identifier(plural)
+    local columns = {}
+    for key, field in pairs(fields) do
+        assert(getmetatable(field) == Field, "invalid model field: " .. key)
+        columns[#columns + 1] = Database.identifier(key)
+end
+end
