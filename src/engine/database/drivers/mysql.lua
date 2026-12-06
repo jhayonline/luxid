@@ -100,5 +100,11 @@ function Mysql.query(connection, null, sql, ...)
         local result, err = connection.raw:query(statement)
         assert(result, err)
         return result
-end
+    end
+    local result, err = connection.raw:execute(statement)
+    assert(result ~= nil, err)
+    if type(result) == "number" then
+        return { affected_rows = result, insert_id = connection.raw:getlastautoid() }
+    end
+    return rows_from_cursor(result)
 end
