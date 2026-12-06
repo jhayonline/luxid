@@ -39,3 +39,13 @@ local function password_work(method, ...)
     end
     return require("engine.auth.password")[method](...)
 end
+
+local function normalized_email(email)
+    return email:match("^%s*(.-)%s*$"):lower()
+end
+
+local function hash_password(password)
+    assert(type(password) == "string" and password:find("%S") and #password <= 1024
+        and text_length(password), "expected a nonblank UTF-8 password of at most 1024 bytes")
+    return password_work("hash", password)
+end
