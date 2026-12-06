@@ -102,5 +102,19 @@ local function message(options, from, to)
     if text and html then
         local boundary = string.format("luxid_%x_%x", os.time(), math.random(0, 2147483647))
         headers[#headers + 1] = 'Content-Type: multipart/alternative; boundary="' .. boundary .. '"'
+        local body = {
+            "--" .. boundary,
+            "Content-Type: text/plain; charset=UTF-8",
+            "Content-Transfer-Encoding: base64",
+            "",
+            base64_lines(text),
+            "--" .. boundary,
+            "Content-Type: text/html; charset=UTF-8",
+            "Content-Transfer-Encoding: base64",
+            "",
+            base64_lines(html),
+            "--" .. boundary .. "--",
+        }
+        return table.concat(headers, "\r\n") .. "\r\n\r\n" .. table.concat(body, "\r\n")
 end
 end
