@@ -632,3 +632,17 @@ New apps use SQLite at `storage/development.sqlite3`. Set `LUXID_SQLITE_PATH` to
 For PostgreSQL, run `luxid test` from the application root with pgmoon, `createdb`, and `dropdb` installed. The configured PostgreSQL user needs permission to create databases. The runner creates a database for the suite, applies the application’s migrations, runs each `src/tests/*.lua` in its own LuaJIT process, and drops the shared test database on success or failure. MySQL apps use LuaSQL's MySQL driver and require a database user with permission to create and drop databases. Each failure includes the test file and Lua error. A failed test or migration makes the command exit nonzero.
 
 Use `Test.client()` to load the current application and call its routes in the same Lua process. Pass an app explicitly with `Test.client(app)` when the test builds its own. The client runs the real middleware, model calls, and policies. A bearer client keeps its own credential, so the original client stays anonymous.
+
+```lua
+local Test = require("engine.testing.test")
+local client = Test.client()
+local sam = client:bearer(sam_token)
+local lee = client:bearer(lee_token)
+
+local created = sam:post("/issues", { title = "Original title" })
+assert(created.status == 201)
+local path = "/issues/" .. created.body.id
+assert(lee:patch(path, { title = "Changed by Lee" }).status == 403)
+assert(client:get(path).body.title == "Original title")
+assert(sam:patch(path, { title = "Changed by Sam" }).status == 200)
+```
