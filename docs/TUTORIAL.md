@@ -153,3 +153,5 @@ return Validation.define({
     title = { type = "string", required = true, max = 200 },
 })
 ```
+
+Replace `src/controllers/todos.lua` with the following first two actions:
