@@ -128,4 +128,10 @@ function Auth.sign_in(email, password)
     if not password_work("verify", credential and credential.password_hash or dummy_hash, password)
         or not credential then return end
     credential.user_id = tonumber(credential.user_id)
+    local issued = Database.transaction(function(execute)
+        local sql = "SELECT password_hash FROM luxid_credentials WHERE user_id = $1"
+        local row = execute(Database.sqlite and sql or sql .. " FOR UPDATE", credential.user_id)[1]
+        if row and row.password_hash == credential.password_hash then return { issue(credential.user_id) } end
+    end)
+    if issued then return unpack(issued) end
 end
