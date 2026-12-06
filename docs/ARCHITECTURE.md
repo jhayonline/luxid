@@ -77,3 +77,17 @@ flowchart TD
 | `src/engine/cli/generators/feature_files.lua` | Generates feature model, controller, request test, and create-table migration files; also copies auth templates. |
 | `src/engine/storage/data_files.lua` | Publishes factory and seeder scaffolds and loads their Lua functions. |
 | `src/engine/database/seeding/factory.lua` | Loads model defaults, applies attribute overrides, and creates records through the model. |
+| `src/engine/database/seeding/seeder.lua` | Generates and runs seed functions against the configured application database. |
+| `scripts/lua_path.sh` | Adds the user LuaRocks tree and common Homebrew OpenResty module paths for CLI shell commands. |
+| `src/engine/database/migrations/migration_files.lua` | Validates migration directories and filenames, discovers migrations, and atomically generates numbered migration files. |
+| `src/engine/database/migrations/migrations.lua` | Applies or rolls back migrations, locks migration runs, and reads migration history for development startup warnings. |
+| `src/engine/database/drivers/mysql.lua` | Connects through `resty.mysql` in OpenResty and LuaSQL in CLI commands, with MySQL parameter encoding and test database helpers. |
+| `src/engine/database/orm/model.lua` | Defines typed model fields, record methods, create/find/update/delete operations, and relationship registration. |
+| `scripts/new_app.sh` | Creates a standalone app directory and copies the matching CLI and engine release. |
+| `src/engine/runtime/openresty.lua` | Reads HTTP JSON bodies, serializes response tables, writes status and headers, and returns the response. |
+| `src/engine/core/project.lua` | Loads the application entry point and registers matching model and policy files in `src/`. |
+| `src/engine/core/path.lua` | Compiles path patterns and inserts or matches dynamic path segments in a route trie. |
+| `src/engine/database/query.lua` | Builds parameterized query objects for filters, projections, ordering, limits, eager loads, pagination, count, and existence checks. |
+| `src/engine/database/orm/relations.lua` | Registers `belongs_to` and `has_many` relationships, batches eager loads, and errors when an unloaded parent is read. |
+| `src/engine/http/rejection.lua` | Represents expected HTTP failures such as validation, not found, or forbidden without treating them as server errors. |
+| `src/engine/http/router.lua` | Collects controller routes and provides middleware that binds route parameters to model records. |
