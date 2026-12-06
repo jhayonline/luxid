@@ -18,4 +18,10 @@ function Scope.run(fakes, work)
     for name, fake in pairs(previous or {}) do services[name] = fake end
     for name, fake in pairs(fakes) do services[name] = fake end
     active[owner] = services
+    local result = pack(pcall(work, services))
+    active[owner] = previous
+    if not result[1] then error(result[2], 0) end
+    return unpack(result, 2, result.n)
 end
+
+return Scope
