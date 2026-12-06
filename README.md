@@ -74,3 +74,24 @@ From the directory where you want to create your app, invoke the Luxid checkoutâ
 cd tracker
 luxid gen controller projects
 ```
+
+The generated app has this layout:
+
+```text
+src/
+  controllers/
+  migrations/
+  models/
+  requests/
+  factories/
+  seeders/
+  policies/
+  jobs/
+  tests/
+  application.lua
+  services/
+.env
+.env.example
+.gitignore
+storage/
+```
