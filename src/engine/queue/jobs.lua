@@ -127,3 +127,19 @@ return migration
 ]]
     return require("engine.database.migrations.migration_files").ensure(migrations_dir, "create_luxid_jobs", source)
 end
+
+function Jobs.claim(queue, lease_seconds)
+    local now = os.time()
+    return Database.transaction(function(execute)
+        local lock = (Database.sqlite and "") or " FOR UPDATE SKIP LOCKED"
+        local rows = execute(
+            "SELECT id, name, payload, attempts, max_attempts FROM luxid_jobs "
+                .. "WHERE queue = $1 AND available_at <= $2 AND failed_at IS NULL "
+                .. "AND (reserved_at IS NULL OR reserved_at <= $3) ORDER BY id LIMIT 1" .. lock,
+            queue, now, now - lease_seconds
+        )
+        local row = rows[1]
+        if not row then return nil end
+end
+)
+end
