@@ -53,6 +53,11 @@ local function length(text)
         end
         for offset = 1, size - 1 do
             local byte = text:byte(i + offset)
-end
-end
+            if not byte or byte < low or byte > high then return nil end
+            low, high = 128, 191
+        end
+        count = count + 1
+        i = i + size
+    end
+    return count
 end
