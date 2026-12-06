@@ -119,3 +119,14 @@ def measure(args, directory, env, binary):
                             rows = int(sql(env,"SELECT count(*) FROM issues")) if write else None
                             valid = result["errors"] == 0 and result["successes"] > 0 and (not write or rows == result["successes"])
                             failed |= not valid
+                            rss = int(output(["ps","-o","rss=","-p",str(proc.pid)]))
+                            emit(phase,framework=framework,workload=workload,repeat=repeat+1,worker_rss_kib=rss,
+                                 persisted_rows=rows,valid=valid,**result)
+                            if phase=="sample":
+                                groups[framework,workload,level].append((valid,result))
+    medians = {}
+    for key, samples in groups.items():
+        if len(samples)==args.repeats and all(ok for ok,_ in samples):
+            rate = statistics.median(s["requests_per_second"] for _,s in samples)
+            latency = statistics.median(s["p99_ms"] for _,s in samples)
+            medians[key] = (rate,latency)
