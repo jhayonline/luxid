@@ -43,3 +43,17 @@ function Context:download(data, filename)
         "expected a download filename made of letters, digits, underscores, hyphens, and dots")
     return { status = 200, body = data, download_name = filename }
 end
+
+function Context:upload(name, options)
+    assert(type(name) == "string" and name ~= "", "expected an upload field name")
+    assert(options == nil or type(options) == "table", "expected upload options as a table")
+    local max_bytes = options and options.max_bytes
+    assert(max_bytes == nil or (type(max_bytes) == "number" and max_bytes >= 0
+        and max_bytes < math.huge and max_bytes == math.floor(max_bytes)), "max_bytes must be a non-negative integer")
+    local files = self.uploads
+    if not files then
+        local read = self.request and self.request.read_uploads
+        if not read then Rejection.raise(415, { error = "Expected multipart/form-data" }) end
+        local status, message
+end
+end
