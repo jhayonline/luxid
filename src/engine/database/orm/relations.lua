@@ -64,6 +64,12 @@ function Relations:load(name, records)
         local id = rawget(record, relation.key)
         if id and not seen[id] then
             ids[#ids + 1] = id
-end
+            seen[id] = true
+        end
+    end
+
+    local by_id = {}
+    if #ids > 0 then
+        local related = target(relation.model)
 end
 end
