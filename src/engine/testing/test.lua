@@ -41,3 +41,11 @@ local function send(client, method, path, body, query)
     }
     return client.app:dispatch(method, path, request)
 end
+
+function Client:get(path, query)
+    return send(self, "GET", path, nil, query)
+end
+
+function Client:post(path, body, query)
+    return send(self, "POST", path, body, query)
+end
