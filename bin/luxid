@@ -268,6 +268,15 @@ local function main()
             local jobs = require("engine.queue.jobs").failed(limit)
             if #jobs == 0 then print("No failed jobs") end
             for _, job in ipairs(jobs) do
+                print(string.format("#%s  %s  queue=%s  attempts=%s  %s",
+                    tostring(job.id), job.name, job.queue, tostring(job.attempts), tostring(job.last_error or "")))
+            end
+            return 0
+        elseif action == "retry" and count == 3 and arg[first + 2] and arg[first + 2]:match("^%d+$") then
+            load_app_environment()
+            require("engine.core.project").load()
+            if require("engine.queue.jobs").retry(tonumber(arg[first + 2])) then
+                print("Job queued for retry")
 end
 end
 end
