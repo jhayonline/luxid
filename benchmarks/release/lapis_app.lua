@@ -29,5 +29,14 @@ app:post("/issues", function()
     if not user then return { status = 401, json = { error = "Authentication required" } } end
     ngx.req.read_body()
     local input = json.decode(ngx.req.get_body_data() or "")
-end
-)
+    local title = type(input) == "table" and input.title
+    if type(title) ~= "string" or not title:find("%S") or title:find("%z")
+        or not ngx.re.find(title, [[\A.{1,200}\z]], "usjo") then
+        return { status = 422, json = { error = "Validation failed" } }
+    end
+    local row = query([[INSERT INTO issues (author_id,title) VALUES ($1,$2)
+        RETURNING author_id,description,id,status,title]], user.id, title)[1]
+    return { status = 201, json = { id = row.id, title = row.title, status = row.status } }
+end)
+
+return app
