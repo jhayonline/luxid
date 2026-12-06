@@ -91,3 +91,14 @@ local function register_policies(app)
         end
     end
 end
+
+function Project.load()
+    if application == nil then
+        local path = Project.application_path()
+        local module = path:gsub("%.lua$", ""):gsub("/", ".")
+        local app = require(module)
+        if path == "src/application.lua" and type(app) == "table" and type(app.policy) == "function" then
+            register_policies(app)
+end
+end
+end
