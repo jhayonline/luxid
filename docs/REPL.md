@@ -70,3 +70,15 @@ Syntax errors and runtime errors are printed at the prompt and do not close the 
 ## Inspect records with models
 
 The model interface uses Luxid's Active Record API. Queries are lazy until a terminal operation such as `all`, `first`, `count`, or `exists` runs them.
+
+```lua
+models.issues:all()
+models.issues:find(1)
+models.issues:where("status", "open"):all()
+models.issues:where("author_id", 2):order_by("id", "desc"):limit(10):all()
+models.issues:count()
+models.issues:where("status", "closed"):exists()
+models.issues:where("status", "open"):first()
+```
+
+Supported query operations include:
