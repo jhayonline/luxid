@@ -113,3 +113,9 @@ local function definition(column, references)
     if references ~= false then return sql .. (column.reference_sql or "") end
     return sql
 end
+
+local function foreign_key_name(table_name, column_name)
+    local name = "luxid_fk_" .. table_name .. "_" .. column_name
+    assert(#name <= 64, "MySQL foreign key name exceeds 64 characters")
+    return name
+end
