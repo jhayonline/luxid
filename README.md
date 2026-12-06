@@ -223,3 +223,17 @@ Run app commands from the application root. Use `luxid gen <thing>` to generate 
 | `luxid gen request create_todo` | Creates a reusable validation definition under `src/requests/`. |
 | `luxid gen factory todos` | Creates `src/factories/todos.lua` for the model backed by the `todos` table. |
 | `luxid gen seeder demo` | Creates `src/seeders/demo.lua` for a named data setup. |
+| `luxid seed [name]` | Runs the named seeder against the configured database. Defaults to `database`. |
+| `luxid doctor` | Checks the app configuration, OpenResty, required Lua modules, and database connectivity. |
+| `luxid repl` | Opens an interactive Lua session with the app, database, and discovered feature models loaded. |
+| `luxid tokens prune` | Deletes expired bearer tokens from the configured database and prints the number removed. |
+| `luxid routes` | Lists mounted methods and full paths in path and method order. Works without a database connection. |
+| `luxid gen migration add_priority_to_issues` | Creates the next `YYYYMMDD_NNN_add_priority_to_issues.lua` with empty `up(schema)` and `down(schema)` functions. Works offline. |
+| `luxid migrate` | Applies pending migrations to the configured database. |
+| `luxid migrate rollback` | Runs the latest applied migration’s down function. |
+| `luxid gen job <name>` | Generates a job handler and creates the queue migration if needed. |
+| `luxid gen queue-migration` | Generates the queue migration for apps that define jobs by hand. |
+| `luxid jobs work [--queue <name>]` | Runs a worker for the selected queue. |
+| `luxid jobs failed` / `luxid jobs retry <id>` | Lists failed jobs or returns one to the queue. |
+| `luxid gen schedule` | Generates the schedule file and supporting migrations. |
+| `luxid schedule run` | Queues jobs that are due in the current scheduling pass. |
