@@ -144,3 +144,9 @@ Running `luxid dev` follows this sequence:
 4. `init_by_lua_block` loads `src/application.lua` and `engine.runtime.openresty` once when the worker initializes.
 5. Controller modules and their route tables are loaded and mounted before requests arrive.
 6. The first worker schedules a read of the migration history in development and prints `luxid migrate` if migrations are pending.
+
+`serve.sh` computes a checksum of Lua and OpenResty config files every half second. A change stops and starts the local OpenResty process so app modules are loaded again. The watcher skips `.git`, `.luxid`, and `storage` directories.
+
+The global CLI delegates app commands to `.luxid/current/bin/luxid`. Upgrades switch the active release inside `.luxid/`. Luxid resolves older, flat `engine.*` imports when it loads an existing app.
+
+## 4. HTTP request lifecycle
