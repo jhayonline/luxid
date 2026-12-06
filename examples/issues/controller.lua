@@ -12,3 +12,12 @@ local function summary(issue)
     status = issue.status
   }
 end
+
+function Issues.index(context)
+  local page = Issue:where("status", "open")
+      :with("author")
+      :paginate({ after = context.query.after, per_page = 20 })
+  local items = {}
+  for index, issue in ipairs(page.data) do
+end
+end
