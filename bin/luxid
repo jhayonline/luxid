@@ -235,5 +235,13 @@ local function main()
         print("1. Add the job's work to the function in " .. path .. ".")
         if not migration then print("   Check that your explicit migration list creates the jobs table.") end
         print("2. Apply pending migrations with luxid migrate.")
+        print(string.format('3. Queue it with require("engine.queue.jobs").push(%q, payload).', action))
+        print("4. Start a worker with luxid jobs work.")
+        return 0
+    elseif command == "queue-migration" and count == 1 then
+        load_app_environment()
+        local app = require("engine.core.project").load()
+        assert(not app.migrations or #app.migrations == 0,
+            "configure app.migrations_dir to generate discoverable migrations")
 end
 end
