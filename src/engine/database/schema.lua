@@ -129,3 +129,16 @@ local function foreign_key(table_name, column)
     if reference.on_delete then sql = sql .. " ON DELETE CASCADE" end
     return sql
 end
+
+function Schema:add_column(table_name, define)
+    local columns = setmetatable({}, Columns)
+    define(columns)
+    assert(#columns == 1, "add_column requires one column")
+    assert(not columns[1].is_unique, "add uniqueness with create_index after adding a column")
+    local sql = "ALTER TABLE " .. identifier(table_name) .. " ADD COLUMN "
+        .. definition(columns[1], not Database.mysql)
+    if Database.mysql and columns[1].reference then
+        sql = sql .. ", ADD " .. foreign_key(table_name, columns[1])
+    end
+    self.execute(sql)
+end
