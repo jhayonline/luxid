@@ -18,3 +18,19 @@ local function increment_shared(store, key, limit, window)
         if increment_error ~= "not found" then return nil end
     end
 end
+
+local function memory_counter(window)
+    local entries, size, sweep_at = {}, 0, 0
+    return function(key)
+        local now = os.time()
+        if now >= sweep_at then
+            for id, entry in pairs(entries) do
+                if entry.expires <= now then
+                    entries[id] = nil
+                    size = size - 1
+                end
+            end
+            sweep_at = now + math.min(window, 10)
+end
+end
+end
