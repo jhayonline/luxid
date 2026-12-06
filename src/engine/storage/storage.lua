@@ -50,7 +50,13 @@ local function parent(root, parts, create_dirs)
             if code == 2 then
                 local quoted = "'" .. root:gsub("'", "'\\''") .. "'"
                 local created = os.execute("mkdir -p -m 700 -- " .. quoted)
-end
-end
-end
+                if created ~= 0 and created ~= true then return nil, "cannot create storage root" end
+            elseif code ~= 17 then
+                return nil, detail("cannot create storage root", code)
+            end
+        end
+        fd = C.open(root, directory_flags)
+        code = ffi.errno()
+    end
+    if fd < 0 then return nil, detail("cannot open storage root", code), code end
 end
