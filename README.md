@@ -429,3 +429,13 @@ Jobs.push("refresh_report", { report_id = 42 }, {
     attempts = 5,
 })
 ```
+
+Start a worker for the matching queue:
+
+```sh
+luxid jobs work --queue reports
+```
+
+Run one available job and exit with `--once`. Run multiple worker processes to process jobs concurrently. Workers claim jobs with database locks and a five-minute lease; if a worker stops before finishing, another worker can reclaim the job after the lease expires. Handlers should be safe to run more than once, since a worker can stop after performing an action but before recording completion. For long work, call `Jobs.heartbeat()` from the handler periodically to renew its lease.
+
+The worker loads a job file the first time it claims a job with that name and keeps the handler until the worker restarts. Existing handlers registered with `Jobs.register` still take precedence.
