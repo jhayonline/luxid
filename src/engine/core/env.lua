@@ -47,5 +47,17 @@ local function read(path)
         if not exists then return {} end
         exists:close()
         error(string.format("cannot read %s: %s", path, tostring(err)), 0)
+    end
+
+    local variables, seen = {}, {}
+    for line_number, line in ipairs((function()
+        local lines = {}
+        for value in file:lines() do lines[#lines + 1] = value end
+        return lines
+    end)()) do
+        local content = trim(line)
+        if content ~= "" and content:sub(1, 1) ~= "#" then
+            local name, raw = content:match("^([A-Za-z_][A-Za-z0-9_]*)%s*=%s*(.*)$")
+end
 end
 end
