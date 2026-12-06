@@ -215,3 +215,14 @@ Database connection details are selected from `LUXID_DATABASE` and the matching 
 | `subject must be a non-empty string` / `subject cannot contain a line break` | The subject is missing, invalid, or contains header-injection characters. | Provide a non-empty subject without CR/LF or NUL. |
 | `provide a text body, an HTML body, or both` | The message has no body. | Supply `text`, `html`, or both. |
 | `MAIL_PORT must be an integer from 1 to 65535` | The configured SMTP port is invalid. | Set a valid TCP port; typical values are 587 (STARTTLS) and 465 (implicit TLS). |
+| `MAIL_TLS must be ...` | An unsupported SMTP security mode was configured. | Use `starttls`, `implicit`, or `none`. Keep `none` for a trusted local relay without credentials. |
+| `set both MAIL_USERNAME and MAIL_PASSWORD, or leave both unset` | SMTP authentication is only partially configured. | Configure both values or remove both. |
+| `SMTP authentication requires TLS` | Credentials were configured with `MAIL_TLS=none`. | Enable `starttls` or `implicit` so credentials are protected. |
+| `SMTP TLS handshake failed` | TLS negotiation or certificate verification failed. | Check the SMTP host/port and CA trust. Set `LUA_SSL_TRUSTED_CERTIFICATE` to the CA bundle OpenResty should use. |
+| `LUA_DNS_RESOLVER must contain DNS server IP addresses separated by spaces` | A resolver setting contains unsupported characters. | Set `LUA_DNS_RESOLVER` to one or more DNS server IP addresses separated by spaces. |
+| `LUA_SSL_TRUSTED_CERTIFICATE must be a path without whitespace or Nginx syntax characters` | The CA bundle path cannot safely be placed in the generated OpenResty config. | Use an absolute path without spaces or shell/Nginx syntax characters. |
+| `no resolver defined to resolve ...` | OpenResty could not resolve the SMTP hostname. | Set `LUA_DNS_RESOLVER` to a resolver reachable from the app, or configure `MAIL_HOST` with an IP address. |
+| `MAIL_TIMEOUT must be an integer from 1 to 60000 milliseconds` | The SMTP timeout is out of range. | Set `MAIL_TIMEOUT` to an integer from 1 to 60000. |
+| `SMTP server does not advertise STARTTLS` | STARTTLS was requested but the server did not offer it. | Use the correct TLS-enabled SMTP port or configure the server to advertise STARTTLS. |
+| `SMTP ... failed with code ...` | The SMTP server rejected a protocol step or the message. | Read the server reply in the error; check credentials, sender/recipient permissions, message limits, and provider policy. |
+| `could not connect to SMTP server ...` | The host is unreachable or the connection timed out/refused. | Check DNS, firewall rules, host, port, and SMTP availability. |
