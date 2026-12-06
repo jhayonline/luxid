@@ -252,6 +252,15 @@ local function main()
         return 0
     elseif command == "jobs" then
         if action == "failed" then
+            local limit = 20
+            if count == 4 and arg[first + 2] == "--limit" and arg[first + 3] and arg[first + 3]:match("^%d+$") then
+                limit = tonumber(arg[first + 3])
+            elseif count ~= 2 then
+                io.stderr:write("Usage: luxid jobs failed [--limit <1-100>]\n")
+                return 2
+            end
+            if limit < 1 or limit > 100 then
+end
 end
 end
 end
