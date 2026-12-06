@@ -191,5 +191,15 @@ local function send(options)
     end
     local username, password = os.getenv("MAIL_USERNAME"), os.getenv("MAIL_PASSWORD")
     if (username ~= nil and username ~= "") ~= (password ~= nil and password ~= "") then
-end
+        return nil, "set both MAIL_USERNAME and MAIL_PASSWORD, or leave both unset"
+    end
+    if username and username ~= "" and security == "none" then
+        return nil, "SMTP authentication requires TLS; set MAIL_TLS=starttls or implicit"
+    end
+    local timeout = tonumber(os.getenv("MAIL_TIMEOUT") or "10000")
+    if not timeout or timeout < 1 or timeout > 60000 or timeout ~= math.floor(timeout) then
+        return nil, "MAIL_TIMEOUT must be an integer from 1 to 60000 milliseconds"
+    end
+
+    content = content:gsub("\r\n", "\n"):gsub("\r", "\n"):gsub("\n", "\r\n")
 end
