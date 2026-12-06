@@ -8,8 +8,12 @@ router:post("/isolation/:marker", function(context)
     return database.transaction(function(execute)
         local issue = Issue:create({title = marker})
         if not database.sqlite then
-end
-end
-)
-end
-)
+            local tx = execute("SELECT txid_current() AS id")[1].id
+            ngx.sleep(0.03)
+            assert(tx == execute("SELECT txid_current() AS id")[1].id)
+        end
+        assert(context.params.marker == marker and Issue:find(issue.id).title == marker)
+        if marker:match("^rollback") then error("intentional rollback") end
+        return context:json({marker = marker}, 201)
+    end)
+end)
