@@ -32,3 +32,9 @@ assert(app:dispatch("GET", "/private").status == 401)
 local client = require("engine.testing.test").client(app)
 local logs = {}
 local original_ngx = ngx
+ngx = { ERR = 1, log = function(level, message)
+    assert(level == 1)
+    logs[#logs + 1] = message
+end }
+local empty = client:get("/empty")
+assert(empty.status == 500 and empty.body.error == "Internal server error")
