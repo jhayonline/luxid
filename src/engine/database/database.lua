@@ -25,3 +25,12 @@ function Database.configure(configuration)
     end
     mysql = Database.mysql and require("engine.database.drivers.mysql")
 end
+
+Database.configure()
+
+function Database.identifier(name)
+    assert(type(name) == "string" and #name <= 63 and name:match("^[a-z_][a-z0-9_]*$"),
+        "invalid database identifier: " .. tostring(name))
+    local quote = Database.mysql and "`" or '"'
+    return quote .. name .. quote
+end
