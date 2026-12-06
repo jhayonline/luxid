@@ -90,4 +90,11 @@ function App.new(options)
     local database = options.database or {}
     require("engine.database.database").configure(database)
     local environment = options.environment or os.getenv("LUXID_ENV") or "development"
+    assert(environment == "development" or environment == "production",
+        'expected environment to be "development" or "production"')
+    local methods = {}
+    for _, verb in ipairs(verbs) do methods[verb] = routes_for_method() end
+    return setmetatable({ policies = {}, methods = methods, migrations = {}, migrations_dir = "migrations",
+        database = database, environment = environment, dev = options.dev,
+        cors = options.cors and require("engine.http.middleware.cors").new(options.cors) }, App)
 end
