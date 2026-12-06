@@ -327,3 +327,17 @@ assert(other:delete(path).status == 403)
 assert(owner:delete(path).status == 204)
 assert(owner:get(path).status == 404)
 ```
+
+**Make it yours:** Add a test that tries to set `user_id` in a PATCH body. It should receive 422 because `user_id` is absent from the edit request definition.
+
+Run the app's request tests:
+
+```sh
+luxid test
+```
+
+The test runner reads the app's SQLite configuration and uses a separate temporary database file. Your development database remains unchanged.
+
+**Try it:** Run `luxid gen factory todos` and have the function in `src/factories/todos.lua` return `{ title = "Test todo " .. sequence, completed = false }`. In a request test, use `Todo:factory():create({ user_id = first_id })` when you need a Todo already in the database. For demo data you can load into a development database on demand, see [Factories and seeders](../README.md#factories-and-seeders).
+
+## 8. Migrate and start the API
