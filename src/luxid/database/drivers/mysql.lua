@@ -90,7 +90,8 @@ local function rows_from_cursor(cursor)
         rows[#rows + 1] = row
         row = cursor:fetch({}, "a")
     end
-    assert(cursor:close())
+    local closed, err = cursor:close()
+    assert(closed or err == "Cursor is already closed", err)
     return rows
 end
 
