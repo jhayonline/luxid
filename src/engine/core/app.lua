@@ -76,3 +76,9 @@ function Context:authorize(action, record)
         Rejection.raise(403, { error = "Forbidden" })
     end
 end
+
+Context.validate = Validation.validate
+
+local function routes_for_method()
+    return { exact = {}, dynamic = { children = {} }, shapes = {} }
+end
