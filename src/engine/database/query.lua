@@ -32,3 +32,8 @@ local function refine(query)
         maximum = query.maximum,
     }, Query)
 end
+
+local function column(query, name)
+    assert(query.fields[name], "unknown query column: " .. tostring(name))
+    return Database.identifier(name)
+end
