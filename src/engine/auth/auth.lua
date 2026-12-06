@@ -61,3 +61,17 @@ local function credentials(user_id, email, hash)
     Database.query("INSERT INTO luxid_credentials (user_id, email, password_hash) VALUES ($1, $2, $3)",
         user_id, email, hash)
 end
+
+function Auth.add_credentials(user_id, email, password)
+    credentials(user_id, login_email(email), hash_password(password))
+end
+
+function Auth.provision(name, email, password)
+    local length = type(name) == "string" and text_length(name)
+    assert(length and length <= 255 and name:find("%S"), "expected a user name of at most 255 characters")
+    email = login_email(email)
+    local hash = hash_password(password)
+    return Database.transaction(function(execute)
+end
+)
+end
