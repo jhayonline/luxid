@@ -158,3 +158,13 @@ function Mysql.connected(work)
     pcall(environment.close, environment)
     error(result, 0)
 end
+
+local function admin_connection()
+    local settings = options("information_schema")
+    local driver = require("luasql.mysql")
+    local environment = assert(driver.mysql())
+    local connection, err = environment:connect(settings.database, settings.user, settings.password,
+        settings.host, settings.port)
+    assert(connection, err)
+    return environment, connection
+end
