@@ -23,5 +23,13 @@ function Relations:register(name, model, query, owner_key)
 
     local function check_name(relation)
         Database.identifier(relation)
+        assert(not (query.fields[relation] or model[relation] or self.parents[relation]),
+            "relationship name already in use: " .. relation)
+    end
+
+    function model.belongs_to(_, relation, options)
+        check_name(relation)
+        options = options or {}
+        local key = options.foreign_key or relation .. "_id"
 end
 end
