@@ -29,3 +29,13 @@ local Card = Model.define("Card", {
 })
 Card:belongs_to("board", { model = "Board", foreign_key = "board_id" })
 local board = Board:create({ name = "Personal" })
+router:post("/", function(context)
+    local input = context:validate({
+        rank = { type = "integer", required = true, min = 0 },
+        done = { type = "boolean", required = true },
+    })
+    input.board_id = board.id
+    return context:json(Card:create(input), 201)
+end)
+app:mount("/cards", router)
+local client = Test.client(app)
