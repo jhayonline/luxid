@@ -22,8 +22,15 @@ package.loaded.pgmoon = {
             query = function(_, sql, ...)
                 local entry = assert(table.remove(expected, 1), sql)
                 if type(entry.sql) == "function" then
-end
-end
-}
-end
+                    assert(entry.sql(sql), sql)
+                else
+                    assert(sql == entry.sql, sql)
+                end
+                assert(select("#", ...) == #entry.args, sql)
+                for index, value in ipairs(entry.args) do assert(select(index, ...) == value, sql) end
+                if entry.result == false then return nil, "query failed" end
+                return entry.result or true
+            end,
+        }
+    end,
 }
