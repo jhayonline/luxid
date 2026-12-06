@@ -68,3 +68,15 @@ These explanations are best-effort matches against driver text. If a message doe
 | `could not read .env: ...` | Luxid could not read the app's environment file. | Check that `.env` is a readable regular file and that the app directory permissions allow access. |
 | Error while loading `application.lua` | Lua could not parse or execute app configuration, or one of its `require` calls failed. | Read the first Lua error and file/line. Fix that syntax error, missing module, or configuration issue. Run `luxid doctor` for runtime and database checks. |
 | `expected database driver sqlite, postgres, or mysql` | The selected database driver value is unsupported. | Set `database.driver` or `LUXID_DATABASE` to `sqlite`, `postgres`, or `mysql`. |
+| `expected a SQLite database path` | SQLite was selected without a usable file path. | Set `database.path` in `App.new({ database = ... })` or set `LUXID_SQLITE_PATH`. |
+| `expected environment to "development" or "production"` | `LUXID_ENV` or `options.environment` has an unsupported value. | Use `development` or `production`. |
+| `expected a route starting with /` / `expected a mount prefix starting with /` | A route path or mount prefix is not an absolute URL path. | Begin it with `/`, for example `router:get("/issues", ...)` and `app:mount("/api", ...)`. |
+| `duplicate GET route: ...` (or another method) | Two routes with the same method and path shape were registered. | Remove or rename one route. Dynamic names such as `:id` count as the same shape as `:slug`. |
+| `invalid parameter in route: ...` | A dynamic route segment is malformed. | Use a named segment such as `/:id`; avoid empty parameter names and malformed colon segments. |
+| `repeated parameter in route: ...` | A dynamic parameter name appears more than once in one route. | Give each path parameter a unique name. |
+| `expected at least one handler` / `expected a handler function` | A route was registered without a handler or with a non-function handler. | Pass one or more functions to the route declaration. Middleware may be supplied as a handler function too. |
+| `handler returned an invalid response` | A handler returned a value that is not a response table with a numeric `status`. | Return `context:json(...)`, `context:json_array(...)`, `context:json_page(...)`, or `context:no_content()`. |
+| `GET /path finished without a response` | Every handler returned `nil` without any handler returning a response. | Ensure middleware either returns a response to stop the chain or calls onward by returning `nil`, and that a later handler returns a response. |
+| `load the related model before querying: Author` | A relationship names a model that has not been registered with the relations system. | Require/register the related model before defining or using that relationship. |
+| `duplicate model: Issue` | The same model name was registered twice. | Keep one model definition for that model name and require that module consistently. |
+| `load the relationship with :with("author")` | Code read a relationship that was not eager-loaded. | Add `:with("author")` to the query before reading `record.author`. |
