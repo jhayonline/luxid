@@ -208,3 +208,18 @@ luajit -e 'local Issue = require("examples.issues.model"); local issue = Issue:c
 ```
 
 Run app commands from the application root. Use `luxid gen <thing>` to generate files, `luxid <action>` for everyday operations, and `luxid <area> <action>` for grouped operations such as jobs. Commands that need the app load `src/application.lua`. The checkout’s `src/application.lua` loads the issues example. Set `app.migrations_dir` to the directory containing the numbered migration files. New apps use `src/migrations`, and the issues example uses `examples/issues/migrations`.
+
+| Command | Behavior |
+| --- | --- |
+| `luxid --version` | Prints the installed framework version. |
+| `/path/to/release/luxid upgrade tracker` | Installs the engine and CLI from that local release into the app. |
+| `luxid gen auth` | Generates the user model, auth controller, migration, and request test for a fresh app. |
+| `luxid user create <email> <name>` | Provisions a user and reads the password from the terminal or stdin. |
+| `luxid user reset-password <email>` | Replaces the password and revokes all bearer tokens for that user. |
+| `luxid new tracker` | Creates a standalone application directory. |
+| `luxid gen controller projects` | Generates a model, controller, request test, and create-table migration. |
+| `luxid dev [--port <port>]` | Starts the development server with HTTP hot reload and runs the app's configured queue workers. |
+| `luxid test` | Discovers and runs feature request tests in a disposable database. |
+| `luxid gen request create_todo` | Creates a reusable validation definition under `src/requests/`. |
+| `luxid gen factory todos` | Creates `src/factories/todos.lua` for the model backed by the `todos` table. |
+| `luxid gen seeder demo` | Creates `src/seeders/demo.lua` for a named data setup. |
