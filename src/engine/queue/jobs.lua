@@ -161,3 +161,14 @@ function Jobs.heartbeat()
         now, active_job.id, active_job.reservation_token)
     return true
 end
+
+function Jobs.complete(job)
+    return Database.transaction(function(execute)
+        if not execute("SELECT id FROM luxid_jobs WHERE id = $1 AND reservation_token = $2" ..
+            (Database.sqlite and "" or " FOR UPDATE"), job.id, job.reservation_token)[1] then
+            return false
+        end
+        execute("DELETE FROM luxid_jobs WHERE id = $1", job.id)
+        return true
+    end)
+end
