@@ -60,4 +60,15 @@ local function connected(work)
         pool_size = 10,
         backlog = 20,
     })
+    connection:settimeout(5000)
+    local ok, result = xpcall(function()
+        assert(connection:connect())
+        return work(connection)
+    end, Errors.trace)
+    if ok and ngx and ngx.socket and connection:keepalive() then
+        return result
+    end
+    pcall(connection.disconnect, connection)
+    if not ok then error(result, 0) end
+    return result
 end
