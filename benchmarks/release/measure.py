@@ -162,3 +162,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if min(args.connections+[args.seconds,args.warmup,args.repeats])<1:
         parser.error("levels, durations and repeats must be positive")
+    if args.workload != "public" and args.database != "postgres" and set(args.frameworks)&{"lapis","fastify"}:
+        parser.error("the cross-framework write workload uses PostgreSQL")
+    if args.workload == "writes" and args.frameworks == ["bare"]:
+        parser.error("bare provides the public JSON baseline")
+    prepare_file_descriptors()
+    with tempfile.TemporaryDirectory() as temp:
+        directory = Path(temp)
