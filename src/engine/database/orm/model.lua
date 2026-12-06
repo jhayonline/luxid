@@ -62,4 +62,13 @@ function Model.define(name, fields)
 
     local root = Query.new(table_name, projection, fields, record, relations)
     local lookup = root.select_sql .. " WHERE " .. Database.identifier("id") .. " = $1"
+
+    for _, method in ipairs({ "select", "where", "order_by", "limit", "all", "with", "paginate", "first", "exists", "count" }) do
+        model[method] = function(_, ...)
+            return root[method](root, ...)
+        end
+    end
+
+    local function assignments(values, creating)
+end
 end
