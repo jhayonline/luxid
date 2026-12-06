@@ -32,4 +32,11 @@ local function list(values, label, valid, normalize)
         count = count + 1
     end
     assert(count == #values, label .. " must be a list without gaps")
+    for _, value in ipairs(values) do
+        assert(valid(value), "invalid " .. label .. " entry: " .. tostring(value))
+        local key = normalize and value:lower() or value
+        if not set[key] then ordered[#ordered + 1] = value end
+        set[key] = true
+    end
+    return set, ordered
 end
