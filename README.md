@@ -368,3 +368,9 @@ local write_limit = RateLimit.new({
 
 routes:post("/", auth.required, write_limit, Todos.create)
 ```
+
+The window is measured in seconds and starts at the first request for each key. Omit `key` to count by client IP. Requests beyond the limit return `429 Too Many Requests` with `Retry-After` in seconds. Reuse one limiter across routes to share their quota. Give independent quotas different names. On OpenResty, workers in one server share counters through `luxid_rate_limits`. Add `lua_shared_dict luxid_rate_limits 2m;` to the `http` block if you use a custom Nginx config. Local in-process tests keep counters in memory.
+
+### Bind route parameters to models
+
+Use `Router.bind` in a route's handler list to resolve an ID to a record. Put authentication first on private routes.
