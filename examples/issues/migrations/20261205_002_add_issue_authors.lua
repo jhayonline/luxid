@@ -9,3 +9,10 @@ function migration.up(schema)
         columns:integer("author_id"):nullable():references("users")
     end)
 end
+
+function migration.down(schema)
+    schema:drop_column("issues", "author_id", { references = true })
+    schema:drop_table("users")
+end
+
+return migration
