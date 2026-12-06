@@ -114,3 +114,13 @@ Model writes validate declared fields and their Lua types. The database may enfo
 ## Run SQL directly
 
 `db.query(sql, ...)` executes one SQL statement and binds values using `$1`, `$2`, and so on. Results are returned as a Lua table of rows:
+
+```lua
+db.query("SELECT id, title, status FROM issues ORDER BY id DESC LIMIT $1", 10)
+db.query("SELECT COUNT(*) AS total FROM issues")
+db.query("SELECT id, title FROM issues WHERE status = $1", "open")
+```
+
+For PostgreSQL and SQLite, a query can use the SQL supported by that database. MySQL values are encoded by Luxid's MySQL adapter. Keep identifiers such as table and column names in the SQL text; bind parameters are for values, not SQL identifiers. Each call normally obtains a connection for the query and returns its result.
+
+The `db.transaction(function(execute) ... end)` callback runs its statements in a transaction. The callback receives `execute(sql, ...)`, which uses the transaction's connection:
