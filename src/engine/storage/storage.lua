@@ -175,3 +175,14 @@ function Disk:delete(key)
 end
 
 local Storage = {}
+
+function Storage.local_disk(root)
+    assert(mac or (ffi.os == "Linux" and (arm or ffi.arch == "x64" or ffi.arch == "x86")),
+        "local storage supports macOS and Linux on ARM or x86")
+    root = root or os.getenv("LUXID_STORAGE_PATH") or "storage/files"
+    assert(type(root) == "string" and root ~= "" and not root:find("%z"), "expected a storage root directory")
+    root = root:gsub("/+$", "")
+    if root == "" then root = "/" end
+    if root:sub(1, 1) ~= "/" then root = "./" .. root end
+    return setmetatable({ root = root }, Disk)
+end
