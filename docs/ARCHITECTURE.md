@@ -49,3 +49,17 @@ flowchart TD
 | `examples/users/model.lua` | Declares the user model used by the examples. |
 
 ### Engine modules
+
+| File | Responsibility |
+| --- | --- |
+| `bin/luxid` | Parses commands and delegates app commands to the project's active bundled release when one exists. |
+| `src/engine/VERSION` | Version string printed by `luxid --version`. |
+| `src/engine/auth/account.lua` | Creates or resets an account from the CLI using a password read from stdin. |
+| `scripts/account.sh` | Prompts for a password without terminal echo, then starts the Lua account command. |
+| `src/engine/core/app.lua` | App builder, route mounting and indexing, request context, middleware chain, dispatch, and policy checks. |
+| `src/engine/http/middleware/cors.lua` | Compiles origin and header rules, answers matching preflights, and adds CORS headers to application responses. |
+| `src/engine/http/middleware/rate_limit.lua` | Provides named fixed window middleware with shared OpenResty counters or local test counters. |
+| `src/engine/auth/auth.lua` | Password provisioning and verification flow, bearer-token creation and validation, revocation, expiry, and pruning. |
+| `src/engine/auth/password.lua` | Loads libsodium and provides password hashing and verification. |
+| `src/engine/cache/cache.lua` | Provides get/put/delete/remember/clear over an OpenResty shared dictionary or bounded process-local memory. |
+| `src/engine/mail/mail.lua` | Composes SMTP messages and uses OpenResty cosockets in HTTP or the worker transport in the CLI. |
