@@ -216,3 +216,16 @@ return Todos
 </details>
 
 ## 6. Read, edit, and delete one todo
+
+Add a helper that finds a record and checks its policy. The record lookup happens first so a missing ID returns `404`; a record owned by someone else returns `403`.
+
+```lua
+local function find_authorized(context, action)
+    local todo = Todo:find(context.params.id)
+    if not todo then
+        return nil, context:json({ error = "Todo not found" }, 404)
+    end
+    context:authorize(action, todo)
+    return todo
+end
+```
