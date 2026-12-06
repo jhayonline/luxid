@@ -237,3 +237,11 @@ local page = Todo:where("user_id", context.user.id)
     :order_by("id", "desc")
     :paginate({ after = context.query.after, per_page = 20 })
 ```
+
+`engine.database.orm.relations` provides `belongs_to` and `has_many`. Parent relationships must be explicitly loaded with `:with("author")`; eager loading fetches related rows in one batch. Reading a parent relationship that was not loaded raises an error instead of quietly issuing another query.
+
+`engine.database.orm.model` also provides `with_locked(id, fn)`. It wraps record lookup and work in a transaction and appends `FOR UPDATE` on PostgreSQL and MySQL. SQLite omits the row lock because `BEGIN IMMEDIATE` serializes writers.
+
+## 7. Database and transaction flow
+
+`engine.database.database` selects its adapter when `App.new({ database = ... })` configures the application:
