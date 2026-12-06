@@ -102,3 +102,13 @@ def nginx(directory, source, port, workers=1, init=None, handler=None):
     config = (ROOT / "config/openresty/serve.conf").read_text().replace("@PORT@", str(port))
     config = config.replace("@DOTENV_DIRECTIVES@", "").replace("@DOTENV_HTTP_DIRECTIVES@", "")
     config = config.replace("access_log /dev/stderr;", "access_log off;")
+    if workers > 1:
+        config = config.replace("master_process off;", "master_process on;")
+        config = config.replace("worker_processes 1;", f"worker_processes {workers};")
+        config = config.replace("default_type application/json;", 'default_type application/json;\n        add_header X-Luxid-Worker $pid always;')
+    if init is not None:
+        config = config.replace('require("engine.core.project").load()\n        require("engine.runtime.openresty")', init)
+    if handler is not None:
+        config = config.replace('require("engine.runtime.openresty").serve(require("engine.core.project").load())', handler)
+    (prefix / "nginx.conf").write_text(config)
+    return ["openresty", "-e", "stderr", "-p", str(prefix) + "/", "-c", "nginx.conf"]
