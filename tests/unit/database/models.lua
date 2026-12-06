@@ -367,3 +367,13 @@ for _, columns in ipairs({ {}, { "status", "bad column" }, { [1] = "status", [3]
     local ok, message = pcall(schema.create_index, schema, "issues", columns, { name = "issues_idx" })
     assert(not ok and not tostring(message):find("unexpected SQL", 1, true))
 end
+
+expect("BEGIN")
+expect("SELECT broken", {}, false)
+expect("ROLLBACK")
+local ok, err = pcall(Database.transaction, function()
+    pcall(Database.query, "SELECT broken")
+end)
+assert(not ok and tostring(err):find("query failed", 1, true))
+assert(#expected == 0 and connections == closed)
+print("Model, controller, migration and transaction checks passed")
