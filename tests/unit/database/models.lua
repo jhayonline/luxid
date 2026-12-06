@@ -110,3 +110,9 @@ local function close_issue()
 end
 
 assert(app:dispatch("POST", "/issues/12/close").status == 401)
+local function lock_issue(rows)
+    authorize()
+    expect("BEGIN")
+    expect(lookup .. " FOR UPDATE", { 12 }, rows)
+end
+lock_issue({})
