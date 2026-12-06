@@ -14,6 +14,16 @@ db.transaction(function(execute)
     db.query = function(...)
         queries = queries + 1
         return query(...)
+    end
+    local ok, err = pcall(function()
+        local records = Issue:with("author"):order_by("id"):limit(50):all()
+        assert(#records == 50 and queries == 2, "expected 50 issues in two queries")
+        local body = {}
+        for i, issue in ipairs(records) do
+            assert(issue.author.name == "Author " .. (i % 5 + 1))
+            body[i] = { id = issue.id, author = issue.author.name }
 end
+end
+)
 end
 )
