@@ -48,3 +48,13 @@ def live_flow(port, server_log):
             return data
         sam, lee = [call("POST", "/tokens", 201, {"email": name+"@example.test", "password":"test password"})["token"]
                     for name in ("sam", "lee")]
+        call("POST", "/issues", 401, {"title": "anonymous"})
+        call("POST", "/issues", 422, {}, sam)
+        issue = call("POST", "/issues", 201, {"title": "Created over HTTP"}, sam)
+        path = "/issues/" + str(issue["id"])
+        assert call("GET", path, 200) == issue
+        call("PATCH", path, 403, {"title": "Other owner"}, lee)
+        call("DELETE", "/tokens/current", 204, token=sam)
+        call("POST", "/issues", 401, {"title": "revoked"}, sam)
+        assert call("GET", path, 200) == issue
+
