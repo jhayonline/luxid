@@ -202,5 +202,13 @@ local function main()
     elseif command == "seeder" and count == 2 then
         load_app_environment()
         local path = require("engine.database.seeding.seeder").generate(action)
+        print("Created " .. path)
+        print("Add seed data, then run luxid migrate and luxid seed " .. action .. ".")
+        return 0
+    elseif command == "seed" and (count == 1 or count == 2) then
+        load_app_environment()
+        require("engine.core.project").load()
+        require("engine.database.seeding.seeder").run(action)
+        print("Ran seeder " .. (action or "database"))
 end
 end
