@@ -126,3 +126,12 @@ for _, owner in ipairs({ 19, Database.NULL }) do
     assert(close_issue().status == 403)
 end
 local closed_issue = { id = 12, title = title, status = "closed", author_id = 17 }
+lock_issue({ { id = 12, title = title, status = "open", author_id = 17 } })
+expect('UPDATE "issues" SET "status" = $1 WHERE "id" = $2 RETURNING ' .. projection,
+    { "closed", 12 }, { closed_issue })
+expect("COMMIT")
+local close_result = close_issue()
+assert(close_result.status == 200 and close_result.body.status == "closed")
+lock_issue({ closed_issue })
+expect("COMMIT")
+assert(close_issue().status == 200)
