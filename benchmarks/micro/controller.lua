@@ -8,3 +8,11 @@ function Issues.show(context)
     end
     return context:json({ error = "Issue not found" }, 404)
 end
+
+function Issues.route()
+    local routes = Router.new()
+    routes:get("/:id", Issues.show)
+    return routes
+end
+
+return Issues
