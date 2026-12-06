@@ -17,3 +17,14 @@ def sql(statement):
         ["psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-c", statement], text=True
     ).strip()
 
+
+def sample(connections, requests):
+    before = int(sql("SELECT count(*) FROM issues"))
+    command = [
+        "curl", "-q", "--silent", "--noproxy", "*", "--http1.1", "--parallel",
+        "--parallel-max", str(connections), "--max-time", "15", "--output", os.devnull,
+        "--header", "@-", "--header", "Content-Type: application/json",
+        "--data-binary", '{"title":"Benchmark issue"}',
+        "--write-out", "%{response_code} %{exitcode} %{time_total}\\n",
+        f"http://127.0.0.1:18083/issues#[1-{requests}]",
+    ]
