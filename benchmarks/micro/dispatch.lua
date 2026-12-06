@@ -34,5 +34,10 @@ for round = 1, rounds do
     if round % 2 == 1 then
         bare[round] = sample(direct, iterations)
         routed[round] = sample(dispatch, iterations)
-end
+    else
+        routed[round] = sample(dispatch, iterations)
+        bare[round] = sample(direct, iterations)
+    end
+    differences[round] = routed[round] - bare[round]
+    print(string.format("Round %d: direct %.1f, dispatch %.1f CPU ns/call", round, bare[round], routed[round]))
 end
