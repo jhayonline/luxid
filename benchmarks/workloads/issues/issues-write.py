@@ -64,3 +64,15 @@ def dispatch_sample(workers, requests):
             proc = subprocess.Popen(["luajit", "benchmarks/workloads/issues/issues-write-worker.lua", str(count)],
                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
             stack.callback(proc.wait)
+            stack.callback(proc.kill)
+            processes.append(proc)
+        for proc in processes:
+            if proc.stdout.readline().strip() != "ready":
+                raise RuntimeError("SQLite worker failed to initialize")
+        for proc in processes:
+            proc.stdin.write("go\n")
+            proc.stdin.close()
+        for proc in processes:
+            start, finish = proc.stdout.readline().split()
+            starts.append(float(start))
+            finishes.append(float(finish))
