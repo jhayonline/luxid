@@ -162,3 +162,15 @@ Luxid stages the engine and CLI under `.luxid/releases/` and switches a single l
 ### Typed fields, queries, and migrations
 
 Declare booleans with `field.boolean()` and integers with `field.integer()`. Request validation accepts JSON booleans and signed 32-bit integers directly, including `false` and `0`:
+
+```lua
+local input = context:validate({
+    done = { type = "boolean", required = true },
+    priority = { type = "integer", min = 0, max = 5, required = true },
+})
+return context:json(Task:create(input), 201)
+```
+
+Use `Task:select("id", "done"):where("done", false):all()` for a projection. Include `id` for pagination, updates, and deletion, and include the foreign key for an eager-loaded relationship. Calling `task:delete()` deletes by primary key and returns whether a row was removed.
+
+For an existing table, add one column per call. Declare a foreign key on its column and use a named unique index for an existing table:
