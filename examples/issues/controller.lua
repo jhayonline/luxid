@@ -26,3 +26,9 @@ function Issues.index(context)
   end
   return context:json_page(page, items)
 end
+
+local function detail(issue)
+  local item = summary(issue)
+  item.description = issue.description
+  return item
+end
