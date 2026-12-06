@@ -88,3 +88,10 @@ def dispatch_sample(workers, requests):
           f"201s {successes} | new rows {rows} | failed requests {requests - successes}", flush=True)
     return successes == rows == requests
 
+
+if __name__ == "__main__":
+    measure = dispatch_sample if sys.argv[1:] == ["--dispatch"] else sample
+    failed = False
+    for concurrency in (1, 8, 32):
+        sql("DELETE FROM issues" if "LUXID_SQLITE_PATH" in os.environ else "TRUNCATE issues RESTART IDENTITY")
+        print("Warm-up (256 requests)", flush=True)
