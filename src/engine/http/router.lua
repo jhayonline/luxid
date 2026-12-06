@@ -46,3 +46,13 @@ end
 function Router:post(path, ...)
     add(self, "POST", path, ...)
 end
+
+function Router:patch(path, ...)
+    add(self, "PATCH", path, ...)
+end
+
+function Router:delete(path, ...)
+    add(self, "DELETE", path, ...)
+end
+
+return Router
