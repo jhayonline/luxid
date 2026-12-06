@@ -149,3 +149,7 @@ function Jobs.claim(queue, lease_seconds)
         return row
     end)
 end
+
+function Jobs.start(job)
+    active_job = job
+end
