@@ -131,5 +131,14 @@ function Mysql.connected(work)
         raw:set_timeout(5000)
         local ok, message = raw:connect(settings)
         assert(ok, message)
+        local connection = { raw = raw, resty = true }
+        local succeeded, result = xpcall(function() return work(connection) end, debug.traceback)
+        if succeeded then
+            local kept, keepalive_error = raw:set_keepalive(10000, 100)
+            if not kept then raw:close(); error(keepalive_error, 0) end
+            return result
+        end
+        pcall(raw.close, raw)
+        error(result, 0)
 end
 end
