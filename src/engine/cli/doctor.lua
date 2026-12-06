@@ -45,3 +45,11 @@ local function check_database(Database)
         report("FAIL", "database connection", detail .. "; check the database settings and server")
     end
 end
+
+function Doctor.run()
+    failed = false
+    local openresty_lua = ";/opt/homebrew/opt/openresty/lualib/?.lua;/usr/local/opt/openresty/lualib/?.lua;/usr/local/openresty/lualib/?.lua"
+    local openresty_c = ";/opt/homebrew/opt/openresty/lualib/?.so;/usr/local/opt/openresty/lualib/?.so;/usr/local/openresty/lualib/?.so"
+    package.path = package.path .. openresty_lua
+    package.cpath = package.cpath .. openresty_c
+end
