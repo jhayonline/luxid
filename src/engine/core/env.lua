@@ -18,7 +18,16 @@ local function value_from(raw, path, line_number)
                 index = index + 2
             elseif character == quote then
                 close = index
-end
+                break
+            else
+                index = index + 1
+            end
+        end
+        if not close or trim(raw:sub(close + 1)) ~= "" then
+            error(string.format("%s:%d: unclosed or trailing text after quoted value", path, line_number), 0)
+        end
+        local value = raw:sub(2, close - 1)
+        if quote == '"' then
 end
 end
 end
