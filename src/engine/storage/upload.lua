@@ -108,5 +108,8 @@ function Upload.parse(body, boundary)
             end
         end
         position = boundary_end + 1
+    end
+    return nil, 400, "Too many multipart parts"
 end
-end
+
+return Upload
