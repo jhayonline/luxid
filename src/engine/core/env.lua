@@ -38,3 +38,14 @@ local function value_from(raw, path, line_number)
     raw = raw:gsub("%s+#.*$", "")
     return trim(raw)
 end
+
+local function read(path)
+    local file, err = io.open(path, "r")
+    if not file then
+        if err and err:find("No such file", 1, true) then return {} end
+        local exists = io.open(path, "rb")
+        if not exists then return {} end
+        exists:close()
+        error(string.format("cannot read %s: %s", path, tostring(err)), 0)
+end
+end
