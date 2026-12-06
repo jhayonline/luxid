@@ -17,3 +17,10 @@ router:post("/isolation/:marker", function(context)
         return context:json({marker = marker}, 201)
     end)
 end)
+
+router:get("/hold", function(context)
+    database.query("SELECT pg_sleep(0.75)")
+    return context:json({ok = true})
+end)
+
+return router
