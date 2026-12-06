@@ -140,6 +140,11 @@ function App:routes()
     for method, index in pairs(self.methods) do
         for _, path in pairs(index.shapes) do
             mounted[#mounted + 1] = { method = method, path = path }
-end
-end
+        end
+    end
+    table.sort(mounted, function(a, b)
+        if a.path == b.path then return a.method < b.method end
+        return a.path < b.path
+    end)
+    return mounted
 end
