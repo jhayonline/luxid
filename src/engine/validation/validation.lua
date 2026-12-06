@@ -28,3 +28,8 @@ function Validation.generate(name)
     return require("engine.storage.data_files").generate("src/requests", name,
         'local Validation = require("engine.validation.validation")\n\nreturn Validation.define({})\n')
 end
+
+function Validation.integer(value)
+    return type(value) == "number" and value >= -2147483648 and value <= 2147483647
+        and value == math.floor(value)
+end
