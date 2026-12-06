@@ -341,3 +341,10 @@ The test runner reads the app's SQLite configuration and uses a separate tempora
 **Try it:** Run `luxid gen factory todos` and have the function in `src/factories/todos.lua` return `{ title = "Test todo " .. sequence, completed = false }`. In a request test, use `Todo:factory():create({ user_id = first_id })` when you need a Todo already in the database. For demo data you can load into a development database on demand, see [Factories and seeders](../README.md#factories-and-seeders).
 
 ## 8. Migrate and start the API
+
+Apply the app's migrations, then run the server:
+
+```sh
+luxid migrate
+luxid dev
+```
