@@ -492,3 +492,20 @@ The local disk stores files privately under `storage/files/`. Set `LUXID_STORAGE
 ### Send email
 
 Require `engine.mail.mail` and call `send` with a recipient, subject, and a plain-text body, an HTML body, or both:
+
+```lua
+local mail = require("engine.mail.mail")
+
+local sent, err = mail.send({
+    to = "member@example.test",
+    subject = "Your account is ready",
+    text = "Your account has been created.",
+    html = "<p>Your account has been created.</p>",
+})
+
+if not sent then
+    ngx.log(ngx.ERR, "email delivery failed: ", err)
+    return context:json({ error = "Email could not be sent" }, 503)
+end
+return context:no_content()
+```
