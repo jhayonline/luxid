@@ -376,3 +376,12 @@ export LUXID_TOKEN='PASTE_TOKEN_HERE'
 ```
 
 Create a todo:
+
+```sh
+curl -i http://127.0.0.1:8080/todos \
+  -H "Authorization: Bearer $LUXID_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Learn Active Record"}'
+```
+
+Copy the `id` from the create response into `TODO_ID`, then use it in the remaining requests:
