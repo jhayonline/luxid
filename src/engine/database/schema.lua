@@ -46,5 +46,12 @@ function Column:default(value)
     if require("engine.validation.validation").integer(value) then
         self.default_sql = string.format("%d", value)
         return self
-end
+    end
+    assert(type(value) == "string" and not value:find("%z"), "expected a text default")
+    if Database.sqlite or Database.mysql then
+        self.default_sql = "'" .. value:gsub("'", "''") .. "'"
+        return self
+    end
+    self.default_sql = "E'" .. value:gsub("\\", "\\\\"):gsub("'", "''") .. "'"
+    return self
 end
