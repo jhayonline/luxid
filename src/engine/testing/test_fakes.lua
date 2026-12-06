@@ -36,6 +36,16 @@ local function storage()
             disk = disk or require("engine.storage.storage").disk()
             assert(type(disk) == "table" and type(disk.root) == "string", "expected a local storage disk")
             local fake = roots[disk.root]
+            if fake then return fake end
+            local objects = {}
+            fake = {
+                put = function(_, key, bytes)
+                    objects[key] = bytes
+                    return true
+                end,
+                get = function(_, key)
+end
+}
 end
 }
 end
