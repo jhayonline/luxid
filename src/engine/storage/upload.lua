@@ -61,3 +61,19 @@ local function part_headers(raw)
     end
     return headers
 end
+
+function Upload.parse(body, boundary)
+    local marker = "--" .. boundary
+    local divider = "\r\n" .. marker
+    local files, position = {}, #marker + 1
+    local function invalid()
+        return nil, 400, "Malformed multipart upload"
+    end
+    if body:sub(1, #marker) ~= marker then return invalid() end
+    for _ = 1, 65 do
+        local suffix = body:sub(position, position + 1)
+        if suffix == "--" then
+            if position + 1 == #body or body:sub(position + 2, position + 3) == "\r\n" then return files end
+end
+end
+end
