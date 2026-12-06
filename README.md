@@ -352,3 +352,19 @@ cors = {
 ```
 
 Use exact origins with a scheme and an optional port. Add `credentials = true` for credentialed requests from listed origins. Use `origins = { "*" }` for a public API without credentialed CORS. Luxid answers `OPTIONS` preflights automatically for matching routes and allows only the configured request headers. It sends `Vary: Origin` so caches can distinguish responses for different origins. Ordinary requests from other origins receive no CORS permission header. Keep auth and policies on protected routes. [CORS behavior in browsers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
+
+### Rate limit a route
+
+Create a limiter once and use it in a route's handler list:
+
+```lua
+local RateLimit = require("engine.http.middleware.rate_limit")
+local write_limit = RateLimit.new({
+    name = "todo_writes",
+    limit = 30,
+    window = 60,
+    key = function(context) return context.user.id end,
+})
+
+routes:post("/", auth.required, write_limit, Todos.create)
+```
