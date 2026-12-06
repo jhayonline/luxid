@@ -158,5 +158,10 @@ function Schema:create_table(name, define)
     local definitions = {}
     local foreign_keys = {}
     for index, column in ipairs(columns) do
-end
+        definitions[index] = definition(column, not Database.mysql)
+        if Database.mysql and column.reference then foreign_keys[#foreign_keys + 1] = foreign_key(name, column) end
+    end
+    for _, constraint in ipairs(foreign_keys) do definitions[#definitions + 1] = constraint end
+    local suffix = Database.mysql and " ENGINE=InnoDB" or ""
+    self.execute("CREATE TABLE " .. identifier(name) .. " (" .. table.concat(definitions, ", ") .. ")" .. suffix)
 end
