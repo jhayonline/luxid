@@ -310,4 +310,14 @@ local function main()
 
     local prune = command == "tokens" and action == "prune" and count == 2
     local list = command == "routes" and count == 1
+    local migrate = command == "migrate" and (count == 1 or (count == 2 and action == "rollback"))
+    local generate = command == "migration" and count == 2
+    local auth = command == "auth" and count == 1
+    local controller = command == "controller" and count == 2
+    if not list and not migrate and not generate and not controller and not prune and not auth then
+        io.stderr:write(usage)
+        return 2
+    end
+
+    load_app_environment()
 end
