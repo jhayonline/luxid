@@ -258,3 +258,13 @@ Database connection details are selected from `LUXID_DATABASE` and the matching 
 | `cannot locate the Luxid CLI` | The CLI could not resolve its own executable path. | Invoke the installed `luxid` executable directly and ensure it is not a broken symlink. |
 | `could not launch sh` | The CLI could not start a shell helper. | Check that `sh` is on your PATH. |
 | `Usage: luxid ...` / exit status `2` | The command or its arguments do not match a supported form. | Run `luxid` for command usage and copy the syntax shown there. |
+| `upgrade failed: ...` | A file operation or system command in upgrade failed. | Read the underlying command error; check app permissions, disk space, and the app's `.luxid` directory. |
+| `cannot lock app directory` | Another upgrade is running or the app directory cannot be locked. | Wait for the active upgrade; check filesystem permissions and retry. |
+| `expected a framework release link` | The app does not have the release link structure expected by the upgrade command. | Use the CLI release that matches the app's install state or follow the upgrade path documented for that version. |
+| `missing app ...` | An expected app file/directory is absent. | Restore the app file or directory before upgrading. |
+| `cannot create ...`, `cannot stage release`, `cannot open ...` | The release could not be staged or activated on disk. | Check permissions and disk space; close processes that may be changing the app directory and retry. |
+| `doctor: ... not found` or a failed doctor check | A required app file, module, runtime, or database check failed. | Read the reported item and detail; install/configure that dependency or fix the app/database settings, then rerun `luxid doctor`. |
+| `expected a port from 1 to 65535` | `luxid dev --port` received an invalid value. | Pass an integer between 1 and 65535, such as `luxid dev --port 8080`. |
+| `A Luxid development worker stopped` | A worker exited and Luxid stopped the other development processes. | Read the worker error above the message. For missing queue tables, run `luxid migrate`, then start `luxid dev` again. |
+
+## Framework API and programming errors
