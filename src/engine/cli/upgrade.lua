@@ -59,6 +59,14 @@ local function upgrade()
     local stage = assert(pipe:read("*l"), "cannot stage release")
     pipe:close()
     local staged, err = pcall(function()
+        run("mkdir " .. quote(stage .. "/src"))
+        for _, path in ipairs(release_paths) do
+            run("cp -R " .. quote(source .. "/" .. path) .. " " .. quote(stage .. "/" .. path))
+        end
+        if not modern then
+            link("bin/luxid", stage .. "/luxid")
+            link("src/engine", stage .. "/engine")
+end
 end
 )
 end
