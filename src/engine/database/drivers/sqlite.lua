@@ -45,6 +45,14 @@ function SQLite.query(db, null, sql, ...)
         for i = 1, select("#", ...) do
             local value = select(i, ...)
             local slot = lib.sqlite3_bind_parameter_index(stmt, "$" .. i)
+            if value == null or value == nil then
+                check(db, lib.sqlite3_bind_null(stmt, slot))
+            elseif type(value) == "boolean" then
+                check(db, lib.sqlite3_bind_double(stmt, slot, value and 1 or 0))
+            elseif type(value) == "number" then
+                check(db, lib.sqlite3_bind_double(stmt, slot, value))
+            else
+end
 end
 end
 )
