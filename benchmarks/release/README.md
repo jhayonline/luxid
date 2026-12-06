@@ -11,3 +11,10 @@ On a Homebrew installation with user-local rocks, one example is:
 After installing the comparison dependencies listed in section 11, run `./benchmarks/release/run.sh` to execute all stages. It prints the path to a fresh results directory, keeps stdout and stderr per stage, and returns a failing status if any stage fails.
 
 ## 7–8. Fresh-app HTTP and worker checks
+
+```sh
+python3 benchmarks/release/verify.py sqlite
+python3 benchmarks/release/verify.py postgres
+```
+
+Each invocation runs `luxid new`, `luxid gen auth`, and `luxid gen controller issues` in a temporary directory. The fixture mounts the example issues controller and policy against the generated user model. It migrates the database, provisions two accounts, and starts `luxid dev`. A real HTTP client signs in, creates and reads an issue, checks 401/422/403 responses, signs out, and attempts a revoked write. A separate SQL count verifies that only one issue persisted.
