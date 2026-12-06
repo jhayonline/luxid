@@ -237,3 +237,15 @@ local count_before = connections
 expect(selection .. ' WHERE "status" = $1 LIMIT $2', { "open", 20 }, issue_rows)
 expect(author_lookup, { "{2,1}" }, { { id = 1, name = "Sam" }, { id = 2, name = "Lee" } })
 local with_authors = included:all()
+assert(#with_authors == 20 and connections == count_before + 2)
+for index, issue in ipairs(with_authors) do
+    if index == 20 then
+        assert(issue.author == nil)
+    else
+        assert(issue.author.id == issue.author_id)
+    end
+end
+assert(with_authors[1].author == with_authors[3].author)
+assert(connections == count_before + 2)
+expect(selection .. ' WHERE "author_id" = $1 AND "status" = $2', { 2, "open" }, {})
+assert(#with_authors[1].author:issues():where("status", "open"):all() == 0)
