@@ -51,4 +51,13 @@ local function connected(work)
     if sqlite then return sqlite.connected(Database.sqlite_path, work) end
     if mysql then return mysql.connected(work) end
     local driver = require("pgmoon")
+    local connection = driver.new({
+        database = os.getenv("PGDATABASE") or "luxid_dev",
+        host = os.getenv("PGHOST") or "127.0.0.1",
+        port = os.getenv("PGPORT") or "5432",
+        user = os.getenv("PGUSER") or os.getenv("USER") or "postgres",
+        password = os.getenv("PGPASSWORD"),
+        pool_size = 10,
+        backlog = 20,
+    })
 end
