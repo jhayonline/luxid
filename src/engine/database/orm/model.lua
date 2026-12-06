@@ -124,6 +124,13 @@ function Model.define(name, fields)
         local insert = Database.mysql and "() VALUES ()" or "DEFAULT VALUES"
         if #names > 0 then
             insert = "(" .. table.concat(names, ", ") .. ") VALUES (" .. table.concat(placeholders, ", ") .. ")"
-end
+        end
+        if Database.mysql then
+            local sql = "INSERT INTO " .. table_name .. " " .. insert
+            local result = Database.query(sql, unpack(parameters))
+            local id = assert(tonumber(result.insert_id), "MySQL did not return an inserted ID")
+            return record.hydrate(assert(Database.query(lookup, id)[1], "created record could not be loaded"))
+        end
+        local sql = "INSERT INTO " .. table_name .. " " .. insert .. " RETURNING " .. projection
 end
 end
