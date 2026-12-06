@@ -58,3 +58,11 @@ local function match(node, path, start, depth)
         end
     end
 end
+
+function Path.lookup(root, path)
+    if path:sub(1, 1) == "/" then
+        return match(root, path, 2, 1)
+    end
+end
+
+return Path
