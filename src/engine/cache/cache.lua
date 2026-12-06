@@ -17,3 +17,11 @@ local function mode()
     end
     return "memory"
 end
+
+local function validate_key(key)
+    assert(type(key) == "string" and key ~= "", "cache keys must be non-empty strings")
+end
+
+local function validate_ttl(ttl)
+    assert(ttl == nil or (type(ttl) == "number" and ttl > 0), "cache expiration must be a positive number of seconds")
+end
