@@ -263,3 +263,10 @@ expect(author_lookup, { "{1}" }, { { id = 1, name = "Sam" } })
 local serialized = app:dispatch("GET", "/issues")
 assert(serialized.body.data[1].author.id == 1 and serialized.body.data[1].author.name == "Sam")
 assert(not pcall(Issue.with, Issue, "missing"))
+
+local page_rows = {}
+for id = 21, 1, -1 do
+    page_rows[#page_rows + 1] = { id = id, title = title, status = "open", author_id = id == 1 and 9 or 8 }
+end
+expect(listing, { "open", 21 }, page_rows)
+expect(author_lookup, { "{8}" }, { { id = 8, name = "Sam" } })
