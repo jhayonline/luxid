@@ -148,3 +148,13 @@ You can load any module discoverable through the app's Lua module path:
 auth = require("engine.auth.auth")
 auth.prune()
 ```
+
+Module functions may have their own requirements, such as authentication context, available database tables, or runtime-only OpenResty APIs. If a module expects `ngx`, it may not work in the standalone REPL.
+
+## How values are displayed
+
+Luxid formats returned Lua tables as readable, indented key/value output. It limits table expansion to four nested levels and fifty entries per table; deeper or larger values are abbreviated. Strings are quoted. `nil`, booleans, and numbers use Lua's normal text form. Use `print` or inspect a smaller query result when the abbreviated output needs more context.
+
+The REPL evaluates each input line independently. It does not provide command history, tab completion, multiline editing, automatic transaction wrapping, or a database write confirmation prompt. A database write happens when its model method or SQL statement is executed.
+
+## Common problems
