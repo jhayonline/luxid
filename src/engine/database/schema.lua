@@ -102,3 +102,14 @@ end
 function Columns:text(name)
     return add(self, name, "text")
 end
+
+local function definition(column, references)
+    local sql = column.name .. " " .. column.sql_type
+    if not column.optional then sql = sql .. " NOT NULL" end
+    if column.default_sql then sql = sql .. " DEFAULT " .. column.default_sql end
+    if column.auto_increment then sql = sql .. " AUTO_INCREMENT" end
+    if column.is_primary then sql = sql .. " PRIMARY KEY" end
+    if column.is_unique then sql = sql .. " UNIQUE" end
+    if references ~= false then return sql .. (column.reference_sql or "") end
+    return sql
+end
