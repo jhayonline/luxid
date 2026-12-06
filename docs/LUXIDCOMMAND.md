@@ -120,3 +120,17 @@ Creates a job handler in `src/jobs/`. For example, `luxid gen job send_receipt` 
 ### `luxid gen queue-migration`
 
 Creates the queue migration for an app with job handlers written by hand. It reuses an existing standard queue migration. Use `luxid migrate` to create the table, then `luxid jobs work` to process jobs.
+
+### `luxid gen schedule`
+
+Creates `src/schedule.lua` and the queue and scheduler migrations if needed. An existing schedule file is kept. Add task entries to the file, apply the migrations with `luxid migrate`, then use `luxid schedule run` to enqueue due jobs.
+
+## Database operations
+
+### `luxid migrate`
+
+Applies pending migrations to the database selected by the app's configuration and environment. Luxid applies them in order, records each completed migration, and reports how many it applied. Running it again with no changes reports zero. Use it after editing a new migration or receiving one from another developer.
+
+### `luxid migrate rollback`
+
+Runs the `down(schema)` function of the most recently applied migration and removes that entry from migration history. It handles one migration per invocation. Read the `down` function before rolling back, since dropping tables or columns can delete data.
