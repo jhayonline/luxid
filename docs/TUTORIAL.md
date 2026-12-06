@@ -114,3 +114,14 @@ end
 The foreign key makes the owner mandatory. Deleting a user cascades to their todos. The index supports listing one user's todos in ID order.
 
 **Pause and predict:** What should the database do if a request tries to create a todo with no `user_id`?
+
+<details>
+<summary>Answer</summary>
+
+The `user_id` column is non-null by default. The database rejects the insert. In our controller, the user ID comes from the authenticated request context, never from client input.
+
+</details>
+
+## 4. Add a policy for ownership
+
+Create `src/policies/todos.lua`:
