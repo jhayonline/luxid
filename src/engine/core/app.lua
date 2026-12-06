@@ -20,3 +20,11 @@ function Context:__index(key)
     self.query = query or {}
     return self.query
 end
+
+function Context:no_content()
+    return { status = 204 }
+end
+
+function Context:json(body, status)
+    return { status = status or 200, body = body }
+end
