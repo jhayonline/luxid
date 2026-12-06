@@ -353,7 +353,14 @@ local function main()
                 print("1. Apply the auth tables with luxid migrate.")
                 print("2. Run luxid test to exercise sign-in, bearer auth, and password changes.")
                 print("3. Run luxid doctor if password hashing or database setup is not ready.")
-end
+            end
+        else
+            local migration = require("engine.database.migrations.migration_files").generate(app.migrations_dir, action)
+            print("Created " .. migration)
+            print("Next steps:")
+            print("1. Edit " .. migration .. " and define its up(schema) and down(schema) changes.")
+            print("2. Apply it with luxid migrate.")
+            print("3. Run luxid test to check feature behavior against the migrated schema.")
 end
 end
 end
