@@ -147,3 +147,17 @@ luxid seed demo
 ## Accounts and tokens
 
 ### `luxid user create <email> <name>`
+
+Creates a user and password credential through the generated auth tables. Run `luxid gen auth` and `luxid migrate` first on a fresh app. Quote names containing spaces. Luxid prompts for the password without terminal echo, or reads one line from standard input when used in a script. The password is not a command-line argument.
+
+```sh
+luxid user create learner@example.test "Todo Learner"
+```
+
+### `luxid user reset-password <email>`
+
+Changes the password for an existing account and revokes all its bearer tokens so the user must sign in again. It reads the new password the same way as `luxid user create`.
+
+```sh
+luxid user reset-password learner@example.test
+```
