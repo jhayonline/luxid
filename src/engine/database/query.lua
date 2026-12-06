@@ -37,3 +37,12 @@ local function column(query, name)
     assert(query.fields[name], "unknown query column: " .. tostring(name))
     return Database.identifier(name)
 end
+
+function Query:select(...)
+    local names, selected = {}, {}
+    assert(select("#", ...) > 0, "select requires at least one field")
+    for i = 1, select("#", ...) do
+        local name = select(i, ...)
+        names[i] = column(self, name)
+end
+end
