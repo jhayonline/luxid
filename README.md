@@ -396,3 +396,14 @@ return {
     end,
 }
 ```
+
+Call `context:authorize("edit", todo)` in the controller before updating the record. Luxid passes the authenticated user and record to the rule. A missing user, policy, or rule returns `403 Forbidden`, as does any rule result other than `true`. An explicit `app:policy(model, rules)` registration takes precedence over the matching file.
+
+### Queue background jobs
+
+Generate a job and apply the queue migration:
+
+```sh
+luxid gen job refresh_report
+luxid migrate
+```
