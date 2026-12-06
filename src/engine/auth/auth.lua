@@ -30,3 +30,12 @@ function Auth.issue(user_id)
 end
 
 local dummy_hash = "$argon2id$v=19$m=65536,t=2,p=1$zn45ct+R5fhrIJ1WvpDxXQ$qdenzY63Eq0Cuyvf6XF1vQij6SCuI63cm/YtODV8VkQ"
+
+local function password_work(method, ...)
+    if ngx and ngx.run_worker_thread then
+        local ok, result = ngx.run_worker_thread("luxid_passwords", "engine.auth.password", method, ...)
+        assert(ok, result)
+        return result
+    end
+    return require("engine.auth.password")[method](...)
+end
