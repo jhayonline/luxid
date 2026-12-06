@@ -124,3 +124,16 @@ db.query("SELECT id, title FROM issues WHERE status = $1", "open")
 For PostgreSQL and SQLite, a query can use the SQL supported by that database. MySQL values are encoded by Luxid's MySQL adapter. Keep identifiers such as table and column names in the SQL text; bind parameters are for values, not SQL identifiers. Each call normally obtains a connection for the query and returns its result.
 
 The `db.transaction(function(execute) ... end)` callback runs its statements in a transaction. The callback receives `execute(sql, ...)`, which uses the transaction's connection:
+
+```lua
+db.transaction(function(execute)
+    execute("UPDATE issues SET status = $1 WHERE id = $2", "closed", 1)
+    execute("UPDATE issues SET title = $1 WHERE id = $2", "Closed issue", 1)
+end)
+```
+
+If the callback errors, Luxid rolls the transaction back and reports the error at the prompt. Nested transactions are not supported.
+
+## Work with the application and modules
+
+Because `app` is the actual loaded application, you can inspect its routes:
