@@ -11,3 +11,22 @@ local MODEL = Model.define("MODEL", {
 
 return MODEL
 ]]
+
+local controller = [[local router = require("engine.http.router")
+local MODEL = require("MODEL_MODULE")
+
+local controller = {}
+
+function controller.index(context)
+    local records = MODEL:order_by("id"):limit(50):all()
+    return context:json_array(records)
+end
+
+function controller.route()
+    local routes = router.new()
+    routes:get("/", controller.index)
+    return routes
+end
+
+return controller
+]]
