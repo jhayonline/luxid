@@ -1,0 +1,16 @@
+luajit: (command line):1: module 'pgmoon' not found:
+	no field package.preload['pgmoon']
+	no file './pgmoon.lua'
+	no file '/opt/homebrew/share/luajit-2.1/pgmoon.lua'
+	no file '/usr/local/share/lua/5.1/pgmoon.lua'
+	no file '/usr/local/share/lua/5.1/pgmoon/init.lua'
+	no file '/opt/homebrew/share/lua/5.1/pgmoon.lua'
+	no file '/opt/homebrew/share/lua/5.1/pgmoon/init.lua'
+	no file './pgmoon.so'
+	no file '/usr/local/lib/lua/5.1/pgmoon.so'
+	no file '/opt/homebrew/lib/lua/5.1/pgmoon.so'
+	no file '/usr/local/lib/lua/5.1/loadall.so'
+stack traceback:
+	[C]: in function 'require'
+	(command line):1: in main chunk
+	[C]: at 0x01049acc0c
