@@ -26,4 +26,12 @@ local function scan(path)
     local output = pipe:read("*a")
     pipe:close()
     assert(output:sub(-4) == "done", "cannot read migration directory: " .. path)
+
+    local modules, slots = {}, {}
+    local latest = ""
+    for file in output:gmatch("([^%z]+)%z") do
+        local slot, name = file:match("^(%d%d%d%d%d%d%d%d_%d%d%d)_([a-z][a-z0-9_]*)%.lua$")
+        assert(slot, "invalid migration filename: " .. file)
+        assert(not slots[slot], "duplicate migration number: " .. slot)
+end
 end
