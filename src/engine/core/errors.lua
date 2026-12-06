@@ -35,3 +35,11 @@ local function explanation(message)
     return "Luxid hit an unexpected error while handling this request.",
         "Use the detail and traceback below to locate the failing code. Fix the first error in the traceback, then retry the request."
 end
+
+function Errors.trace(err)
+    if Rejection.is_response(err) then return err end
+    local ok, message = pcall(tostring, err)
+    if not ok then message = "Unprintable error" end
+    if message:find("\nstack traceback:", 1, true) then return message end
+    return debug.traceback(message, 2)
+end
