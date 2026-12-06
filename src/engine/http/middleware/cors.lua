@@ -127,4 +127,10 @@ function Cors.preflight(config, request, route_exists)
     end
     headers["Access-Control-Allow-Origin"] = origin
     headers["Access-Control-Allow-Methods"] = request.cors_method
+    headers["Access-Control-Max-Age"] = config.max_age
+    if config.credentials then headers["Access-Control-Allow-Credentials"] = "true" end
+    if #allowed > 0 then headers["Access-Control-Allow-Headers"] = table.concat(allowed, ", ") end
+    return { status = 204, headers = headers }
 end
+
+return Cors
