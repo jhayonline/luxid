@@ -7,4 +7,15 @@ function Worker.once(options)
     local json = require("cjson.safe")
     local job = Jobs.claim(options.queue or "default", options.lease or 300)
     if not job then return false end
+    local payload, decode_error = json.decode(job.payload)
+    local ok, failure
+    if type(payload) ~= "table" then
+        ok, failure = false, "job payload is invalid JSON: " .. tostring(decode_error)
+    else
+        local handler, handler_error = Jobs.handler(job.name)
+        if handler then
+            Jobs.start(job)
+            ok, failure = xpcall(handler, debug.traceback, payload)
+end
+end
 end
