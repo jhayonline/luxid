@@ -28,3 +28,9 @@ def sample(connections, requests):
         "--write-out", "%{response_code} %{exitcode} %{time_total}\\n",
         f"http://127.0.0.1:18083/issues#[1-{requests}]",
     ]
+    start = time.monotonic()
+    run = subprocess.run(command, input=f"Authorization: Bearer {os.environ['LUXID_WRITE_TOKEN']}\n",
+                         text=True, stdout=subprocess.PIPE)
+    elapsed = time.monotonic() - start
+    rows = int(sql("SELECT count(*) FROM issues")) - before
+    latencies = []
