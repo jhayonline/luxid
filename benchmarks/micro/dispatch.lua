@@ -41,3 +41,11 @@ for round = 1, rounds do
     differences[round] = routed[round] - bare[round]
     print(string.format("Round %d: direct %.1f, dispatch %.1f CPU ns/call", round, bare[round], routed[round]))
 end
+
+local function median(samples)
+    table.sort(samples)
+    return samples[(#samples + 1) / 2]
+end
+
+print(string.format("Median CPU ns/call: direct %.1f, dispatch %.1f, paired overhead %.1f",
+    median(bare), median(routed), median(differences)))
