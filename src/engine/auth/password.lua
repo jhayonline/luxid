@@ -22,3 +22,8 @@ local function load_sodium()
     end
     error("cannot load libsodium; set LUXID_SODIUM_LIB")
 end
+
+local sodium = load_sodium()
+assert(sodium.sodium_init() >= 0, "cannot initialize libsodium")
+
+local Password = {}
