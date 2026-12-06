@@ -243,5 +243,15 @@ local function main()
         local app = require("engine.core.project").load()
         assert(not app.migrations or #app.migrations == 0,
             "configure app.migrations_dir to generate discoverable migrations")
+        local migration, created = require("engine.queue.jobs").install(app.migrations_dir)
+        print((created and "Created " or "Queue migration already exists: ") .. migration)
+        print("Next steps:")
+        print("1. Apply the queue table with luxid migrate.")
+        print("2. Create a job handler with luxid gen job <name>.")
+        print("3. Start a worker with luxid jobs work.")
+        return 0
+    elseif command == "jobs" then
+        if action == "failed" then
+end
 end
 end
