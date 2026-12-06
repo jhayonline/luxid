@@ -35,6 +35,13 @@ local function check_database(Database)
                 return
             end
             file:close()
-end
-end
+        end
+    end
+    local ok, rows = pcall(Database.query, "SELECT 1 AS luxid_doctor")
+    if ok and rows[1] and tonumber(rows[1].luxid_doctor) == 1 then
+        report("PASS", "database connection", Database.driver .. " query succeeded")
+    else
+        local detail = ok and "connection returned an unexpected result" or tostring(rows):match("^[^\n]+")
+        report("FAIL", "database connection", detail .. "; check the database settings and server")
+    end
 end
