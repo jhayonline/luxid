@@ -37,4 +37,12 @@ function Transport.send(settings, content)
     local scheme = settings.security == "implicit" and "smtps://" or "smtp://"
     local handle = curl.curl_easy_init()
     if handle == nil then return nil, "could not initialize SMTP transport" end
+
+    local file, recipients
+    local error_buffer = ffi.new("char[256]")
+    local function check(code)
+        if code ~= 0 then error(ffi.string(curl.curl_easy_strerror(code)), 0) end
+    end
+    local function set(name, value)
+end
 end
