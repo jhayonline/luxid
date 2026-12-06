@@ -74,6 +74,19 @@ function Upload.parse(body, boundary)
         local suffix = body:sub(position, position + 1)
         if suffix == "--" then
             if position + 1 == #body or body:sub(position + 2, position + 3) == "\r\n" then return files end
+            return invalid()
+        end
+        if suffix ~= "\r\n" then return invalid() end
+        local header_start = position + 2
+        local header_end = body:find("\r\n\r\n", header_start, true)
+        if not header_end or header_end - header_start > 8192 then return invalid() end
+        local headers = part_headers(body:sub(header_start, header_end - 1))
+        local kind, attributes = parameters(headers and headers["content-disposition"] or "")
+        if kind ~= "form-data" or not attributes.name or attributes.name == "" then return invalid() end
+        local start = header_end + 4
+        local boundary_start, boundary_end = body:find(divider, start, true)
+        while boundary_start do
+            local ending = body:sub(boundary_end + 1, boundary_end + 2)
 end
 end
 end
