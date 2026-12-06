@@ -43,3 +43,11 @@ def sample(connections, requests):
             http_errors += 1
         else:
             latencies.append(float(seconds))
+    successes = len(latencies)
+    missing = requests - successes - http_errors - transport_errors
+    latencies.sort()
+    p99 = f"{1000 * latencies[math.ceil(0.99 * successes) - 1]:.2f} ms" if successes else "n/a"
+    print(f"{connections:2} connections | {successes / elapsed:.1f} writes/s | p99 {p99} | "
+          f"201s {successes} | new rows {rows} | HTTP errors {http_errors} | "
+          f"transport errors {transport_errors} | missing reports {missing}", flush=True)
+    return run.returncode == 0 and successes == requests and missing == 0 and rows == successes
