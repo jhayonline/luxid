@@ -320,4 +320,13 @@ local function main()
     end
 
     load_app_environment()
+    local app = require("engine.core.project").load()
+    local registered = app.migrations and #app.migrations > 0 and app.migrations
+    if prune then
+        local count = require("engine.auth.auth").prune()
+        print(string.format("%d %s pruned", count, count == 1 and "token" or "tokens"))
+    elseif list then
+        for _, route in ipairs(app:routes()) do
+end
+end
 end
