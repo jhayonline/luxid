@@ -11,3 +11,10 @@ ffi.cdef[[
     int close(int);
     char *strerror(int);
 ]]
+
+local C = ffi.C
+local mac = ffi.os == "OSX"
+local arm = ffi.arch == "arm64" or ffi.arch == "arm"
+local nofollow = mac and 0x100 or arm and 0x8000 or 0x20000
+local directory = mac and 0x100000 or arm and 0x4000 or 0x10000
+local cloexec = mac and 0x1000000 or 0x80000
