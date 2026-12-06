@@ -180,5 +180,10 @@ function Jobs.fail(job, failure, backoff)
         Database.query("UPDATE luxid_jobs SET failed_at = $1, reserved_at = NULL, reservation_token = NULL, "
             .. "last_error = $2 WHERE id = $3 AND reservation_token = $4", now, message, job.id, job.reservation_token)
         return true
-end
+    end
+    local delay = math.min(backoff * (2 ^ (job.attempts - 1)), 3600)
+    Database.query("UPDATE luxid_jobs SET available_at = $1, reserved_at = NULL, reservation_token = NULL, "
+        .. "last_error = $2 WHERE id = $3 AND reservation_token = $4",
+        now + delay, message, job.id, job.reservation_token)
+    return false
 end
