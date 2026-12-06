@@ -20,3 +20,14 @@ local option = {
     no_signal = 99, use_ssl = 119, timeout_ms = 155, connect_timeout_ms = 156,
     username = 10173, password = 10174, mail_from = 10186, recipients = 10187,
 }
+
+local Transport = {}
+
+function Transport.send(settings, content)
+    local available, curl = pcall(ffi.load, "curl")
+    if not available and ffi.os == "Linux" then available, curl = pcall(ffi.load, "libcurl.so.4") end
+    if not available then return nil, "worker email requires libcurl with SMTP support" end
+    local host = settings.host
+    if host:find(":", 1, true) then
+end
+end
