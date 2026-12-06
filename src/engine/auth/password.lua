@@ -1,0 +1,10 @@
+local ffi = require("ffi")
+ffi.cdef[[
+int sodium_init(void);
+size_t crypto_pwhash_strbytes(void);
+unsigned long long crypto_pwhash_opslimit_interactive(void);
+size_t crypto_pwhash_memlimit_interactive(void);
+int crypto_pwhash_alg_argon2id13(void);
+int crypto_pwhash_str_alg(char *, const char *, unsigned long long, unsigned long long, size_t, int);
+int crypto_pwhash_str_verify(const char *, const char *, unsigned long long);
+]]
