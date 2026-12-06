@@ -208,3 +208,12 @@ end
 ```
 
 Returning `nil` means “continue.” Returning a response ends dispatch. A context response is a Lua table such as `{ status = 201, body = value }`. `context:json_array` marks array output explicitly so an empty list serializes as `[]`. `context:json_page` serializes `{data, next_cursor}` and emits an explicit JSON `null` cursor when there is no next page.
+
+The context is currently created in `src/engine/core/app.lua`. It exposes:
+
+| API | Behavior |
+| --- | --- |
+| `context.params` | Dynamic route parameters, such as `context.params.id`. |
+| `context.query` | Lazily parsed query argument table. |
+| `context.user` | Set by successful authentication middleware. |
+| `context:validate(rules, options)` | Reads JSON once and returns validated fields or rejects with 400, 415, or 422. |
