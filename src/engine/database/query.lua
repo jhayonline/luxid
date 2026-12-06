@@ -119,5 +119,11 @@ local function compile(self, sql, ordering, maximum)
             conditions[index] = condition
         end
         sql = sql .. " WHERE " .. table.concat(conditions, " AND ")
-end
+    end
+    if ordering then sql = sql .. " ORDER BY " .. ordering end
+    if maximum then
+        parameters[#parameters + 1] = maximum
+        sql = sql .. " LIMIT $" .. #parameters
+    end
+    return sql, parameters
 end
