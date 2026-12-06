@@ -119,3 +119,13 @@ local function foreign_key_name(table_name, column_name)
     assert(#name <= 64, "MySQL foreign key name exceeds 64 characters")
     return name
 end
+
+local function foreign_key(table_name, column)
+    local reference = column.reference
+    if not reference then return end
+    local sql = "CONSTRAINT " .. identifier(foreign_key_name(table_name, column.raw_name))
+        .. " FOREIGN KEY (" .. column.name .. ") REFERENCES " .. identifier(reference.table)
+        .. " (" .. identifier(reference.key) .. ")"
+    if reference.on_delete then sql = sql .. " ON DELETE CASCADE" end
+    return sql
+end
