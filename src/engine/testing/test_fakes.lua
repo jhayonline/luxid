@@ -28,3 +28,14 @@ local function jobs()
         end,
     }
 end
+
+local function storage()
+    local roots = {}
+    return {
+        disk = function(_, disk)
+            disk = disk or require("engine.storage.storage").disk()
+            assert(type(disk) == "table" and type(disk.root) == "string", "expected a local storage disk")
+            local fake = roots[disk.root]
+end
+}
+end
