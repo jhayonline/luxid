@@ -182,3 +182,12 @@ function Schema:create_index(table_name, columns, options)
     self.execute(create .. identifier(options.name) .. " ON " .. identifier(table_name)
         .. " (" .. table.concat(names, ", ") .. ")")
 end
+
+function Schema:drop_index(name, table_name)
+    if Database.mysql then
+        assert(table_name, "MySQL drop_index requires a table name")
+        self.execute("DROP INDEX " .. identifier(name) .. " ON " .. identifier(table_name))
+        return
+    end
+    self.execute("DROP INDEX " .. identifier(name))
+end
