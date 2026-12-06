@@ -75,4 +75,13 @@ local function register_policies(app)
     local output = assert(files:read("*a"))
     files:close()
     assert(output:sub(-4) == "done", "cannot scan src/policies")
+
+    for path in output:gmatch("([^%z]+)%z") do
+        local name = path:match("^src/policies/([a-z][a-z0-9_]*)%.lua$")
+        assert(name, "expected a lowercase policy filename such as src/policies/todos.lua: " .. path)
+        local model_path = "src/models/" .. name .. ".lua"
+        local file = assert(io.open(model_path, "r"), path .. " needs a matching model at " .. model_path)
+        file:close()
+        local model = require("src.models." .. name)
+end
 end
