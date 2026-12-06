@@ -18,3 +18,14 @@ schema:add_column("cards", function(columns)
     columns:integer("board_id"):nullable():references("boards")
 end)
 schema:create_index("cards", { "board_id", "rank" }, { name = "cards_rank_idx", unique = true })
+
+local field = Model.field
+local Board = Model.define("Board", { id = field.integer(), name = field.string() })
+local Card = Model.define("Card", {
+    id = field.integer(),
+    board_id = field.integer():nullable(),
+    rank = field.integer(),
+    done = field.boolean(),
+})
+Card:belongs_to("board", { model = "Board", foreign_key = "board_id" })
+local board = Board:create({ name = "Personal" })
