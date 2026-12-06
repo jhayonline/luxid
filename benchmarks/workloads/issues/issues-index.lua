@@ -38,5 +38,11 @@ Database.transaction(function(execute)
         SELECT 'Issue ' || n, CASE WHEN n % 100 = 0 THEN 'open' ELSE 'closed' END
         FROM generate_series(1, 100000) AS n
     ]])
-end
-)
+    execute("ANALYZE issues")
+    print(execute("SELECT version() AS version")[1].version)
+    measure(execute, "Before index")
+    index.up(schema)
+    measure(execute, "After index")
+    index.down(schema)
+    assert(execute("SELECT to_regclass('pg_temp.issues_status_id_idx') IS NULL AS removed")[1].removed)
+end)
