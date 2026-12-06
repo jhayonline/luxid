@@ -201,3 +201,18 @@ The controller gets the owner from `context.user`. The request body cannot choos
 
 <details>
 <summary>Route answer</summary>
+
+```lua
+function Todos.route()
+    local routes = Router.new()
+    routes:get("/", auth.required, Todos.index)
+    routes:post("/", auth.required, Todos.create)
+    return routes
+end
+
+return Todos
+```
+
+</details>
+
+## 6. Read, edit, and delete one todo
