@@ -100,4 +100,10 @@ function Schedule.run(tasks, now)
         if slot then due[#due + 1] = { task = task, slot = slot } end
     end
     local count = 0
+    for _, item in ipairs(due) do
+        if enqueue(item.task, item.slot) then count = count + 1 end
+    end
+    return count
 end
+
+return Schedule
