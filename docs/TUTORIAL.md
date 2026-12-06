@@ -87,3 +87,17 @@ return Todo
 ```
 
 Model names determine table names: `Todo` maps to `todos`. The fields describe which values a loaded record contains and which values Luxid permits writes to.
+
+Now open the generated `src/migrations/*_create_todos.lua` file. Replace the `migration.up` function with:
+
+```lua
+function migration.up(schema)
+    schema:create_table("todos", function(columns)
+        columns:id()
+        columns:integer("user_id"):references("users", "id", { on_delete = "cascade" })
+        columns:string("title", 200)
+        columns:boolean("completed"):default(false)
+    end)
+    schema:create_index("todos", { "user_id", "id" }, { name = "todos_user_id_id_idx" })
+end
+```
