@@ -581,3 +581,13 @@ With OpenResty on your PATH and pgmoon on its Lua module path, run the developme
 Request `http://127.0.0.1:8080/issues/1` from another terminal. `luxid dev` checks Lua and OpenResty config files every half second and reloads the server when they change. The watcher skips `storage/`. Use `./bin/luxid dev --port 18081` to choose a different port.
 
 Substitute the ID printed at creation in the issue detail URL. The controller returns 404 for a missing record. OpenResty workers reuse connections through a pool capped at ten per worker, with up to twenty waiting callers.
+
+### Indexing the issues listing
+
+The fourth issues migration creates `issues_status_id_idx` on `(status, id)`. A backward scan can serve both the first page and a later page filtered by `id < cursor`. The migration declares column order explicitly:
+
+```lua
+schema:create_index("issues", { "status", "id" }, { name = "issues_status_id_idx" })
+```
+
+Roll it back with `schema:drop_index("issues_status_id_idx")`. With the development PostgreSQL connection configured, run `luajit benchmarks/workloads/issues/issues-index.lua` to compare plans before and after this migration. It seeds temporary tables with 100,000 issues (1% open), warms each page query, and prints the median run of five `EXPLAIN (ANALYZE, BUFFERS)` samples. Both queries fetch 21 rows to match the pagination lookahead.
