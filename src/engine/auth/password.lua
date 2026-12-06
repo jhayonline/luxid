@@ -15,4 +15,10 @@ local function load_sodium()
         "/usr/local/opt/libsodium/lib/libsodium.dylib",
     }
     local configured = os.getenv("LUXID_SODIUM_LIB")
+    if configured then table.insert(candidates, 1, configured) end
+    for _, path in ipairs(candidates) do
+        local ok, library = pcall(ffi.load, path)
+        if ok then return library end
+    end
+    error("cannot load libsodium; set LUXID_SODIUM_LIB")
 end
