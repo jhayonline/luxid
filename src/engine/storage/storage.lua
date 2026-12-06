@@ -40,3 +40,17 @@ local function segments(key)
     end
     return parts
 end
+
+local function parent(root, parts, create_dirs)
+    local fd = C.open(root, directory_flags)
+    local code = ffi.errno()
+    if fd < 0 and code == 2 and create_dirs then
+        if C.mkdir(root, 448) ~= 0 then
+            code = ffi.errno()
+            if code == 2 then
+                local quoted = "'" .. root:gsub("'", "'\\''") .. "'"
+                local created = os.execute("mkdir -p -m 700 -- " .. quoted)
+end
+end
+end
+end
