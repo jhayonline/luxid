@@ -24,3 +24,17 @@ local function command_version(command, args)
     local ok = pipe:close()
     if ok == true or ok == 0 then return output:gsub("%s+$", "") end
 end
+
+local function check_database(Database)
+    if Database.sqlite then
+        local path = Database.sqlite_path
+        if path ~= ":memory:" then
+            local file = io.open(path, "rb")
+            if not file then
+                report("INFO", "SQLite database", path .. " does not exist yet; Luxid will create it on first database use")
+                return
+            end
+            file:close()
+end
+end
+end
