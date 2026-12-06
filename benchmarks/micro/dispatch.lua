@@ -26,3 +26,13 @@ local function sample(handler, count)
     end
     return elapsed * 1e9 / count
 end
+
+sample(direct, 100000)
+sample(dispatch, 100000)
+local bare, routed, differences = {}, {}, {}
+for round = 1, rounds do
+    if round % 2 == 1 then
+        bare[round] = sample(direct, iterations)
+        routed[round] = sample(dispatch, iterations)
+end
+end
