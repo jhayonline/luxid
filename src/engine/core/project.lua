@@ -58,3 +58,11 @@ for alias, target in pairs(legacy_modules) do
         package.preload[alias] = function() return require(module) end
     end
 end
+
+function Project.application_path()
+    if application_path then return application_path end
+    local file = io.open("src/application.lua", "r")
+    application_path = file and "src/application.lua" or "application.lua"
+    if file then file:close() end
+    return application_path
+end
