@@ -63,10 +63,44 @@ function Model.define(name, fields)
     local root = Query.new(table_name, projection, fields, record, relations)
     local lookup = root.select_sql .. " WHERE " .. Database.identifier("id") .. " = $1"
 
-    for _, method in ipairs({ "select", "where", "order_by", "limit", "all", "with", "paginate", "first", "exists", "count" }) do
-        model[method] = function(_, ...)
-            return root[method](root, ...)
-        end
+    function model:select(...)
+        return root:select(...)
+    end
+
+    function model:where(name, ...)
+        return root:where(name, ...)
+    end
+
+    function model:order_by(name, direction)
+        return root:order_by(name, direction)
+    end
+
+    function model:limit(maximum)
+        return root:limit(maximum)
+    end
+
+    function model:with(name)
+        return root:with(name)
+    end
+
+    function model:paginate(options)
+        return root:paginate(options)
+    end
+
+    function model:all()
+        return root:all()
+    end
+
+    function model:first()
+        return root:first()
+    end
+
+    function model:exists()
+        return root:exists()
+    end
+
+    function model:count()
+        return root:count()
     end
 
     local function assignments(values, creating)
