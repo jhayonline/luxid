@@ -51,6 +51,19 @@ function Transport.send(settings, content)
         file = ffi.C.tmpfile()
         assert(file ~= nil, "could not buffer the SMTP message")
         content = content .. "\r\n"
+        assert(tonumber(ffi.C.fwrite(content, 1, #content, file)) == #content and ffi.C.fseek(file, 0, 0) == 0,
+            "could not buffer the SMTP message")
+        for _, recipient in ipairs(settings.to) do
+            local item = curl.curl_slist_append(recipients, "<" .. recipient .. ">")
+            assert(item ~= nil, "could not allocate SMTP recipients")
+            recipients = item
+        end
+        set("url", scheme .. host .. ":" .. settings.port)
+        set("proxy", "")
+        set("read_data", file)
+        set("upload", 1)
+        set("no_signal", 1)
+        set("connect_timeout_ms", settings.timeout)
 end
 )
 end
