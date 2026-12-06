@@ -131,5 +131,11 @@ local function read_reply(connection)
         if not line then error("could not read SMTP response: " .. tostring(err), 0) end
         if #line > 4096 then error("SMTP response line exceeded 4096 bytes", 0) end
         local line_code = tonumber(line:sub(1, 3))
-end
+        if not line_code or (code and line_code ~= code) then error("invalid SMTP response: " .. line, 0) end
+        code = line_code
+        lines[#lines + 1] = line
+        if line:sub(4, 4) == " " then return code, table.concat(lines, " | ") end
+        if line:sub(4, 4) ~= "-" then error("invalid SMTP response: " .. line, 0) end
+    end
+    error("SMTP response contained too many lines", 0)
 end
