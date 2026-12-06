@@ -14,5 +14,12 @@ function Router.bind(parameter, model)
         local id = context.params[parameter]
         assert(id ~= nil, "route model binding has no parameter :" .. parameter)
         local record = model:find(id)
-end
+        if not record then Rejection.raise(404, { error = "Record not found" }) end
+        local records = context.models
+        if not records then
+            records = {}
+            context.models = records
+        end
+        records[parameter] = record
+    end
 end
