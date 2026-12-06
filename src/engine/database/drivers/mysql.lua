@@ -177,3 +177,14 @@ function Mysql.create_database(name)
     assert(connection:close())
     assert(environment:close())
 end
+
+function Mysql.drop_database(name)
+    assert(type(name) == "string" and name:match("^luxid_test_[a-zA-Z0-9_]+$"), "invalid test database name")
+    local environment, connection = admin_connection()
+    local result, err = connection:execute("DROP DATABASE `" .. name .. "`")
+    assert(result, err)
+    assert(connection:close())
+    assert(environment:close())
+end
+
+return Mysql
