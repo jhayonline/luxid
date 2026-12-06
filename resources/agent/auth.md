@@ -1,6 +1,6 @@
 # Auth, policies, and validation
 
-Run `luxid gen auth` to scaffold the token endpoints and auth migration. Apply the migration explicitly with `luxid migrate`. Add `require("engine.auth.auth").required` before a protected handler to populate `context.user`.
+Run `luxid gen auth` to scaffold the token endpoints and auth migration. Apply the migration explicitly with `luxid migrate`. Add `require("luxid.auth.auth").required` before a protected handler to populate `context.user`.
 
 Keep record-level authorization in `src/policies/` and call `context:authorize(action, record)` in the handler. A policy filename matches its model filename.
 

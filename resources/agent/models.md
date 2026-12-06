@@ -1,9 +1,9 @@
 # Models, migrations, and seed data
 
-Define Active Record fields with `engine.database.orm.model` in `src/models/`. The model declaration describes the Lua record. A migration under `src/migrations/` creates or changes the SQL table.
+Define Active Record fields with `luxid.database.orm.model` in `src/models/`. The model declaration describes the Lua record. A migration under `src/migrations/` creates or changes the SQL table.
 
 ```lua
-local Model = require("engine.database.orm.model")
+local Model = require("luxid.database.orm.model")
 local field = Model.field
 
 return Model.define("Todo", {

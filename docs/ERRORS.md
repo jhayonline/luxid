@@ -205,7 +205,7 @@ Database connection details are selected from `LUXID_DATABASE` and the matching 
 
 ## Email delivery errors
 
-`engine.mail.send` returns `true` after SMTP accepts the message or `nil, error` when validation, configuration, connection, TLS, authentication, or delivery fails. Check the returned error before returning an HTTP response.
+`luxid.mail.send` returns `true` after SMTP accepts the message or `nil, error` when validation, configuration, connection, TLS, authentication, or delivery fails. Check the returned error before returning an HTTP response.
 
 | Error text | Meaning | What to do |
 | --- | --- | --- |

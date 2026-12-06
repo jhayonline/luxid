@@ -1,9 +1,9 @@
 # Routing and middleware
 
-Each controller owns its routes. Export a `route()` function that returns an `engine.http.router` router. Mount the router once in `src/application.lua` at the resource prefix. The controller generator adds this mount for you.
+Each controller owns its routes. Export a `route()` function that returns an `luxid.http.router` router. Mount the router once in `src/application.lua` at the resource prefix. The controller generator adds this mount for you.
 
 ```lua
-local Router = require("engine.http.router")
+local Router = require("luxid.http.router")
 local Todos = {}
 
 function Todos.index(context)

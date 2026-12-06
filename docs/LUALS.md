@@ -2,7 +2,7 @@
 
 Open the Luxid app root in an editor with LuaLS. New apps include a `.luarc.json` that selects LuaJIT and loads the engine from `.luxid/current/src/`. This keeps completion in sync with the framework version the app runs.
 
-After upgrading an older app, restart LuaLS. If the project has no LuaLS configuration and the editor cannot resolve `engine.*`, copy `resources/templates/luarc.json` from the Luxid checkout to the app root as `.luarc.json`. Merge the relevant settings when an app already has its own configuration.
+After upgrading an older app, restart LuaLS. If the project has no LuaLS configuration and the editor cannot resolve `luxid.*`, copy `resources/templates/luarc.json` from the Luxid checkout to the app root as `.luarc.json`. Merge the relevant settings when an app already has its own configuration.
 
 ## Controllers and migrations
 
@@ -23,7 +23,7 @@ Use `---@param schema Luxid.Schema` on a migration's `up` and `down` functions. 
 Luxid provides the shared model, query, record, factory, and pagination types. Declare your app's additional fields when you want LuaLS to suggest them on returned records:
 
 ```lua
-local Model = require("engine.database.orm.model")
+local Model = require("luxid.database.orm.model")
 local field = Model.field
 
 ---@class TodoRecord: Luxid.Record

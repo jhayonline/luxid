@@ -11,8 +11,8 @@ Each controller owns its endpoints. Inspired by Axum’s composable routers, a c
 This sketch shows a complete issues controller using Luxid’s proposed API.
 
 ```lua
-local Router = require("engine.http.router")
-local auth = require("engine.auth.auth")
+local Router = require("luxid.http.router")
+local auth = require("luxid.auth.auth")
 local Issue = require("issues.model")
 
 local Issues = {}
@@ -159,6 +159,8 @@ luxid test
 
 Luxid stages the engine and CLI under `.luxid/releases/` and switches a single link to activate the pair. Keep the hidden `.luxid` directory when copying or deploying an app. The first upgrade of an older flat scaffold retains its original engine and CLI under `.luxid/legacy/`. Generated controllers, models, and migrations belong to the app and stay in their original locations. Apply any application migrations with `luxid migrate` before restarting. Repeating an upgrade to identical framework files leaves the active release in place.
 
+Use `luxid.*` imports in new code, such as `require("luxid.validation.validation")`. Luxid still resolves existing `engine.*` imports when it loads the app.
+
 ### Typed fields, queries, and migrations
 
 Declare booleans with `field.boolean()` and integers with `field.integer()`. Request validation accepts JSON booleans and signed 32-bit integers directly, including `false` and `0`:
@@ -281,7 +283,7 @@ See [REPL.md](docs/REPL.md) for the complete command guide, supported model and 
 Run `luxid gen request create_todo` and put the rules in `src/requests/create_todo.lua`:
 
 ```lua
-local Validation = require("engine.validation.validation")
+local Validation = require("luxid.validation.validation")
 
 return Validation.define({
     title = { type = "string", required = true, max = 200 },
@@ -318,10 +320,10 @@ Run `luxid migrate` before `luxid seed demo`. Running `luxid seed` without a nam
 
 ### Cache values
 
-Require `engine.cache.cache` where it is needed. The API is `get`, `put`, `remember`, `delete`, and `clear`:
+Require `luxid.cache.cache` where it is needed. The API is `get`, `put`, `remember`, `delete`, and `clear`:
 
 ```lua
-local cache = require("engine.cache.cache")
+local cache = require("luxid.cache.cache")
 
 local issue = cache.remember("issues:42", 60, function()
     local record = Issue:find(42)
@@ -358,7 +360,7 @@ Use exact origins with a scheme and an optional port. Add `credentials = true` f
 Create a limiter once and use it in a route's handler list:
 
 ```lua
-local RateLimit = require("engine.http.middleware.rate_limit")
+local RateLimit = require("luxid.http.middleware.rate_limit")
 local write_limit = RateLimit.new({
     name = "todo_writes",
     limit = 30,
@@ -421,7 +423,7 @@ end
 Push work from a controller or another part of the app. `delay` is measured in seconds, and failed jobs retry with exponential backoff up to `attempts` times:
 
 ```lua
-local Jobs = require("engine.queue.jobs")
+local Jobs = require("luxid.queue.jobs")
 
 Jobs.push("refresh_report", { report_id = 42 }, {
     queue = "reports",
@@ -466,7 +468,7 @@ Run `luxid schedule run` for one scheduling pass. For recurring operation, have 
 Use `context:upload("file")` in a controller that accepts `multipart/form-data`. It returns the bytes as `data`, the byte count as `size`, and the client-supplied `filename` and `content_type`. Choose storage keys on the server and treat those two metadata fields as untrusted.
 
 ```lua
-local Storage = require("engine.storage.storage")
+local Storage = require("luxid.storage.storage")
 
 function Attachments.store(context)
     local file = context:upload("file", { max_bytes = 2 * 1024 * 1024 })
@@ -491,10 +493,10 @@ The local disk stores files privately under `storage/files/`. Set `LUXID_STORAGE
 
 ### Send email
 
-Require `engine.mail.mail` and call `send` with a recipient, subject, and a plain-text body, an HTML body, or both:
+Require `luxid.mail.mail` and call `send` with a recipient, subject, and a plain-text body, an HTML body, or both:
 
 ```lua
-local mail = require("engine.mail.mail")
+local mail = require("luxid.mail.mail")
 
 local sent, err = mail.send({
     to = "member@example.test",
@@ -530,7 +532,7 @@ The same `mail.send` works in a controller or in a standalone job worker. HTTP r
 To send email in the background, run `luxid gen job send_receipt` and add this handler in `src/jobs/send_receipt.lua`:
 
 ```lua
-local Mail = require("engine.mail.mail")
+local Mail = require("luxid.mail.mail")
 
 return function(payload)
     assert(Mail.send({
@@ -597,7 +599,7 @@ Roll it back with `schema:drop_index("issues_status_id_idx")`. With the developm
 Run the migrations and install libsodium for password sign-in (`brew install libsodium` on macOS). A trusted provisioning script can enable sign-in for an existing user:
 
 ```lua
-local auth = require("engine.auth.auth")
+local auth = require("luxid.auth.auth")
 auth.add_credentials(user.id, email, password)
 ```
 
@@ -634,7 +636,7 @@ For PostgreSQL, run `luxid test` from the application root with pgmoon, `created
 Use `Test.client()` to load the current application and call its routes in the same Lua process. Pass an app explicitly with `Test.client(app)` when the test builds its own. The client runs the real middleware, model calls, and policies. A bearer client keeps its own credential, so the original client stays anonymous.
 
 ```lua
-local Test = require("engine.testing.test")
+local Test = require("luxid.testing.test")
 local client = Test.client()
 local sam = client:bearer(sam_token)
 local lee = client:bearer(lee_token)
@@ -654,7 +656,7 @@ Pass request bodies as Lua objects and use `Test.NULL` for an explicit JSON null
 Wrap an in-process request in `Test.with_fakes` to capture its side effects. For example, if `POST /orders` sends a confirmation, queues a receipt, and saves a file:
 
 ```lua
-local Test = require("engine.testing.test")
+local Test = require("luxid.testing.test")
 local client = Test.client()
 
 Test.with_fakes(function(fakes)

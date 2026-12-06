@@ -49,7 +49,7 @@ luxid gen controller todos
 Each command adds its mount to `src/application.lua`. Open that file to see how the generated routes are assembled:
 
 ```lua
-local App = require("engine.core.app")
+local App = require("luxid.core.app")
 
 local app = App.new({
     database = {
@@ -73,7 +73,7 @@ The auth router provides `POST /tokens`. The generated todo controller currently
 The controller generator created a `Todo` model and a migration containing only an ID. Open `src/models/todos.lua` and define the fields:
 
 ```lua
-local Model = require("engine.database.orm.model")
+local Model = require("luxid.database.orm.model")
 local field = Model.field
 
 local Todo = Model.define("Todo", {
@@ -147,7 +147,7 @@ The authorization rule is intentionally small: a user may act on a todo only whe
 Run `luxid gen request create_todo` and replace `src/requests/create_todo.lua` with:
 
 ```lua
-local Validation = require("engine.validation.validation")
+local Validation = require("luxid.validation.validation")
 
 return Validation.define({
     title = { type = "string", required = true, max = 200 },
@@ -157,8 +157,8 @@ return Validation.define({
 Replace `src/controllers/todos.lua` with the following first two actions:
 
 ```lua
-local Router = require("engine.http.router")
-local auth = require("engine.auth.auth")
+local Router = require("luxid.http.router")
+local auth = require("luxid.auth.auth")
 local Todo = require("src.models.todos")
 local CreateTodo = require("src.requests.create_todo")
 
@@ -243,7 +243,7 @@ end
 Run `luxid gen request edit_todo` and replace `src/requests/edit_todo.lua` with this definition. Fields omitted from a PATCH remain unchanged.
 
 ```lua
-local Validation = require("engine.validation.validation")
+local Validation = require("luxid.validation.validation")
 
 return Validation.define({
     title = { type = "string", max = 200 },
@@ -301,8 +301,8 @@ routes:delete("/:id", auth.required, Todos.remove)
 Replace `src/tests/todos.lua`. `Test.client()` loads the current app for you. Requests go through the real routes, middleware, validation, models, and policies in the same process.
 
 ```lua
-local Test = require("engine.testing.test")
-local auth = require("engine.auth.auth")
+local Test = require("luxid.testing.test")
+local auth = require("luxid.auth.auth")
 local client = Test.client()
 
 local first_id = auth.provision("Todo Owner", "todo-owner@example.test", "tutorial password")

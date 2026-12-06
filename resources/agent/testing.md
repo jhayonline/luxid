@@ -3,7 +3,7 @@
 Place request tests in `src/tests/` and run `luxid test`. Luxid creates a disposable database, applies the app migrations, and runs each test in its own LuaJIT process.
 
 ```lua
-local Test = require("engine.testing.test")
+local Test = require("luxid.testing.test")
 local client = Test.client()
 
 local response = client:get("/todos")

@@ -29,7 +29,7 @@ If you have not created the database schema yet, leave the prompt with `exit`, r
 | Name | What it contains |
 | --- | --- |
 | `app` | The application table returned by `src/application.lua`, including its registered routes, policies, migration settings, and methods. |
-| `db` | The configured `engine.database.database` module. Use it for raw queries, transactions, and database settings. |
+| `db` | The configured `luxid.database.database` module. Use it for raw queries, transactions, and database settings. |
 | `models` | Model modules discovered under `src/models/*.lua`, keyed by filename. Legacy apps and the engine checkout use their original discovery paths. |
 | `require` | Lua's normal `require` function, so you can load other app or engine modules. |
 | Standard globals | Lua standard libraries and globals are available through the normal Lua environment, including `print`, `pairs`, `ipairs`, `string`, `table`, `math`, `os`, `io`, and `debug`. |
@@ -91,7 +91,7 @@ Supported query operations include:
 - `:all()`, `:first()`, `:exists()`, and `:count()` to execute the query.
 - `:paginate({ per_page = 20, after = cursor })` for cursor pagination.
 
-Use `db.NULL` or `require("engine.database.orm.model").NULL` to filter for SQL `NULL`:
+Use `db.NULL` or `require("luxid.database.orm.model").NULL` to filter for SQL `NULL`:
 
 ```lua
 models.issues:where("author_id", "=", db.NULL):all()
@@ -145,7 +145,7 @@ app:routes()
 You can load any module discoverable through the app's Lua module path:
 
 ```lua
-auth = require("engine.auth.auth")
+auth = require("luxid.auth.auth")
 auth.prune()
 ```
 
