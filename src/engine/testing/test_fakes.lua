@@ -52,8 +52,10 @@ local function storage()
                     if objects[key] == nil then return false end
                     objects[key] = nil
                     return true
-end
-}
-end
-}
+                end,
+            }
+            roots[disk.root] = fake
+            return fake
+        end,
+    }
 end
