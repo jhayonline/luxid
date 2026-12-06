@@ -17,3 +17,11 @@ luxid migrate
 luxid test
 luxid dev
 ```
+
+This creates a SQLite app with a `GET /todos` endpoint. The generated table starts with an ID column. Visit `http://127.0.0.1:8080/todos` to see its empty list, then follow the [Todo tutorial](TUTORIAL.md) to add fields, authentication, and more routes.
+
+## Help and version
+
+### `luxid --help`
+
+Prints the command list and accepted arguments. Running `luxid` with no arguments prints the same list.
