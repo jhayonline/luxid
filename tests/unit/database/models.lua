@@ -93,3 +93,14 @@ for _, title_value in ipairs({ false, "", "  ", string.rep("é", 201), "a" .. st
 end
 authorize()
 assert(post({}).body.errors.title == "Required")
+for _, status in ipairs({ 400, 413, 415 }) do
+    authorize()
+    assert(post(nil, status, "Invalid body").status == status)
+end
+authorize()
+local valid_title = string.rep("é", 200)
+expect('INSERT INTO "issues" ("author_id", "title") VALUES ($1, $2) RETURNING ' .. projection,
+    { 17, valid_title }, { { id = 12, title = valid_title, status = "open", author_id = 17 } })
+local created = post({ title = valid_title, author_id = 99, status = "closed" })
+assert(created.status == 201 and created.body.id == 12 and created.body.status == "open")
+assert(app:dispatch("PATCH", "/issues").allow == "GET, POST")
