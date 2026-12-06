@@ -19,3 +19,9 @@ end
 function Model.field.string()
     return setmetatable({ kind = "string" }, Field)
 end
+
+function Model.field.boolean()
+    return setmetatable({ kind = "boolean" }, Field)
+end
+
+local integer = require("engine.validation.validation").integer
