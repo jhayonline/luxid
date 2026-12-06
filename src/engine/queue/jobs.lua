@@ -72,4 +72,11 @@ function Jobs.push(name, payload, options)
     payload = payload or {}
     assert(type(payload) == "table", "job payload must be a table")
     local queue = options.queue or "default"
+    valid_name(queue, "queue name")
+    local attempts = options.attempts or 5
+    local delay = options.delay or 0
+    assert(type(attempts) == "number" and attempts >= 1 and attempts <= 100 and attempts == math.floor(attempts),
+        "job attempts must be an integer from 1 to 100")
+    assert(type(delay) == "number" and delay >= 0 and delay <= 31536000 and delay == math.floor(delay),
+        "job delay must be a whole number from 0 to 31536000 seconds")
 end
