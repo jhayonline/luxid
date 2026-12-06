@@ -622,3 +622,13 @@ Send `PATCH /issues/:id` with the author’s bearer token and a JSON object cont
 ### Closing an issue
 
 Send `POST /issues/:id/close` with the author’s bearer token. The action calls `context:authorize("close", issue)`. The policy in `examples/issues/policy.lua` compares the authenticated user’s ID with the issue’s author ID. The action holds a row lock through authorization and the update so concurrent closes see the latest status.
+
+The author receives the closed issue with status 200, including on a retry. An anonymous request receives 401, another user receives 403, and an authenticated request for a missing issue receives 404.
+
+## Testing a controller
+
+New apps use SQLite at `storage/development.sqlite3`. Set `LUXID_SQLITE_PATH` to override that path for a process; `LUXID_DATABASE=sqlite` selects SQLite explicitly. `luxid test` creates a temporary SQLite file when the app is configured for SQLite. SQLite database operations are synchronous and occupy the calling worker.
+
+For PostgreSQL, run `luxid test` from the application root with pgmoon, `createdb`, and `dropdb` installed. The configured PostgreSQL user needs permission to create databases. The runner creates a database for the suite, applies the application’s migrations, runs each `src/tests/*.lua` in its own LuaJIT process, and drops the shared test database on success or failure. MySQL apps use LuaSQL's MySQL driver and require a database user with permission to create and drop databases. Each failure includes the test file and Lua error. A failed test or migration makes the command exit nonzero.
+
+Use `Test.client()` to load the current application and call its routes in the same Lua process. Pass an app explicitly with `Test.client(app)` when the test builds its own. The client runs the real middleware, model calls, and policies. A bearer client keeps its own credential, so the original client stays anonymous.
