@@ -134,3 +134,11 @@ def verify(kind, port):
                 assert int(sql(env, "SELECT count(*) FROM issues")) == 1
                 if kind == "postgres":
                     saturation(port, env)
+                    assert "too many waiting connect operations" in (directory / "server.log").read_text()
+            init = '''assert(ngx.run_worker_thread)
+            package.loaded["engine.auth.password"] = setmetatable({}, {__index = function() error("password work ran inline") end})
+            require("engine.core.project").load()
+            require("engine.runtime.openresty")'''
+            with server(nginx(directory, app, port, workers=2, init=init), app, env, directory, port, "/missing"):
+                multiworker(port, env)
+            run(["luajit", ROOT / "tests/unit/database/eager-load.lua"], cwd=ROOT, env=env)
