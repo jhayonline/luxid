@@ -245,3 +245,12 @@ local page = Todo:where("user_id", context.user.id)
 ## 7. Database and transaction flow
 
 `engine.database.database` selects its adapter when `App.new({ database = ... })` configures the application:
+
+- Generated applications call `App.new({ database = { driver = "sqlite", path = "storage/development.sqlite3" } })`, so they need no separately installed database server.
+- `LUXID_DATABASE` can select `sqlite`, `postgres`, or `mysql` for a process. A non-empty `LUXID_SQLITE_PATH` also selects SQLite and overrides the configured file path unless `LUXID_DATABASE` is set explicitly.
+- PostgreSQL uses `PGDATABASE`, `PGHOST`, `PGPORT`, `PGUSER`, and optional `PGPASSWORD`. Its defaults are `luxid_dev`, `127.0.0.1`, `5432`, and the current OS user.
+- MySQL uses `MYSQLDATABASE`, `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, and optional `MYSQLPASSWORD`. Command-line database operations use LuaSQL; OpenResty requests use its nonblocking `resty.mysql` driver.
+
+For PostgreSQL, a query opens a pgmoon connection. For MySQL, Luxid uses `resty.mysql` in OpenResty and LuaSQL for command-line operations; MySQL SQL parameters are encoded as hex literals before execution. Under OpenResty, connections are returned to the worker's keepalive pool. MySQL `drop_index` calls include the table name, and dropping a foreign-key column passes `{ references = true }` to `drop_column`. SQLite uses an FFI adapter with prepared statements, a five-second busy timeout, foreign keys enabled on each connection, and one cached idle connection per worker.
+
+`Database.transaction(fn)` pins operations in the current Lua coroutine to one connection. It commits when the callback returns and rolls back on error. Nested transactions are currently rejected. MySQL DDL can implicitly commit, so a migration that contains multiple schema changes may leave earlier changes applied if a later change fails. MySQL migration runs use a named server lock to prevent concurrent migration processes.
