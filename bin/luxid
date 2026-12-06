@@ -185,5 +185,13 @@ local function main()
         load_app_environment()
         return require("engine.cli.doctor").run()
     elseif command == "repl" and count == 1 then
+        load_app_environment()
+        return require("engine.cli.repl").run()
+    elseif command == "request" and count == 2 then
+        load_app_environment()
+        local path = require("engine.validation.validation").generate(action)
+        print("Created " .. path)
+        print(string.format('Add rules and pass require("src.requests.%s") to context:validate().', action))
+        return 0
 end
 end
