@@ -30,3 +30,12 @@ Use `GET /issues/1` to follow an actual route through the code.
 Lua imports translate directly to file paths. For example, `require("engine.http.router")` loads [`src/engine/http/router.lua`](../src/engine/http/router.lua). Replace dots with slashes, then look under `src/`.
 
 ## Where to start for a change
+
+| If you’re working on… | Open these first |
+| --- | --- |
+| Routes, middleware, or request context | [Router declarations](../src/engine/http/router.lua), [dispatch and context](../src/engine/core/app.lua), and [CORS and rate limiting](../src/engine/http/middleware/). |
+| Request validation or HTTP errors | [Validation rules](../src/engine/validation/validation.lua), [expected HTTP rejections](../src/engine/http/rejection.lua), and [unexpected error handling](../src/engine/core/errors.lua). |
+| Database queries or models | [Query builder](../src/engine/database/query.lua), [ORM and relationships](../src/engine/database/orm/), and [database connection and transaction handling](../src/engine/database/database.lua). |
+| Migrations or seed data | [Migration discovery and execution](../src/engine/database/migrations/), [schema operations](../src/engine/database/schema.lua), and [factories and seeders](../src/engine/database/seeding/). |
+| Login, bearer tokens, or policies | [Auth engine](../src/engine/auth/), [generated auth controller](../resources/templates/auth/controller.lua), and [example policy](../examples/issues/policy.lua). |
+| CLI commands and generated files | [Command dispatch](../bin/luxid), [controller generator](../src/engine/cli/generators/feature_files.lua), and [new-app scaffold](../scripts/new_app.sh). |
