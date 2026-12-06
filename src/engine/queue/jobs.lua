@@ -202,7 +202,11 @@ function Jobs.retry(id)
         local lock = Database.sqlite and "" or " FOR UPDATE"
         if not execute("SELECT id FROM luxid_jobs WHERE id = $1 AND failed_at IS NOT NULL" .. lock, id)[1] then
             return false
+        end
+        execute("UPDATE luxid_jobs SET attempts = 0, available_at = $1, reserved_at = NULL, reservation_token = NULL, "
+            .. "failed_at = NULL, last_error = NULL WHERE id = $2", os.time(), id)
+        return true
+    end)
 end
-end
-)
-end
+
+return Jobs
