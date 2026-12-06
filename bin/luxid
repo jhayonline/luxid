@@ -294,6 +294,14 @@ local function main()
                     index = index + 2
                 elseif arg[index] == "--sleep" and arg[index + 1] then
                     options.sleep = tonumber(arg[index + 1])
+                    if not options.sleep or options.sleep < 0.1 or options.sleep > 60 then
+                        io.stderr:write("--sleep must be between 0.1 and 60 seconds\n")
+                        return 2
+                    end
+                    index = index + 2
+                else
+                    io.stderr:write("Usage: luxid jobs work [--once] [--queue <name>] [--sleep <seconds>]\n")
+                    return 2
 end
 end
 end
