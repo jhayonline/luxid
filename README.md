@@ -509,3 +509,7 @@ if not sent then
 end
 return context:no_content()
 ```
+
+Configure `MAIL_HOST`, optional `MAIL_PORT` (default `587`), `MAIL_FROM`, and optional `MAIL_USERNAME`/`MAIL_PASSWORD` in `.env`. `MAIL_TLS` defaults to `starttls`; use `implicit` for TLS-on-connect servers, commonly port `465`. `MAIL_TLS=none` is available for a trusted local SMTP relay and cannot be combined with authentication. Set `MAIL_TIMEOUT` in milliseconds (default `10000`). OpenResty needs a DNS resolver to connect to SMTP hostnames; configure `LUA_DNS_RESOLVER` with one or more resolver IP addresses reachable from the machine running Luxid, or use an IP address for `MAIL_HOST`. TLS certificate verification is enabled; set `LUA_SSL_TRUSTED_CERTIFICATE` to a readable CA bundle path if the system trust certificates are not available to OpenResty.
+
+For example, local configuration might contain:
