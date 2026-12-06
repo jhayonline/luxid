@@ -156,3 +156,9 @@ cd /path/to/tracker
 luxid --version
 luxid test
 ```
+
+Luxid stages the engine and CLI under `.luxid/releases/` and switches a single link to activate the pair. Keep the hidden `.luxid` directory when copying or deploying an app. The first upgrade of an older flat scaffold retains its original engine and CLI under `.luxid/legacy/`. Generated controllers, models, and migrations belong to the app and stay in their original locations. Apply any application migrations with `luxid migrate` before restarting. Repeating an upgrade to identical framework files leaves the active release in place.
+
+### Typed fields, queries, and migrations
+
+Declare booleans with `field.boolean()` and integers with `field.integer()`. Request validation accepts JSON booleans and signed 32-bit integers directly, including `false` and `0`:
