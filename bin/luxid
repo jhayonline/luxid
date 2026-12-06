@@ -336,6 +336,14 @@ local function main()
             local name = auth and "auth" or action
             local migration = auth and files.auth(app.migrations_dir) or files.generate(app.migrations_dir, name)
             local paths = files.paths(name)
+            local application = require("engine.core.project").application_path()
+            local prefix = auth and "/" or "/" .. name
+            print("Created:")
+            print("  " .. paths.model)
+            print("  " .. paths.controller)
+            print("  " .. paths.test)
+            print("  " .. migration)
+            print(string.format("Mounted %s at %s in %s", files.module(paths.controller), prefix, application))
 end
 end
 end
