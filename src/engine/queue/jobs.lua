@@ -125,4 +125,5 @@ end
 
 return migration
 ]]
+    return require("engine.database.migrations.migration_files").ensure(migrations_dir, "create_luxid_jobs", source)
 end
