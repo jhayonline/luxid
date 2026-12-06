@@ -268,3 +268,17 @@ Database connection details are selected from `LUXID_DATABASE` and the matching 
 | `A Luxid development worker stopped` | A worker exited and Luxid stopped the other development processes. | Read the worker error above the message. For missing queue tables, run `luxid migrate`, then start `luxid dev` again. |
 
 ## Framework API and programming errors
+
+| Error text | Meaning | What to do |
+| --- | --- | --- |
+| `expected a model and a policy` | `app:policy` received invalid arguments. | Pass a model table and a table of policy functions. |
+| `policy already registered` | A policy was registered twice for the same model. | Keep one registration per model. |
+| `cannot load factory at src/factories/...` | The factory file is missing or Lua could not load it. | Run `luxid gen factory <model-table>` if the file is missing, or fix the Lua error in that file. |
+| `factory definition must return a table of attributes` | The factory function returned a value that the model cannot use as attributes. | Return a table keyed by model fields. |
+| `cannot load seeder at src/seeders/...` | The seeder file is missing or Lua could not load it. | Check the name passed to `luxid seed` or create the file with `luxid gen seeder <name>`. The default name is `database`. |
+| `src/policies/... needs a matching model at src/models/...` | Luxid found a policy file without a model of the same name. | Match the policy filename to the intended model filename or add the missing model file. |
+| `src/policies/... must return a table of policy rules` | The policy module returned something other than a table. | Return a table keyed by action name, such as `{ edit = can_edit }`. |
+| `expected a value or an operator and value` | A query builder method was called with the wrong argument count. | Follow the method signature shown in the query guide. |
+| `expected up or down` | Internal migration direction is invalid. | Use the supported CLI migration commands. |
+| `invalid response` or `finished without a response` | A controller/middleware chain did not return a valid Luxid response. | Ensure a handler returns a response, and middleware returns `nil` only when the next handler should run. |
+| Any unlisted `assertion failed!` | A Lua assertion failed without a custom message. | Read the source filename and line in the CLI error or development traceback. That location identifies the violated assumption; inspect the inputs and API call at that line. |
