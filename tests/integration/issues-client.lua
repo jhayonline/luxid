@@ -1,0 +1,5 @@
+local Test = require("engine.testing.test")
+local auth = require("engine.auth.auth")
+local Issue = require("examples.issues.model")
+local User = require("examples.users.model")
+local app = require("examples.issues.application")
