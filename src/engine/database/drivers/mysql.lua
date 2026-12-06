@@ -149,4 +149,12 @@ function Mysql.connected(work)
     assert(raw, err)
     local connection = { raw = raw }
     local ok, result = xpcall(function() return work(connection) end, debug.traceback)
+    if ok then
+        assert(raw:close())
+        assert(environment:close())
+        return result
+    end
+    pcall(raw.close, raw)
+    pcall(environment.close, environment)
+    error(result, 0)
 end
