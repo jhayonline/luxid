@@ -92,5 +92,16 @@ local function upgrade()
             assert(os.rename("gen", ".luxid/legacy/gen"))
         end
         link(".luxid/current/luxid", "luxid")
+    end
+    for _, path in ipairs({ "engine", "luxid" }) do
+        if not managed(path) then
+            if exists(path) then assert(os.rename(path, ".luxid/legacy/" .. path)) end
+            link(".luxid/current/" .. path, path)
+        end
+    end
+    assert(os.rename(next_link, ".luxid/current"))
+    print("Upgraded Luxid")
 end
-end
+
+local ok, err = pcall(upgrade)
+if not ok then io.stderr:write("luxid: ", tostring(err), "\n"); os.exit(1) end
