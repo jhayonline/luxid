@@ -11,3 +11,11 @@ function Field:nullable()
     self.optional = true
     return self
 end
+
+function Model.field.integer()
+    return setmetatable({ kind = "integer" }, Field)
+end
+
+function Model.field.string()
+    return setmetatable({ kind = "string" }, Field)
+end
