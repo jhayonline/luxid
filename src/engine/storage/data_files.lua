@@ -15,3 +15,11 @@ function Files.load(directory, name, kind)
     assert(type(callback) == "function", path .. " must return a function")
     return callback
 end
+
+function Files.generate(directory, name, source)
+    local path = path_for(directory, name)
+    local project = require("engine.core.project")
+    local app = assert(io.open(project.application_path(), "r"), "run this generator from the application root")
+    app:close()
+    assert(os.execute("mkdir -p " .. directory) == 0, "cannot create " .. directory)
+end
