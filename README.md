@@ -484,3 +484,11 @@ function Attachments.show(context)
     return context:download(assert(bytes, err), "attachment.bin")
 end
 ```
+
+Mount these actions behind auth middleware so `context.user` is set. Submit the file with `curl -F 'file=@report.bin'` and the route's normal bearer token. The bundled server accepts multipart requests up to 8 MiB including form overhead. JSON requests still have a 64 KiB limit. Uploads and downloads are buffered as Lua strings.
+
+The local disk stores files privately under `storage/files/`. Set `LUXID_STORAGE_PATH` in `.env` to change the default root, or use `Storage.local_disk(path)` for a separate disk. `put(key, data)` replaces an existing key atomically. `get(key)` returns bytes, and `delete(key)` returns whether a file was removed. Read, write, and delete errors return `nil, error`. Files become accessible over HTTP only through a route you mount.
+
+### Send email
+
+Require `engine.mail.mail` and call `send` with a recipient, subject, and a plain-text body, an HTML body, or both:
