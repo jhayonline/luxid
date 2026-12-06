@@ -42,4 +42,10 @@ function Upload.boundary(content_type)
         return nil, 415, "Expected multipart/form-data"
     end
     local _, values = parameters(content_type)
+    local boundary = values and values.boundary
+    if not boundary or #boundary == 0 or #boundary > 70 or boundary:sub(-1) == " "
+        or boundary:find("[^%w'()+_,./:=? %-]") then
+        return nil, 400, "Invalid multipart boundary"
+    end
+    return boundary
 end
