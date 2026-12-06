@@ -50,3 +50,14 @@ def sql(env, statement):
             return row[0] if row else None
     return output(["psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-c", statement], env=env)
 
+
+def request(conn, method, path, body=None, token=None):
+    headers = {}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+    conn.request(method, path, None if body is None else json.dumps(body), headers)
+    response = conn.getresponse()
+    data = response.read()
+    return response.status, json.loads(data) if data else None, response.headers
