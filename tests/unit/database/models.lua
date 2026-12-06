@@ -189,3 +189,13 @@ expect(function(sql)
 end, { token, 17 }, { affected_rows = 1 })
 local revoked = app:dispatch("DELETE", "/tokens/current", { authorization = "Bearer " .. token })
 assert(revoked.status == 204 and revoked.body == nil)
+expect(authenticates, { token, now }, {})
+assert(post({ title = title }).status == 401)
+expect(authenticates, { sibling, now }, { { id = 17, name = "Sam" } })
+expect('INSERT INTO "issues" ("author_id", "title") VALUES ($1, $2) RETURNING ' .. projection,
+    { 17, title }, { { id = 13, author_id = 17, title = title, status = "open" } })
+local sibling_result = app:dispatch("POST", "/issues", {
+    authorization = "Bearer " .. sibling,
+    read_json = function() return { title = title } end,
+})
+assert(sibling_result.status == 201 and sibling_result.body.id == 13)
