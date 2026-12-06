@@ -35,5 +35,15 @@ function Model.define(name, fields)
     for key, field in pairs(fields) do
         assert(getmetatable(field) == Field, "invalid model field: " .. key)
         columns[#columns + 1] = Database.identifier(key)
+    end
+    assert(fields.id and fields.id.kind == "integer" and not fields.id.optional, "expected an integer id")
+    table.sort(columns)
+    local projection = table.concat(columns, ", ")
+    local model = {}
+    local factory
+    local relations = Relations.new()
+    local record = { model = model, __index = function(instance, key)
+        local method = model[key]
 end
+}
 end
