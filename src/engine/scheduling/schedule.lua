@@ -67,6 +67,11 @@ local function enqueue(task, slot)
             insert = insert .. " ON CONFLICT (name) DO NOTHING"
         end
         execute(insert, task.name)
-end
-)
+        local lock = Database.sqlite and "" or " FOR UPDATE"
+        local row = execute("SELECT slot FROM luxid_schedule_runs WHERE name = $1" .. lock, task.name)[1]
+        if tonumber(row.slot) >= slot then return false end
+        Jobs.push(task.job, task.payload, { queue = task.queue, attempts = task.attempts })
+        execute("UPDATE luxid_schedule_runs SET slot = $1 WHERE name = $2", slot, task.name)
+        return true
+    end)
 end
