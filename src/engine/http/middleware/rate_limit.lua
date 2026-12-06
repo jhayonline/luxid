@@ -65,4 +65,16 @@ function RateLimit.new(options)
     local unavailable = options.unavailable_message or "Rate limiter temporarily unavailable"
     local increment_memory = memory_counter(window)
     local prefix = name .. ":"
+
+    return function(context)
+        local id = identity(context)
+        if type(id) == "number" and id > -math.huge and id < math.huge then id = tostring(id) end
+        assert(type(id) == "string" and #id >= 1 and #id <= 256 and not id:find("%z"),
+            "rate limit key must return a string of 1 to 256 bytes or a finite number")
+        local key = prefix .. id
+        local count, retry
+        if ngx and ngx.shared then
+            count, retry = increment_shared(ngx.shared[dictionary], key, limit, window)
+end
+end
 end
