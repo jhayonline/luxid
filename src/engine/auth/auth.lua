@@ -92,7 +92,12 @@ function Auth.reset_password(email, password)
         if Database.mysql then
             execute("UPDATE luxid_credentials SET password_hash = $1 WHERE email = $2", hash, email)
             row = execute("SELECT user_id FROM luxid_credentials WHERE email = $1", email)[1]
-end
-end
-)
+            if row then row.user_id = tonumber(row.user_id) end
+        else
+            row = execute("UPDATE luxid_credentials SET password_hash = $1 WHERE email = $2 RETURNING user_id",
+                hash, email)[1]
+        end
+        assert(row, "no account for this email")
+        execute("DELETE FROM luxid_api_tokens WHERE user_id = $1", row.user_id)
+    end)
 end
