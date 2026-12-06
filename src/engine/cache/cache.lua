@@ -62,5 +62,11 @@ local function make_memory_room(key)
         end
     end
     if oldest_key then
+        memory[oldest_key] = nil
+        memory_size = memory_size - 1
+    end
 end
+
+function Cache.driver()
+    return mode()
 end
