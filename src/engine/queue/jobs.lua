@@ -153,3 +153,11 @@ end
 function Jobs.start(job)
     active_job = job
 end
+
+function Jobs.heartbeat()
+    assert(active_job, "heartbeat can only be called while a job handler is running")
+    local now = os.time()
+    Database.query("UPDATE luxid_jobs SET reserved_at = $1 WHERE id = $2 AND reservation_token = $3",
+        now, active_job.id, active_job.reservation_token)
+    return true
+end
