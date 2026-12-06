@@ -526,3 +526,17 @@ LUA_DNS_RESOLVER=1.1.1.1
 ```
 
 The same `mail.send` works in a controller or in a standalone job worker. HTTP requests use OpenResty cosockets. Standalone workers need a system libcurl with SMTP and TLS support. In a worker, `MAIL_TIMEOUT` caps the entire send in milliseconds, and `LUA_SSL_TRUSTED_CERTIFICATE` can override libcurl's default CA trust.
+
+To send email in the background, run `luxid gen job send_receipt` and add this handler in `src/jobs/send_receipt.lua`:
+
+```lua
+local Mail = require("engine.mail.mail")
+
+return function(payload)
+    assert(Mail.send({
+        to = payload.email,
+        subject = "Your receipt",
+        text = "Your order has been received.",
+    }))
+end
+```
