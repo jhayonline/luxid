@@ -27,3 +27,11 @@ local sodium = load_sodium()
 assert(sodium.sodium_init() >= 0, "cannot initialize libsodium")
 
 local Password = {}
+
+function Password.hash(value)
+    local encoded = ffi.new("char[?]", sodium.crypto_pwhash_strbytes())
+    local result = sodium.crypto_pwhash_str_alg(encoded, value, #value, sodium.crypto_pwhash_opslimit_interactive(),
+        sodium.crypto_pwhash_memlimit_interactive(), sodium.crypto_pwhash_alg_argon2id13())
+    assert(result == 0, "cannot hash password")
+    return ffi.string(encoded)
+end
