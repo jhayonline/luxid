@@ -327,6 +327,15 @@ local function main()
         print(string.format("%d %s pruned", count, count == 1 and "token" or "tokens"))
     elseif list then
         for _, route in ipairs(app:routes()) do
+            print(string.format("%-6s %s", route.method, route.path))
+        end
+    elseif generate or controller or auth then
+        assert(not registered, "configure app.migrations_dir to generate discoverable migrations")
+        if auth or controller then
+            local files = require("engine.cli.generators.feature_files")
+            local name = auth and "auth" or action
+            local migration = auth and files.auth(app.migrations_dir) or files.generate(app.migrations_dir, name)
+            local paths = files.paths(name)
 end
 end
 end
