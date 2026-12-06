@@ -20,3 +20,13 @@ In an app created with `luxid new`, look under its `src/` for application files 
 ## Follow one request
 
 Use `GET /issues/1` to follow an actual route through the code.
+
+1. [`examples/issues/application.lua`](../examples/issues/application.lua) mounts `Issues.route()` at `/issues`. Run `./bin/luxid routes` from the checkout root to see the mounted paths.
+2. [`config/openresty/serve.conf`](../config/openresty/serve.conf) passes HTTP requests to [`OpenResty.serve`](../src/engine/runtime/openresty.lua). That module adapts the incoming request for the app and writes the outgoing response.
+3. [`App:dispatch`](../src/engine/core/app.lua) matches the method and path, creates the request’s `context`, and runs the route’s handlers. [`core/path.lua`](../src/engine/core/path.lua) handles matching dynamic segments such as `:id`.
+4. [`examples/issues/controller.lua`](../examples/issues/controller.lua) declares `GET /:id` in `Issues.route()`. Its `Issues.show` handler reads `context.params.id`, calls `Issue:find`, and returns JSON.
+5. [`examples/issues/model.lua`](../examples/issues/model.lua) defines the Issue model. Follow [the ORM](../src/engine/database/orm/model.lua) and [the database module](../src/engine/database/database.lua) to see how a model lookup reaches the configured database.
+
+Lua imports translate directly to file paths. For example, `require("engine.http.router")` loads [`src/engine/http/router.lua`](../src/engine/http/router.lua). Replace dots with slashes, then look under `src/`.
+
+## Where to start for a change
