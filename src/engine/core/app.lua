@@ -32,3 +32,14 @@ end
 function Context:json_array(items, status)
     return { status = status or 200, body = items, is_array = true }
 end
+
+function Context:json_page(page, items)
+    return { status = 200, body = { data = items or page.data, next_cursor = page.next_cursor }, is_page = true }
+end
+
+function Context:download(data, filename)
+    assert(type(data) == "string", "download data must be a string")
+    assert(type(filename) == "string" and #filename <= 255 and filename:match("^[A-Za-z0-9_][A-Za-z0-9_.-]*$"),
+        "expected a download filename made of letters, digits, underscores, hyphens, and dots")
+    return { status = 200, body = data, download_name = filename }
+end
