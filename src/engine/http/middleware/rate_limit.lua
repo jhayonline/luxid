@@ -38,6 +38,10 @@ local function memory_counter(window)
             size = size + 1
         end
         if not entry or entry.expires <= now then
-end
-end
+            entry = { count = 0, expires = now + window }
+            entries[key] = entry
+        end
+        entry.count = entry.count + 1
+        return entry.count, entry.expires - now
+    end
 end
