@@ -16,6 +16,9 @@ local usage = [[Usage:
   luxid routes
   luxid doctor
   luxid repl
+  luxid agent install
+  luxid agent docs [topic]
+  luxid agent mcp [app-directory]
   luxid migrate [rollback]
   luxid seed [name]
   luxid upgrade <app-directory>
@@ -44,14 +47,17 @@ local generators = {
     seeder = true, job = true, ["queue-migration"] = true, schedule = true,
 }
 
+local resolved_root
 local function cli_root()
+    if resolved_root then return resolved_root end
     local ffi = require("ffi")
     ffi.cdef[[char *realpath(const char *, char *); void free(void *);]]
     local resolved = ffi.C.realpath(arg[0], nil)
     assert(resolved ~= nil, "cannot locate the Luxid CLI")
     local executable = ffi.string(resolved)
     ffi.C.free(resolved)
-    return assert(executable:match("^(.*)/bin/luxid$"), "expected the Luxid CLI under bin/")
+    resolved_root = assert(executable:match("^(.*)/bin/luxid$"), "expected the Luxid CLI under bin/")
+    return resolved_root
 end
 
 local function load_app_environment()
@@ -119,6 +125,12 @@ end
 local function main()
     package.path = cli_root() .. "/src/?.lua;./?.lua;./?/init.lua;" .. package.path
     Output = require("engine.cli.output")
+    if arg[1] == "agent" and arg[2] == "mcp" and #arg == 3 then
+        local ffi = require("ffi")
+        ffi.cdef("int chdir(const char *);")
+        assert(ffi.C.chdir(arg[3]) == 0, "Could not open the Luxid app directory: " .. arg[3])
+        arg[3] = nil
+    end
     if arg[1] ~= "new" and arg[1] ~= "upgrade" then
         local bundled = ".luxid/current/bin/luxid"
         local file = io.open(bundled, "r")
@@ -197,6 +209,26 @@ local function main()
     elseif command == "repl" and count == 1 then
         load_app_environment()
         return require("engine.cli.repl").run()
+    elseif command == "agent" then
+        local agent = require("engine.cli.agent")
+        if action == "install" and count == 2 then
+            if agent.install() then Output.created({ "AGENTS.md" })
+            else Output.line("AGENTS.md already exists", "heading") end
+            return 0
+        elseif action == "docs" and (count == 2 or count == 3) then
+            if count == 3 then
+                local document, err = agent.doc(arg[first + 2])
+                if not document then Output.error(err); return 2 end
+                io.write(document)
+            else
+                Output.line("Luxid " .. agent.version() .. " reference topics", "heading")
+                for _, topic in ipairs(agent.topics()) do Output.status(topic.topic, topic.title, "command", 8) end
+            end
+            return 0
+        elseif action == "mcp" and count == 2 then
+            return require("engine.cli.agent_mcp").run()
+        end
+        return usage_error("Expected an agent subcommand.", "luxid agent docs")
     elseif command == "request" and count == 2 then
         load_app_environment()
         local path = require("engine.validation.validation").generate(action)
