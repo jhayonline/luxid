@@ -32,3 +32,13 @@ local function detail(issue)
   item.description = issue.description
   return item
 end
+
+function Issues.show(context)
+  local issue = Issue:find(context.params.id)
+  if issue then
+    return context:json(detail(issue))
+  end
+  return context:json({ error = "Issue not found" }, 404)
+end
+
+local create_rules = { title = { type = "string", required = true, max = 200 } }
