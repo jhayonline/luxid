@@ -357,3 +357,13 @@ expect("INSERT INTO luxid_migrations (name) VALUES ($1)", { index_migration })
 expect("COMMIT")
 assert(Migrations.run(all_modules, "up") == 1)
 previous[4] = { name = index_migration }
+history(previous)
+expect('DROP INDEX "issues_status_id_idx"')
+expect("DELETE FROM luxid_migrations WHERE name = $1", { index_migration })
+expect("COMMIT")
+assert(Migrations.run(all_modules, "down") == 1)
+local schema = require("engine.database.schema").new(function() error("unexpected SQL") end)
+for _, columns in ipairs({ {}, { "status", "bad column" }, { [1] = "status", [3] = "id" } }) do
+    local ok, message = pcall(schema.create_index, schema, "issues", columns, { name = "issues_idx" })
+    assert(not ok and not tostring(message):find("unexpected SQL", 1, true))
+end
