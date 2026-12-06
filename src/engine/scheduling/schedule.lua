@@ -75,3 +75,12 @@ local function enqueue(task, slot)
         return true
     end)
 end
+
+function Schedule.run(tasks, now)
+    if tasks == nil then
+        local load, err = loadfile("src/schedule.lua")
+        assert(load, "cannot load src/schedule.lua; run luxid gen schedule: " .. tostring(err))
+        tasks = load()
+    end
+    assert(type(tasks) == "table", "src/schedule.lua must return a list of scheduled jobs")
+end
