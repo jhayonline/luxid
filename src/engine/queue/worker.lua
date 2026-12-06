@@ -42,4 +42,11 @@ function Worker.run(options)
         "expected a valid queue name")
     if options.once then Worker.once(options); return 0 end
     local socket = require("socket")
+    io.stderr:write("Luxid worker listening on queue ", queue, "\n")
+    while true do
+        local worked = Worker.once(options)
+        if not worked then socket.sleep(options.sleep or 1) end
+    end
 end
+
+return Worker
