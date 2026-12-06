@@ -20,3 +20,13 @@ This guide explains the errors Luxid currently creates and the usual way to reso
 | `429 Too many requests` | The request exceeded a rate limit for its key. | Wait for the number of seconds in `Retry-After` before trying again. |
 | `Rate limiter temporarily unavailable` | The counter store is missing or ran out of room. | Check that the OpenResty config declares `luxid_rate_limits` and size the dictionary for the traffic it serves. |
 | `404 Route not found` | No route matches both the HTTP method and URL path. | Run `luxid routes`; check the controller's `route()` table, mount prefix, spelling, and trailing slash. |
+| `404 Issue not found` | The example issue endpoint could not find that record. | Check the issue ID and whether the record exists. Other application features may use their own message. |
+| `405 Method not allowed` | The path exists, but not for the method used. | Use one of the methods in the `Allow` response header. |
+| `413 Request body too large` | OpenResty stored the request body in a temporary file because it exceeded the in-memory body size. Luxid currently does not read that file. | Reduce the payload or configure the OpenResty request body limit and adapter to support the desired upload size. |
+| `415 Expected application/json` | The request body uses a different content type. | Set `Content-Type: application/json`. |
+| `422 Validation failed` | One or more input fields did not satisfy the controller's validation rules. | Read the `errors` object; correct the named fields and submit again. A field may say `Required`, `Expected a string`, `Expected a 32-bit integer`, `Expected a boolean`, `Too small`, `Too large`, `Too long`, `Expected valid UTF-8 text without NUL`, or `Field cannot be edited`. |
+| `429 Too many sign-in attempts` | The sign-in limit was reached for the client. | Wait for the `Retry-After` duration, then try again. |
+| `503 Sign-in temporarily unavailable` | The sign-in limit store could not be updated, so Luxid could not safely determine whether the attempt is allowed. | Check the configured limit store and its connectivity, then retry. |
+| `500 Internal server error` | An unexpected error happened while handling a request. | In development, read `message`, `detail`, `hint`, and `traceback` in the response and the matching server log. In production, use the server log; internal details are intentionally hidden. |
+
+Luxid returns `500` for an unexpected handler error and logs the method, path, and traceback. Development is the default. Set `LUXID_ENV=production` to prevent internal diagnostics from appearing in HTTP responses. Expected validation and authorization rejections keep their intended status codes.
