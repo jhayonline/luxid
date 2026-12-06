@@ -186,3 +186,11 @@ function Storage.local_disk(root)
     if root:sub(1, 1) ~= "/" then root = "./" .. root end
     return setmetatable({ root = root }, Disk)
 end
+
+local default
+function Storage.disk()
+    if not default then default = Storage.local_disk() end
+    return default
+end
+
+return Storage
