@@ -450,3 +450,15 @@ luxid migrate
 ```
 
 Declare recurring jobs in `src/schedule.lua`. Each task has a unique name and a job name that matches its worker handler.
+
+```lua
+return {
+    { name = "refresh_reports", job = "refresh_report", every = 3600,
+        queue = "reports", payload = { report_id = 42 } },
+    { name = "daily_digest", job = "send_digest", daily_at = "02:30", queue = "mail" },
+}
+```
+
+Run `luxid schedule run` for one scheduling pass. For recurring operation, have cron call it from the app root, and run `luxid jobs work --queue reports` for the reports queue or `luxid jobs work --queue mail` for mail. `every` takes seconds. `daily_at` uses UTC. A pass considers the current time slot and does not replay earlier slots. The database lets concurrent scheduler processes queue each named task once per slot. Use a scheduler interval short enough for the timing you need.
+
+### Upload and store files
