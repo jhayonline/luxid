@@ -148,3 +148,10 @@ def measure(args, directory, env, binary):
     if failed:
         raise SystemExit("At least one batch had errors or mismatched rows; see sample records")
 
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--frameworks",nargs="+",choices=["bare","luxid","lapis","fastify"],default=["bare","luxid"])
+    parser.add_argument("--workload",choices=["public","writes","both"],default="both")
+    parser.add_argument("--database",choices=["sqlite","postgres"],default="sqlite")
+    parser.add_argument("--connections",type=int,nargs="+",default=[1,8,32,128,256])
