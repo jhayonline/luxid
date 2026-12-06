@@ -31,6 +31,13 @@ local function memory_counter(window)
                 end
             end
             sweep_at = now + math.min(window, 10)
+        end
+        local entry = entries[key]
+        if not entry then
+            if size >= 4096 then return nil end
+            size = size + 1
+        end
+        if not entry or entry.expires <= now then
 end
 end
 end
