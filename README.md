@@ -1,26 +1,24 @@
 # Luxid
 
-Luxid is a planned batteries-included MVC web framework written in Lua. Its ambition is to be one of the fastest backend frameworks while making everyday applications easy to learn, build, and ship.
-
-Luxid takes inspiration from Laravel’s integrated approach to application development. Controllers, views, an Active Record ORM, migrations, authentication, authorization, and validation should work together out of the box. Each common task should have one documented way to do it. A developer or coding agent who understands one feature should be able to find and change the next one by following the same conventions.
+Luxid is a batteries-included backend web framework written in Lua for building JSON APIs. It runs on LuaJIT and OpenResty and includes controller routing, Active Record, migrations, authentication, authorization, validation, caching, email, jobs, and file storage. Its CLI scaffolds applications and provides a development server, a REPL, and a test runner.
 
 ## Controllers and routes
 
-Each controller owns its endpoints. Inspired by Axum’s composable routers, a controller exports a `route()` function that returns its routes. The application mounts the returned router under a prefix. Opening the controller shows which URLs it handles and what runs for each one.
+Each controller owns its endpoints. A controller exports a `route()` function that returns its routes. The application mounts the returned router under a prefix. Opening the controller shows which URLs it handles and what runs for each one.
 
-This sketch shows a complete issues controller using Luxid’s proposed API.
+This controller reads and creates issues through an Active Record model.
 
 ```lua
 local Router = require("luxid.http.router")
 local auth = require("luxid.auth.auth")
-local Issue = require("issues.model")
+local Issue = require("src.models.issues")
 
 local Issues = {}
 
 function Issues.show(context)
     local issue = Issue:find(context.params.id)
     if not issue then
-        return context:not_found()
+        return context:json({ error = "Issue not found" }, 404)
     end
 
     return context:json({ id = issue.id, title = issue.title })
@@ -51,15 +49,13 @@ end
 return Issues
 ```
 
-Inspired by Salvo, middleware and controller actions share one handler contract. Each takes a single argument named `context`. Luxid calls the handlers from left to right. Returning a response ends the chain. Returning nothing advances to the next handler automatically.
+Middleware and controller actions share one handler contract. Each takes a single argument named `context`. Luxid calls the handlers from left to right. Returning a response ends the chain. Returning nothing advances to the next handler automatically.
 
 Mounted at `/issues`, the example makes reading an issue public and requires sign-in to create one. On a successful sign-in check, `auth.required` sets `context.user` and Luxid calls `Issues.create`. If the guard returns an unauthorized response, the request ends there.
 
-## Performance goals
+## Request handling
 
-The design calls for long-lived workers that load controllers and assemble route matchers and handler chains at startup. Each request gets its own context. A public JSON endpoint should be able to send a response without opening a session or checking out a database connection. Active Record should make related records easy to load together so rendering a list has a predictable query count.
-
-Luxid will judge performance by sustained throughput and p99 latency on both a small JSON route and an authenticated, database-backed endpoint. The goal is for ordinary application code to stay fast as developers put the built-in features to work.
+Long-lived OpenResty workers load controllers and assemble route matchers and handler chains at startup. Each request gets its own context. Public JSON handlers can respond directly. Active Record supports eager loading so related data can be fetched with a predictable number of queries.
 
 ## Creating an application
 

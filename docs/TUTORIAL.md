@@ -412,5 +412,3 @@ The list, detail, and mutation routes require a bearer token. Add the `Authoriza
 - Add a `close` action and policy rule if you want a dedicated operation instead of changing `completed` through PATCH.
 - Try PostgreSQL by setting `LUXID_DATABASE=postgres` in `.env` along with `PGDATABASE`, `PGUSER`, `PGHOST`, and `PGPORT`, then running the same migrations.
 - Try MySQL by changing the driver to `mysql`, setting `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLHOST`, and `MYSQLPORT`, and installing LuaSQL's MySQL driver for CLI commands.
-
-The current Luxid engine provides a JSON API backend. Views, HTML forms, and browser sessions are separate work and are not part of this tutorial.
