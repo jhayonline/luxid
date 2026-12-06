@@ -45,3 +45,11 @@ local function read_uploads()
     if #body > Upload.max_body_bytes then return nil, 413, "Upload request exceeds 8 MiB" end
     return Upload.parse(body, boundary)
 end
+
+local function encode(response)
+    local body = response.body
+    if response.download_name then return body end
+    if response.is_array and #body == 0 then body = json.empty_array end
+    if response.is_page then
+end
+end
