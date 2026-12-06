@@ -226,3 +226,14 @@ Database connection details are selected from `LUXID_DATABASE` and the matching 
 | `SMTP server does not advertise STARTTLS` | STARTTLS was requested but the server did not offer it. | Use the correct TLS-enabled SMTP port or configure the server to advertise STARTTLS. |
 | `SMTP ... failed with code ...` | The SMTP server rejected a protocol step or the message. | Read the server reply in the error; check credentials, sender/recipient permissions, message limits, and provider policy. |
 | `could not connect to SMTP server ...` | The host is unreachable or the connection timed out/refused. | Check DNS, firewall rules, host, port, and SMTP availability. |
+
+## Jobs and worker errors
+
+| Error text or symptom | Meaning | What to do |
+| --- | --- | --- |
+| `no such table: luxid_jobs` / missing `luxid_jobs` table | The queue migration has not been applied. | Run `luxid migrate`. If you wrote job files by hand and have no queue migration, run `luxid gen queue-migration` first. |
+| `could not load job handler from src/jobs/...` | The handler file is missing, contains invalid Lua, or raised an error while loading. | Check the job name and file path, then read the Lua error in the worker log. |
+| `src/jobs/... must return a job handler function` | The worker loaded the file but did not get a callable handler. | End the file with `return function(payload) ... end`. |
+| `no handler registered for job ...` | The job uses a name outside the filename convention and has no manually registered handler. | Register the exact name with `Jobs.register`, or enqueue a lowercase name using letters, digits, and underscores and provide its matching file. |
+| `job payload must be JSON-compatible` | The queued payload contains a value JSON cannot encode. | Pass a table composed of strings, numbers, booleans, and nested tables. |
+| `job payload must be a table` | `Jobs.push` received a non-table payload. | Pass a table of JSON-compatible fields, such as `{ order_id = 42 }`. |
