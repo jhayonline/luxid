@@ -58,3 +58,10 @@ luajit tests/integration/dispatch.lua
 - For request dispatch and PostgreSQL persistence, start with [`tests/integration/`](../tests/integration/).
 - For app generation, auth generation, or upgrades, run `sh tests/e2e/generated-backend.sh`. It uses a temporary SQLite app.
 - For development startup, run `sh tests/e2e/serve.sh`. It starts OpenResty for a temporary app and checks the pending-migration message and the generated endpoint.
+
+## Keep reading
+
+- [Architecture](ARCHITECTURE.md) covers the request lifecycle and individual engine files in more depth.
+- [CLI reference](LUXIDCOMMAND.md) explains command syntax and what each command does.
+- [Todo tutorial](TUTORIAL.md) walks through writing an app step by step.
+- [Error reference](ERRORS.md) helps diagnose problems while running an app.
