@@ -237,3 +237,13 @@ Database connection details are selected from `LUXID_DATABASE` and the matching 
 | `no handler registered for job ...` | The job uses a name outside the filename convention and has no manually registered handler. | Register the exact name with `Jobs.register`, or enqueue a lowercase name using letters, digits, and underscores and provide its matching file. |
 | `job payload must be JSON-compatible` | The queued payload contains a value JSON cannot encode. | Pass a table composed of strings, numbers, booleans, and nested tables. |
 | `job payload must be a table` | `Jobs.push` received a non-table payload. | Pass a table of JSON-compatible fields, such as `{ order_id = 42 }`. |
+| `job attempts must be an integer from 1 to 100` | A retry count is outside the supported range. | Set `attempts` to a whole number from 1 to 100. |
+| `job delay must be a whole number from 0 to 31536000 seconds` | A delayed job has an invalid delay. | Set `delay` to a whole number of seconds, from 0 to one year. |
+| `Job will retry ...` | A handler raised an error and attempts remain. | Read the logged failure, fix the handler or its dependencies, and let the worker retry with backoff. |
+| `Failed permanently ...` | All configured attempts failed; the row is retained with its last error. | Inspect it with `luxid jobs failed` and retry it with `luxid jobs retry <id>` after fixing the cause. |
+| `cannot load src/schedule.lua` | The scheduler could not read or compile its task list. | Run `luxid gen schedule` if the file is missing. Otherwise, fix the Lua error shown in the message. |
+| `no such table: luxid_schedule_runs` / missing `luxid_schedule_runs` table | The scheduler migration has not been applied. | Run `luxid gen schedule` and then `luxid migrate` before running the schedule. |
+| `route model binding has no parameter :...` | The binding name does not match a parameter on the mounted route. | For a path like `/:todo`, use `Router.bind("todo", Todo)`. |
+| A job runs more than once | A worker may stop after performing an external action but before recording completion, or its lease may expire during long work. | Make handlers idempotent and call `Jobs.heartbeat()` periodically during long-running handlers. |
+
+## CLI, generator, and upgrade errors
