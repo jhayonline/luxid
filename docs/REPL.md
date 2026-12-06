@@ -62,3 +62,11 @@ luxid> issue = models.issues:find(1)
 luxid> issue.title
 "A sample issue"
 ```
+
+`local` variables belong to one input line and do not persist. The prompt does not currently support a multiline editor; put a complete expression or statement on one line. Use `do ... end` on one line for a short block.
+
+Syntax errors and runtime errors are printed at the prompt and do not close the session. Use `help` for the short built-in command summary. Type `exit`, `quit`, or press Ctrl-D to leave.
+
+## Inspect records with models
+
+The model interface uses Luxid's Active Record API. Queries are lazy until a terminal operation such as `all`, `first`, `count`, or `exists` runs them.
