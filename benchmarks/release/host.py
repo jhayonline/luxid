@@ -21,3 +21,14 @@ def run(args, **kwargs):
 def output(args, **kwargs):
     return run(args, stdout=subprocess.PIPE, **kwargs).stdout.strip()
 
+
+@contextlib.contextmanager
+def database(kind, directory):
+    env = os.environ.copy()
+    if kind == "sqlite":
+        env["LUXID_SQLITE_PATH"] = str(directory / "database.sqlite")
+        with contextlib.closing(sqlite3.connect(env["LUXID_SQLITE_PATH"])) as db:
+            assert db.execute("PRAGMA journal_mode=WAL").fetchone()[0] == "wal"
+        yield env
+    else:
+        env.pop("LUXID_SQLITE_PATH", None)
