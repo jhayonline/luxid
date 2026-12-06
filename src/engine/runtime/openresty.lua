@@ -33,5 +33,15 @@ local function read_uploads()
     local body = ngx.req.get_body_data()
     if not body then
         local path = ngx.req.get_body_file()
-end
+        if path then
+            local file = assert(io.open(path, "rb"))
+            local bytes, err = file:read(Upload.max_body_bytes + 1)
+            file:close()
+            if err then error(err, 0) end
+            body = bytes
+        end
+    end
+    if not body then return nil, 400, "Expected a multipart body" end
+    if #body > Upload.max_body_bytes then return nil, 413, "Upload request exceeds 8 MiB" end
+    return Upload.parse(body, boundary)
 end
