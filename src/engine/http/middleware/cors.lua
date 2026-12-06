@@ -52,4 +52,14 @@ function Cors.new(options)
         "CORS wildcard origin cannot be combined with credentials or other origins")
     local allowed = list(options.allow_headers or { "Content-Type", "Authorization" }, "CORS allow_headers", configured_header, true)
     local _, exposed = list(options.expose_headers or {}, "CORS expose_headers", configured_header, true)
+    local max_age = options.max_age or 600
+    assert(type(max_age) == "number" and max_age >= 0 and max_age <= 86400 and max_age == math.floor(max_age),
+        "CORS max_age must be a whole number from 0 to 86400")
+    return { origins = origins, credentials = options.credentials, allowed = allowed, exposed = table.concat(exposed, ", "),
+        max_age = tostring(max_age) }
+end
+
+local function allowed_origin(config, origin)
+    if config.origins["*"] then return valid_origin(origin) and "*" or nil end
+    if config.origins[origin] then return origin end
 end
