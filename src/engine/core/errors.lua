@@ -27,5 +27,11 @@ local function explanation(message)
     if lower:find("database ", 1, true) and (lower:find("does not exist", 1, true) or lower:find("unknown database", 1, true)) then
         return "The configured database does not exist.",
             "Create the database or correct its name. PostgreSQL uses PGDATABASE; MySQL uses MYSQLDATABASE."
-end
+    end
+    if lower:find("unable to open database file", 1, true) or lower:find("cannot open", 1, true) then
+        return "Luxid could not open a required file or database path.",
+            "Check that the parent directory exists and that your user can read and write there."
+    end
+    return "Luxid hit an unexpected error while handling this request.",
+        "Use the detail and traceback below to locate the failing code. Fix the first error in the traceback, then retry the request."
 end
