@@ -172,3 +172,10 @@ expect('UPDATE "issues" SET "title" = $1 WHERE "id" = $2 RETURNING ' .. projecti
     { "Edited", 12 }, { { id = 12, title = "Edited", description = "Keep", status = "open", author_id = 17 } })
 expect("COMMIT")
 local edited = edit_issue({ title = "Edited" })
+assert(edited.status == 200 and edited.body.title == "Edited" and edited.body.description == "Keep")
+editable()
+expect('UPDATE "issues" SET "description" = $1 WHERE "id" = $2 RETURNING ' .. projection,
+    { null, 12 }, { { id = 12, title = title, status = "open", author_id = 17 } })
+expect("COMMIT")
+local cleared = edit_issue({ description = null })
+assert(cleared.status == 200 and cleared.body.title == title and cleared.body.description == nil)
