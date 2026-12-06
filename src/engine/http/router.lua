@@ -28,4 +28,13 @@ local function add(self, method, path, ...)
     assert(type(path) == "string" and path:sub(1, 1) == "/", "expected a route starting with /")
     local routes = self.routes[method] or {}
     assert(not routes[path], "duplicate " .. method .. " route: " .. path)
+
+    local count = select("#", ...)
+    assert(count > 0, "expected at least one handler")
+    local handlers = { ... }
+    for index = 1, count do
+        assert(type(handlers[index]) == "function", "expected a handler function")
+    end
+    routes[path] = handlers
+    self.routes[method] = routes
 end
