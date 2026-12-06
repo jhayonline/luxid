@@ -58,6 +58,19 @@ local function interpolate(connection, null, sql, values)
         elseif state == "block" then
             output[#output + 1] = char
             index = index + 1
+            if char == "*" and next_char == "/" then
+                output[#output + 1] = "/"
+                index = index + 1
+                state = "plain"
+            end
+        else
+            output[#output + 1] = char
+            index = index + 1
+            if char == "\\" and state ~= "`" and index <= #sql then
+                output[#output + 1] = sql:sub(index, index)
+                index = index + 1
+            elseif char == state then
+end
 end
 end
 end
