@@ -53,3 +53,13 @@ function Issues.create(context)
   local issue = Issue:create({ title = input.title, author_id = context.user.id })
   return context:json(summary(issue), 201)
 end
+
+function Issues.edit(context)
+  return Issue:with_locked(context.params.id, function(issue)
+    if not issue then return context:json({ error = "Issue not found" }, 404) end
+    context:authorize("edit", issue)
+    local changes = context:validate(edit_rules, { partial = true })
+    issue:update(changes)
+    return context:json(detail(issue))
+  end)
+end
