@@ -11,3 +11,13 @@ end
 
 local iterations = 2000000
 local rounds = 9
+
+local function sample(handler, count)
+    collectgarbage("collect")
+    local responses = {}
+    local start = os.clock()
+    for index = 1, count do
+        -- Keep recent responses observable so the JIT materializes the tables.
+        responses[index % 256 + 1] = handler()
+end
+end
