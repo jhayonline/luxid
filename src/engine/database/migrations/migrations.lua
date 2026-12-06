@@ -43,6 +43,10 @@ local function pending_migrations(ordered)
         history_table = "SELECT 1 AS present WHERE to_regclass('luxid_migrations') IS NOT NULL"
     end
     return connect(function(connection)
-end
-)
+        local function execute(sql)
+            return Database.query_connection(connection, sql)
+        end
+        if not execute(history_table)[1] then return #ordered end
+        return #ordered - #applied_migrations(execute, ordered)
+    end)
 end
