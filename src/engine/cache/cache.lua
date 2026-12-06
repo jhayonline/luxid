@@ -25,3 +25,14 @@ end
 local function validate_ttl(ttl)
     assert(ttl == nil or (type(ttl) == "number" and ttl > 0), "cache expiration must be a positive number of seconds")
 end
+
+local function now()
+    if ngx and ngx.now then return ngx.now() end
+    return os.time()
+end
+
+local function shared_dictionary()
+    local dictionary = ngx and ngx.shared and ngx.shared.luxid_cache
+    assert(dictionary, "shared cache is unavailable; use OpenResty with the luxid_cache shared dictionary")
+    return dictionary
+end
