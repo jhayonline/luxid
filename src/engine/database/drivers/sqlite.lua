@@ -93,5 +93,12 @@ function SQLite.connected(path, work)
         local rc = lib.sqlite3_open(path, out)
         assert(out[0] ~= nil, "cannot allocate SQLite connection")
         db = ffi.gc(out[0], lib.sqlite3_close)
-end
+        check(db, rc)
+        check(db, lib.sqlite3_busy_timeout(db, 5000))
+        SQLite.query(db, nil, "PRAGMA foreign_keys=ON")
+    end
+    local ok, result = pcall(work, db)
+    if ok and not idle then idle = db else lib.sqlite3_close(ffi.gc(db, nil)) end
+    if not ok then error(result, 0) end
+    return result
 end
