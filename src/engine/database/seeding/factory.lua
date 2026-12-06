@@ -23,3 +23,11 @@ end
 function Factory:create(overrides)
     return self.model:create(self:make(overrides))
 end
+
+function Factory.generate(name)
+    assert(type(name) == "string" and name:match("^[a-z][a-z0-9_]*s$"),
+        "expected a plural model table name such as todos")
+    return Files.generate(directory, name, "return function(sequence)\n    return {}\nend\n")
+end
+
+return Factory
