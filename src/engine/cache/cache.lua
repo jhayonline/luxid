@@ -101,5 +101,13 @@ function Cache.put(key, value, ttl)
         assert(encoded, "could not encode cached value: " .. tostring(err))
         local ok, set_error = shared_dictionary():set(key, encoded, ttl)
         if not ok then error("could not store cache value: " .. tostring(set_error), 2) end
-end
+        return true
+    end
+
+    clear_expired_memory()
+    make_memory_room(key)
+    sequence = sequence + 1
+    if not memory[key] then memory_size = memory_size + 1 end
+    memory[key] = { value = value, expires_at = ttl and now() + ttl, sequence = sequence }
+    return true
 end
