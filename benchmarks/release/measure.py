@@ -47,3 +47,14 @@ def versions(frameworks, env):
     if "lapis" in frameworks:
         result["lapis"] = output(["luarocks","--lua-version=5.1","show","lapis","--mversion"], env=env)
     return result
+
+
+def launch(framework, directory, port):
+    if framework == "fastify":
+        return ["node", HERE/"fastify.cjs"]
+    if framework == "luxid":
+        init = 'require("benchmarks.release.application"); require("engine.runtime.openresty")'
+        handler = 'require("engine.runtime.openresty").serve(require("benchmarks.release.application"))'
+    elif framework == "lapis":
+        init = ('require("lapis.config")("development", {logging = {requests = false, queries = false, server = false}}); '
+                'require("lapis"); require("benchmarks.release.lapis_app")')
