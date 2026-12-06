@@ -53,3 +53,17 @@ If `App.new` has `dev = { queues = { "default", "mail" } }`, Luxid starts one wo
 ### `luxid test`
 
 Runs the app's request tests in `src/tests/*.lua`. When test files exist, Luxid creates a disposable database, applies the app's migrations there, runs each test file in a separate LuaJIT process, and cleans up the database afterward. `Test.client()` can load the app for you. PostgreSQL and MySQL test accounts need permission to create and drop databases.
+
+### `luxid routes`
+
+Lists mounted HTTP methods and full paths. Run it after generating a controller or changing a mount to see the exact URL a client should call. Route patterns such as `/todos/:id` appear with their parameter names. The command does not need a database connection for ordinary route declarations.
+
+### `luxid doctor`
+
+Checks the app configuration, LuaJIT, OpenResty, Lua dependencies, and the selected database. It reports each check separately. With SQLite, a missing database file is reported without creating it. Start here if the app fails to load or a runtime dependency is missing.
+
+### `luxid repl`
+
+Opens an interactive Lua prompt with `app`, `db`, and discovered models under `models`. For example, `models.todos:count()` queries the Todo table. The prompt uses the configured database, and commands can write to it. Type `help` for examples and `exit` to leave. See the [REPL guide](REPL.md) for more.
+
+### `luxid upgrade <app-directory>`
