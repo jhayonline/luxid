@@ -152,5 +152,14 @@ local function main()
     end
 
     if command == "upgrade" and count == 2 then
+        return run_script("upgrade", action)
+    elseif command == "user" and ((action == "create" and count == 4) or (action == "reset-password" and count == 3)) then
+        load_app_environment()
+        if action == "create" then return run_script("account", action, arg[first + 2], arg[first + 3]) end
+        return run_script("account", action, arg[first + 2])
+    elseif command == "new" and count == 2 then
+        if not action:match("^[a-zA-Z0-9][a-zA-Z0-9_-]*$") then
+            io.stderr:write("Expected an application directory name such as tracker or issue-tracker\n")
+end
 end
 end
