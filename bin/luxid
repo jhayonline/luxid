@@ -100,5 +100,12 @@ local function dev_queues(app)
     for index, name in pairs(queues) do
         assert(type(index) == "number" and index >= 1 and index <= #queues and index == math.floor(index),
             "dev.queues must be a list of queue names")
-end
+        assert(type(name) == "string" and #name <= 100 and name:match("^[a-z][a-z0-9_.-]*$"),
+            "invalid queue name in dev.queues: " .. tostring(name))
+        assert(not seen[name], "duplicate queue in dev.queues: " .. name)
+        seen[name] = true
+        count = count + 1
+    end
+    assert(count == #queues, "dev.queues must be a list without gaps")
+    return queues
 end
