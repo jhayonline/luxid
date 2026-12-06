@@ -191,3 +191,9 @@ function Schema:drop_index(name, table_name)
     end
     self.execute("DROP INDEX " .. identifier(name))
 end
+
+function Schema:drop_table(name)
+    self.execute("DROP TABLE " .. identifier(name))
+end
+
+return Schema
