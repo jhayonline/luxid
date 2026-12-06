@@ -210,5 +210,15 @@ local function main()
         require("engine.core.project").load()
         require("engine.database.seeding.seeder").run(action)
         print("Ran seeder " .. (action or "database"))
+        return 0
+    end
+
+    if command == "schedule" and ((generating and count == 1) or (not generating and count == 2 and action == "run")) then
+        load_app_environment()
+        local app = require("engine.core.project").load()
+        local schedule = require("engine.scheduling.schedule")
+        if generating then
+            local files = schedule.install(app)
+end
 end
 end
