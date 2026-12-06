@@ -8,3 +8,9 @@ function migration.up(schema)
         columns:string("status", 20):default("open")
     end)
 end
+
+function migration.down(schema)
+    schema:drop_table("issues")
+end
+
+return migration
