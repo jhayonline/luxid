@@ -25,3 +25,7 @@ local directory_flags = directory + nofollow + cloexec
 local file_flags = nofollow + cloexec + nonblock
 local Disk = {}
 Disk.__index = Disk
+
+local function detail(operation, errno)
+    return operation .. ": " .. ffi.string(C.strerror(errno or ffi.errno()))
+end
