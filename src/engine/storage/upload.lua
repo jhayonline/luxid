@@ -87,6 +87,19 @@ function Upload.parse(body, boundary)
         local boundary_start, boundary_end = body:find(divider, start, true)
         while boundary_start do
             local ending = body:sub(boundary_end + 1, boundary_end + 2)
+            if ending == "\r\n" or (ending == "--" and
+                (boundary_end + 2 == #body or body:sub(boundary_end + 3, boundary_end + 4) == "\r\n")) then break end
+            boundary_start, boundary_end = body:find(divider, boundary_end + 1, true)
+        end
+        if not boundary_start then return invalid() end
+        if attributes.filename and attributes.filename ~= "" then
+            local filename = attributes.filename:match("[^/\\]+$")
+            if not filename or #filename > 255 then return invalid() end
+            local name = attributes.name
+            if files[name] ~= nil then
+                files[name] = false
+            else
+end
 end
 end
 end
