@@ -49,3 +49,15 @@ function Upload.boundary(content_type)
     end
     return boundary
 end
+
+local function part_headers(raw)
+    local headers = {}
+    for line in (raw .. "\r\n"):gmatch("(.-)\r\n") do
+        local key, value = line:match("^([%w%-]+):[ \t]*(.-)[ \t]*$")
+        if not key or value:find("[%z\r\n]") then return nil end
+        key = key:lower()
+        if headers[key] ~= nil then return nil end
+        headers[key] = value
+    end
+    return headers
+end
