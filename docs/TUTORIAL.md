@@ -385,3 +385,7 @@ curl -i http://127.0.0.1:8080/todos \
 ```
 
 Copy the `id` from the create response into `TODO_ID`, then use it in the remaining requests:
+
+```sh
+export TODO_ID='PASTE_ID_HERE'
+```
