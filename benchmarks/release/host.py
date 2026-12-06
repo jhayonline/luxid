@@ -41,3 +41,12 @@ def database(kind, directory):
             yield env
         finally:
             run(["dropdb", "--maintenance-db=postgres", name], env=env)
+
+
+def sql(env, statement):
+    if "LUXID_SQLITE_PATH" in env:
+        with contextlib.closing(sqlite3.connect(env["LUXID_SQLITE_PATH"])) as db, db:
+            row = db.execute(statement).fetchone()
+            return row[0] if row else None
+    return output(["psql", "-XAt", "-v", "ON_ERROR_STOP=1", "-c", statement], env=env)
+
