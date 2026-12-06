@@ -74,5 +74,18 @@ function Validation.validate(context, rules, options)
         if not request or not request.read_json then reject(400, { error = "Expected a JSON object" }) end
         local input, status, message = request.read_json()
         if not input then reject(status, { error = message }) end
+        context.input = input
+    end
+
+    local result, errors = {}, {}
+    local partial = options and options.partial
+    if partial then
+        for field in pairs(context.input) do
+            if not rules[field] then errors[field] = "Field cannot be edited" end
+        end
+    end
+    for field, rule in pairs(rules) do
+        assert(supported(rule), "unsupported validation type")
+        local value = context.input[field]
 end
 end
