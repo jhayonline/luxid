@@ -87,3 +87,15 @@ function Env.load(path)
         end
     end
 end
+
+function Env.write_nginx_directives(path, output)
+    path = path or ".env"
+    output = output or io.stdout
+    local written = {}
+    for _, variable in ipairs(read(path)) do
+        if not written[variable.name] then
+            output:write("env ", variable.name, ";\n")
+            written[variable.name] = true
+        end
+    end
+end
