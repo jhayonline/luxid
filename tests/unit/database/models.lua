@@ -206,3 +206,9 @@ local before = connections
 local base = Issue:where("status", "open")
 local filtered = base:where("id", ">=", 3):order_by("title"):order_by("id", "desc"):limit(5)
 assert(not pcall(Issue.where, Issue, "missing", "x"))
+assert(not pcall(Issue.where, Issue, "id", "invalid", 3))
+assert(not pcall(Issue.order_by, Issue, "id", "sideways"))
+assert(not pcall(Issue.limit, Issue, -1))
+assert(connections == before)
+expect(selection .. ' WHERE "status" = $1 AND "id" >= $2 ORDER BY "title" ASC, "id" DESC LIMIT $3',
+    { "open", 3, 5 }, { { id = 7, title = title, status = "open" } })
