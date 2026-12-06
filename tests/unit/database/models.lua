@@ -104,3 +104,9 @@ expect('INSERT INTO "issues" ("author_id", "title") VALUES ($1, $2) RETURNING ' 
 local created = post({ title = valid_title, author_id = 99, status = "closed" })
 assert(created.status == 201 and created.body.id == 12 and created.body.status == "open")
 assert(app:dispatch("PATCH", "/issues").allow == "GET, POST")
+
+local function close_issue()
+    return app:dispatch("POST", "/issues/12/close", { authorization = "Bearer " .. token })
+end
+
+assert(app:dispatch("POST", "/issues/12/close").status == 401)
