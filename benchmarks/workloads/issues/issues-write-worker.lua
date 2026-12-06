@@ -16,3 +16,11 @@ Database.query("SELECT 1")
 print("ready")
 io.flush()
 assert(io.read("*l") == "go")
+local start = now()
+for i = 1, count do
+    local before = now()
+    local response = client:post("/issues", title)
+    if response.status == 201 then timings[#timings + 1] = now() - before end
+end
+io.write(string.format("%.9f %.9f\n", start, now()))
+for _, latency in ipairs(timings) do io.write(string.format("%.9f\n", latency)) end
