@@ -11,6 +11,7 @@ local credentials = {
     password = { type = "string", required = true, max = 1024 },
 }
 
+---@param context Luxid.Context
 function Tokens.create(context)
     local input = context:validate(credentials)
     local token, expires_at = auth.sign_in(input.email, input.password)
@@ -18,15 +19,18 @@ function Tokens.create(context)
     return context:json({ token = token, expires_at = expires_at }, 201)
 end
 
+---@param context Luxid.Context
 function Tokens.revoke(context)
     auth.revoke_current(context)
     return context:no_content()
 end
 
+---@param context Luxid.Context
 function Tokens.me(context)
     return context:json(context.user)
 end
 
+---@param context Luxid.Context
 function Tokens.change_password(context)
     local input = context:validate({
         current_password = credentials.password,

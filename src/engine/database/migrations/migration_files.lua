@@ -2,9 +2,11 @@ local Files = {}
 
 local template = [[local migration = {}
 
+---@param schema Luxid.Schema
 function migration.up(schema)
 end
 
+---@param schema Luxid.Schema
 function migration.down(schema)
 end
 

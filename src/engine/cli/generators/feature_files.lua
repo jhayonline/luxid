@@ -17,6 +17,7 @@ local MODEL = require("MODEL_MODULE")
 
 local controller = {}
 
+---@param context Luxid.Context
 function controller.index(context)
     local records = MODEL:order_by("id"):limit(50):all()
     return context:json_array(records)
@@ -42,12 +43,14 @@ assert(response.is_array and type(response.body) == "table" and next(response.bo
 
 local migration = [[local migration = {}
 
+---@param schema Luxid.Schema
 function migration.up(schema)
     schema:create_table("FEATURE", function(columns)
         columns:id()
     end)
 end
 
+---@param schema Luxid.Schema
 function migration.down(schema)
     schema:drop_table("FEATURE")
 end

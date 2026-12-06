@@ -23,7 +23,7 @@ fi
 cd "./$name"
 cleanup() {
     rm -rf .luxid src
-    rm -f .gitignore README.md AGENTS.md
+    rm -f .gitignore README.md AGENTS.md .luarc.json
     rm -f .env .env.example
     rmdir storage 2>/dev/null || :
     rmdir "../$name" 2>/dev/null || :
@@ -67,6 +67,7 @@ cp .env.example .env
     cat "$root/resources/templates/README.md"
 } > README.md
 cp "$root/resources/agent/AGENTS.md" AGENTS.md
+cp "$root/resources/templates/luarc.json" .luarc.json
 trap - EXIT HUP INT TERM
 luxid_banner "$root"
 if luxid_terminal; then

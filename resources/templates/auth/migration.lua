@@ -1,5 +1,6 @@
 local migration = {}
 
+---@param schema Luxid.Schema
 function migration.up(schema)
     schema:create_table("users", function(columns)
         columns:id()
@@ -17,6 +18,7 @@ function migration.up(schema)
     end)
 end
 
+---@param schema Luxid.Schema
 function migration.down(schema)
     schema:drop_table("luxid_api_tokens")
     schema:drop_table("luxid_credentials")
