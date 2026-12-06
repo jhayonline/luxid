@@ -120,3 +120,18 @@ Files under `resources/templates/auth/` are copied into an application by `luxid
 ## 3. Application assembly and startup
 
 An application begins with `App.new()`. Controllers build their routers locally and return them through `route()`. `app:mount(prefix, router)` combines the prefix and route paths, compiles path segments, rejects duplicate routes, and inserts routes into method-specific indexes. Exact paths use direct table lookup; dynamic paths use a segment trie.
+
+```lua
+local App = require("engine.core.app")
+local app = App.new({
+    database = {
+        driver = "sqlite",
+        path = "storage/development.sqlite3",
+    },
+})
+
+app:mount("/", require("src.controllers.auth").route())
+app:mount("/todos", require("src.controllers.todos").route())
+
+return app
+```
