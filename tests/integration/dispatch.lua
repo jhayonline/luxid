@@ -25,3 +25,10 @@ end, function(context)
     return context:json({ id = context.params.id })
 end)
 routes:get("/empty", function() end)
+
+local app = App.new()
+app:mount("/", routes)
+assert(app:dispatch("GET", "/private").status == 401)
+local client = require("engine.testing.test").client(app)
+local logs = {}
+local original_ngx = ngx
