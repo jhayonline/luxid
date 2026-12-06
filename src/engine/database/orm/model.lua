@@ -70,5 +70,13 @@ function Model.define(name, fields)
     end
 
     local function assignments(values, creating)
+        local keys = {}
+        for key, value in pairs(values) do
+            local field = fields[key]
+            assert(field and key ~= "id", "unknown or read-only field: " .. tostring(key))
+            if value == Model.NULL then
+                assert(field.optional, "required field: " .. key)
+end
+end
 end
 end
