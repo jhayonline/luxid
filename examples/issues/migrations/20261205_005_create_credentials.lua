@@ -7,3 +7,9 @@ function migration.up(schema)
         columns:text("password_hash")
     end)
 end
+
+function migration.down(schema)
+    schema:drop_table("luxid_credentials")
+end
+
+return migration
