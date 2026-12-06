@@ -1,6 +1,6 @@
 # Luxid architecture
 
-Luxid is a Lua backend framework that runs on LuaJIT and OpenResty. This document describes the implementation in this repository at version `0.1.0-preview.1`.
+Luxid is a Lua backend framework that runs on LuaJIT and OpenResty. This document describes the implementation in this repository at version `0.1.0-preview.2`.
 
 ## 1. Design at a glance
 

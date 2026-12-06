@@ -72,6 +72,10 @@ Opens an interactive Lua prompt with `app`, `db`, and discovered models under `m
 
 Run `luxid agent install` to create `AGENTS.md` in an existing project. Run `luxid agent docs` to list the bundled guides or `luxid agent docs routing` to read one. Configure an MCP client to launch `luxid agent mcp [app-directory]` for local app inspection. See the [coding agent guide](AGENT.md).
 
+### `luxid update self`
+
+Checks GitHub for a newer Luxid prerelease and updates the user-local CLI installation. Use `luxid upgrade .` to update the release bundled with an app.
+
 ### `luxid upgrade <app-directory>`
 
 Installs the engine and CLI from the Luxid release you're invoking into an existing app. It stages the files under `.luxid/releases/` and switches the active release after checking the staged CLI. Application source and database migrations stay in place. Stop the dev server and workers first, then invoke the updated Luxid CLI.

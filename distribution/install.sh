@@ -4,7 +4,7 @@ set -eu
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 
 if [ "$#" -ne 1 ]; then
-    fail "Usage: sh install.sh <version>, for example 0.1.0-preview.1"
+    fail "Usage: sh install.sh <version>, for example 0.1.0-preview.2"
 fi
 version=${1#v}
 case "$version" in

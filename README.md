@@ -57,18 +57,26 @@ Mounted at `/issues`, the example makes reading an issue public and requires sig
 
 Long-lived OpenResty workers load controllers and assemble route matchers and handler chains at startup. Each request gets its own context. Public JSON handlers can respond directly. Active Record supports eager loading so related data can be fetched with a predictable number of queries.
 
-## Creating an application
+## Install Luxid
 
-Install a tagged release or use a local checkout. [Installation guide](docs/INSTALL.md)
+```sh
+curl -fLO https://github.com/jhayonline/luxid/releases/download/v0.1.0-preview.2/install.sh
+sh install.sh 0.1.0-preview.2
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+See the installation guide for system dependencies and upgrades. [Installation guide](docs/INSTALL.md)
+
+## Creating an application
 
 See [LUXIDCOMMAND.md](docs/LUXIDCOMMAND.md) for the complete CLI reference. The [LuaLS guide](docs/LUALS.md) covers editor completion and project-specific record fields. To use Luxid with a coding agent, see the [coding agent guide](docs/AGENT.md).
 
 If you’re working on Luxid itself, start with the [repository navigation guide](docs/REPONAVIGATION.md).
 
-From the directory where you want to create your app, invoke the Luxid checkout’s `luxid` executable:
+From the directory where you want to create your app, run:
 
 ```sh
-/path/to/luxid/bin/luxid new tracker
+luxid new tracker
 cd tracker
 luxid gen controller projects
 ```

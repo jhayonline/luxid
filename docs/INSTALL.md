@@ -7,8 +7,8 @@ Luxid runs on macOS and Linux. Install LuaJIT and OpenResty with your system pac
 Download the installer from the tagged release, then run it with the version you want.
 
 ```sh
-curl -fLO https://github.com/jhayonline/luxid/releases/download/v0.1.0-preview.1/install.sh
-sh install.sh 0.1.0-preview.1
+curl -fLO https://github.com/jhayonline/luxid/releases/download/v0.1.0-preview.2/install.sh
+sh install.sh 0.1.0-preview.2
 export PATH="$HOME/.local/bin:$PATH"
 luxid --version
 ```
@@ -32,6 +32,12 @@ Open `http://127.0.0.1:8080/todos` to see the generated API. [Build a Todo API](
 ## Upgrade an app
 
 Install the version you want, stop the development server, and run `luxid upgrade .` from the app directory. This switches the release bundled with the app. Run `luxid migrate` if the app has pending migrations, then restart it.
+
+## Update the CLI
+
+Run `luxid update self` from anywhere to install the newest available GitHub prerelease. The CLI skips older releases and only selects prereleases that include the installer, archive, and checksum. Each app keeps its bundled version until you run `luxid upgrade .` inside it.
+
+If your installed version predates this command, run the installer for a newer release once.
 
 ## Build a release archive
 
