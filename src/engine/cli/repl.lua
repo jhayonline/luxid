@@ -25,5 +25,9 @@ local function inspect(value, depth, seen)
         local label = type(key) == "string" and key:match("^[%a_][%w_]*$") and key
             or "[" .. inspect(key, depth + 1, seen) .. "]"
         entries[#entries + 1] = string.rep("  ", depth + 1) .. label .. " = " .. inspect(value[key], depth + 1, seen)
-end
+    end
+    if #keys > 50 then entries[#entries + 1] = string.rep("  ", depth + 1) .. "..." end
+    seen[value] = nil
+    if #entries == 0 then return "{}" end
+    return "{\n" .. table.concat(entries, ",\n") .. "\n" .. string.rep("  ", depth) .. "}"
 end
