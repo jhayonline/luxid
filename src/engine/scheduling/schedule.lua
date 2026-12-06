@@ -83,4 +83,12 @@ function Schedule.run(tasks, now)
         tasks = load()
     end
     assert(type(tasks) == "table", "src/schedule.lua must return a list of scheduled jobs")
+    now = now or os.time()
+    local names, due, size = {}, {}, 0
+    for key in pairs(tasks) do
+        assert(type(key) == "number" and key >= 1 and key <= #tasks and key == math.floor(key),
+            "src/schedule.lua must return a list of scheduled jobs")
+        size = size + 1
+    end
+    assert(size == #tasks, "src/schedule.lua must return a list without gaps")
 end
