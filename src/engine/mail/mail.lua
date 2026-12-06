@@ -180,4 +180,16 @@ local function send(options)
     if not valid then return nil, content_error end
     if fake then return fake.send(options, to) end
     local content = message(options, from, to)
+
+    local port = tonumber(os.getenv("MAIL_PORT") or "587")
+    if not port or port < 1 or port > 65535 or port ~= math.floor(port) then
+        return nil, "MAIL_PORT must be an integer from 1 to 65535"
+    end
+    local security = os.getenv("MAIL_TLS") or "starttls"
+    if security ~= "starttls" and security ~= "implicit" and security ~= "none" then
+        return nil, 'MAIL_TLS must be "starttls", "implicit", or "none"'
+    end
+    local username, password = os.getenv("MAIL_USERNAME"), os.getenv("MAIL_PASSWORD")
+    if (username ~= nil and username ~= "") ~= (password ~= nil and password ~= "") then
+end
 end
