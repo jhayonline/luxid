@@ -39,3 +39,15 @@ router:post("/", function(context)
 end)
 app:mount("/cards", router)
 local client = Test.client(app)
+for _, input in ipairs({ { rank = 2.5, done = true }, { rank = 0, done = 1 }, { rank = "0", done = false },
+    { rank = 2147483648, done = false }, { rank = -1, done = true } }) do
+    assert(client:post("/cards", input).status == 422)
+end
+local result = client:post("/cards", { rank = 0, done = false })
+assert(result.status == 201 and result.body.rank == 0 and result.body.done == false)
+local projected = Card:where("done", false):select("rank", "done"):first()
+assert(projected.rank == 0 and projected.done == false and projected.id == nil)
+assert(not pcall(projected.delete, projected))
+assert(not pcall(Card.select, Card, "unknown"))
+local loaded = Card:select("id", "board_id", "done"):with("board"):paginate().data[1]
+assert(loaded.board.name == "Personal" and loaded.rank == nil)
