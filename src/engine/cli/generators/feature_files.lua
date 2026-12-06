@@ -160,3 +160,14 @@ function Files.generate(migrations_dir, name)
         test = render(test),
     }, "create_" .. name, render(migration), "/" .. name)
 end
+
+function Files.auth(migrations_dir)
+    local templates = require("engine.core.project").framework_root() .. "/resources/templates/auth/"
+    local function read(name)
+        local file = assert(io.open(templates .. name .. ".lua"))
+        local source = assert(file:read("*a"))
+        file:close()
+        return source
+    end
+    local paths = Files.paths("auth")
+end
