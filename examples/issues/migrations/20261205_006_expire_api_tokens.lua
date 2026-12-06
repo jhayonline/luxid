@@ -6,3 +6,9 @@ function migration.up(schema)
         columns:bigint("expires_at"):default(deadline)
     end)
 end
+
+function migration.down(schema)
+    schema:drop_column("luxid_api_tokens", "expires_at")
+end
+
+return migration
