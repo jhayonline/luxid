@@ -84,3 +84,16 @@ end
 
 local request_vary = { "Origin" }
 local preflight_vary = { "Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers" }
+
+function Cors.apply(config, origin, response)
+    local decorated, headers, vary = {}, {}, nil
+    for key, value in pairs(response) do decorated[key] = value end
+    for key, value in pairs(response.headers or {}) do
+        local lower = key:lower()
+        if lower == "vary" then
+            vary = vary and (vary .. ", " .. value) or value
+        elseif not lower:match("^access%-control%-") then
+            headers[key] = value
+end
+end
+end
