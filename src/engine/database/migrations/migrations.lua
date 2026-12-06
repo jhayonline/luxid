@@ -73,3 +73,16 @@ function Migrations.check_on_start(app)
         io.stderr:write("Luxid could not schedule the migration check: ", tostring(err), "\n")
     end
 end
+
+function Migrations.run(modules, direction)
+    assert(direction == "up" or direction == "down", "expected up or down")
+    local ordered = ordered_modules(modules)
+    local function run(execute)
+        if not Database.sqlite and not Database.mysql then execute("SELECT pg_advisory_xact_lock(1280661577, 1)") end
+        local table_sql = Database.mysql
+            and "CREATE TABLE IF NOT EXISTS luxid_migrations (name varchar(255) PRIMARY KEY) ENGINE=InnoDB"
+            or "CREATE TABLE IF NOT EXISTS luxid_migrations (name text PRIMARY KEY)"
+        execute(table_sql)
+        local applied = applied_migrations(execute, ordered)
+end
+end
