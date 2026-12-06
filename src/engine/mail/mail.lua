@@ -148,3 +148,14 @@ local function expect(connection, expected, action)
     end
     return response
 end
+
+local function command(connection, line, expected, action)
+    local sent, err = connection:send(line .. "\r\n")
+    if not sent then error("could not send SMTP " .. action .. ": " .. tostring(err), 0) end
+    return expect(connection, expected, action)
+end
+
+local function tls(connection, host)
+    local session, err = connection:sslhandshake(nil, host, true)
+    if not session then error("SMTP TLS handshake failed: " .. tostring(err), 0) end
+end
