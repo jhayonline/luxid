@@ -21,3 +21,17 @@ local function read_json()
     if not ok then return nil, 400, "Invalid JSON" end
     return value
 end
+
+local function read_uploads()
+    local Upload = require("engine.storage.upload")
+    local boundary, status, message = Upload.boundary(ngx.var.content_type or "")
+    if not boundary then return nil, status, message end
+    if (tonumber(ngx.var.content_length) or 0) > Upload.max_body_bytes then
+        return nil, 413, "Upload request exceeds 8 MiB"
+    end
+    ngx.req.read_body()
+    local body = ngx.req.get_body_data()
+    if not body then
+        local path = ngx.req.get_body_file()
+end
+end
