@@ -95,3 +95,9 @@ if __name__ == "__main__":
     for concurrency in (1, 8, 32):
         sql("DELETE FROM issues" if "LUXID_SQLITE_PATH" in os.environ else "TRUNCATE issues RESTART IDENTITY")
         print("Warm-up (256 requests)", flush=True)
+        warm_ok = measure(concurrency, 256)
+        print("Measured (4096 requests)", flush=True)
+        measured_ok = measure(concurrency, 4096)
+        failed |= not (warm_ok and measured_ok)
+    if failed:
+        raise SystemExit("Write benchmark failed its response or persistence check")
