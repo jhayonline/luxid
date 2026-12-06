@@ -55,3 +55,16 @@ function Query:select(...)
     query.select_sql = "SELECT " .. table.concat(names, ", ") .. " FROM " .. self.table_name
     return query
 end
+
+function Query:where(name, ...)
+    local count = select("#", ...)
+    assert(count == 1 or count == 2, "expected a value or an operator and value")
+    local operator, value = "=", ...
+    if count == 2 then operator, value = ... end
+    assert(operators[operator], "unsupported query operator")
+    assert(value ~= nil, "use Model.NULL to filter for null")
+    local sql = column(self, name) .. " " .. operator
+    if value == Database.NULL then
+        assert(operator == "=" or operator == "<>" or operator == "!=", "invalid null comparison")
+end
+end
