@@ -31,3 +31,18 @@ local function inspect(value, depth, seen)
     if #entries == 0 then return "{}" end
     return "{\n" .. table.concat(entries, ",\n") .. "\n" .. string.rep("  ", depth) .. "}"
 end
+
+local function load_models()
+    local models = {}
+    local modern = require("engine.core.project").application_path() == "src/application.lua"
+    local command = modern and "find src/models -type f -name '*.lua' -print 2>/dev/null; find examples -type f -name model.lua -print 2>/dev/null"
+        or "find features examples -type f -name model.lua -print 2>/dev/null"
+    local pipe = io.popen(command, "r")
+    if not pipe then return models end
+    for path in pipe:lines() do
+        local module = path:gsub("^%./", ""):gsub("%.lua$", ""):gsub("/", ".")
+        local name = modern and module:match("^src%.models%.([^.]+)$") or module:match("%.([^.]+)%.model$")
+        if name and not models[name] then
+end
+end
+end
