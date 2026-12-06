@@ -177,3 +177,14 @@ Starts a worker for one queue. The worker finds the Lua handler for each claimed
 | `--queue <name>` | Selects a queue. The default is `default`. |
 | `--once` | Processes at most one available job and exits. |
 | `--sleep <seconds>` | Sets the delay when a continuous worker finds an empty queue. The range is 0.1 to 60 seconds, and the default is 1 second. |
+
+```sh
+luxid jobs work --queue mail
+luxid jobs work --queue mail --once
+```
+
+Apply the queue migration before running a worker. A continuous worker runs until stopped. A worker that exits before finishing a job can leave it eligible for another attempt when its lease expires, so make handlers safe to run more than once.
+
+With `--once`, check the worker output to see whether the job completed, will retry, or failed permanently. The flag controls how many jobs the worker claims in that invocation.
+
+### `luxid jobs failed [--limit <1-100>]`
