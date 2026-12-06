@@ -370,3 +370,9 @@ curl -i http://127.0.0.1:8080/tokens \
 ```
 
 Copy the `token` value from the response into a shell variable:
+
+```sh
+export LUXID_TOKEN='PASTE_TOKEN_HERE'
+```
+
+Create a todo:
