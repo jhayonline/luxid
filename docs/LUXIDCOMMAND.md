@@ -1,5 +1,7 @@
 # Luxid CLI command reference
 
+Interactive output uses color to mark results, commands, and errors. Set `NO_COLOR=1` to turn color off. Redirected output is plain text.
+
 Use `luxid gen <thing>` to generate files, `luxid <action>` for everyday operations, and `luxid <group> <action>` for related operations such as jobs and accounts.
 
 Run application commands from the directory containing `.env` and `src/`. Run `luxid new` from the directory where you keep projects. Luxid uses the app's bundled CLI when you run an app command from its root. Exported shell variables take precedence over values in `.env`.
