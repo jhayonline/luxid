@@ -27,3 +27,13 @@ def fixture(directory):
 local response = client:get("/issues")
 assert(response.status == 200 and response.is_page and #response.body.data == 0)
 ''')
+    first = next((ROOT / "examples/issues/migrations").glob("*_create_issues.lua")).read_text()
+    next((app / "src/migrations").glob("*_create_issues.lua")).write_text(first.replace(
+        "columns:id()", 'columns:id()\n        columns:integer("author_id"):nullable():references("users")'))
+    shutil.copy(ROOT / "benchmarks/release/probes.lua", app / "probes.lua")
+    application = app / "src/application.lua"
+    application.write_text(application.read_text().replace("return app", '''app:policy(require("src.models.issues"), require("src.services.issues_policy"))
+app:mount("/probe", require("probes"))
+return app
+''', 1))
+    return app
