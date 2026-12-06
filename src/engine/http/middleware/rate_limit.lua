@@ -45,3 +45,8 @@ local function memory_counter(window)
         return entry.count, entry.expires - now
     end
 end
+
+local function client_ip(context)
+    if ngx and ngx.var then return ngx.var.remote_addr end
+    return context.request and context.request.client_ip or "127.0.0.1"
+end
