@@ -176,6 +176,11 @@ local function dispatch(self, method, path, request)
             if verb ~= method and lookup(self.methods[verb], path) then allowed[#allowed + 1] = verb end
         end
         if #allowed > 0 then
-end
-end
+            return { status = 405, allow = table.concat(allowed, ", "), body = { error = "Method not allowed" } }
+        end
+        return { status = 404, body = { error = "Route not found" } }
+    end
+
+    local context = setmetatable({ params = params or {}, request = request, policies = self.policies }, Context)
+    return run(route.handlers, context, method, path)
 end
