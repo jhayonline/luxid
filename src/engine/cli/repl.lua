@@ -108,9 +108,11 @@ function Repl.run()
                 else
                     for index = 2, result.n do
                         io.write(inspect(result[index], 0, {}), "\n")
+                    end
+                end
+            end
+        end
+    end
 end
-end
-end
-end
-end
-end
+
+return Repl
