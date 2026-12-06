@@ -106,3 +106,12 @@ function Cors.apply(config, origin, response)
     decorated.headers = headers
     return decorated
 end
+
+function Cors.preflight(config, request, route_exists)
+    local headers = { Vary = table.concat(preflight_vary, ", ") }
+    local origin = allowed_origin(config, request.origin)
+    if not origin then return { status = 403, headers = headers, body = { error = "CORS origin is not allowed" } } end
+    if not route_exists(request.cors_method) then
+        return { status = 404, headers = headers, body = { error = "Route not found for CORS preflight" } }
+end
+end
