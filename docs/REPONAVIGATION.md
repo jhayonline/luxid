@@ -14,3 +14,9 @@ Start with [`src/application.lua`](../src/application.lua) to see what this chec
 | [`tests/`](../tests/) | Focused checks under `unit/`, checks across engine components under `integration/`, and CLI and HTTP workflows under `e2e/`. |
 | [`benchmarks/`](../benchmarks/) | In-process measurements under `micro/`, database workloads under `workloads/`, and HTTP measurement and release verification under `release/`. |
 | [`docs/`](./) | The architecture guide, CLI reference, tutorials, and other project documentation. |
+
+In an app created with `luxid new`, look under its `src/` for application files such as `controllers/`, `models/`, `migrations/`, and `tests/`. The generated app’s active copy of the framework lives under `.luxid/current/`. When editing Luxid itself, use the source checkout’s `src/engine/`.
+
+## Follow one request
+
+Use `GET /issues/1` to follow an actual route through the code.
