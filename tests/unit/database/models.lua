@@ -67,3 +67,12 @@ local token = string.rep("a", 64)
 local auth = require("engine.auth.auth")
 expect("DELETE FROM luxid_api_tokens WHERE expires_at <= $1", { now }, { affected_rows = 2 })
 assert(auth.prune() == 2)
+local function authenticates(sql)
+    return sql:find("JOIN luxid_api_tokens", 1, true) and sql:find("sha256(convert_to($1", 1, true)
+        and sql:find("t.expires_at > $2", 1, true)
+end
+local function authorize()
+    expect(authenticates, { token, now }, { { id = 17, name = "Sam" } })
+end
+local function post(input, status, message)
+end
