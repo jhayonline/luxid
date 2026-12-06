@@ -36,5 +36,13 @@ local function pending_migrations(ordered)
         local sqlite = require("engine.database.drivers.sqlite")
         connect = function(work) return sqlite.read_only(path, work) end
         history_table = "SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = 'luxid_migrations'"
+    elseif Database.mysql then
+        history_table = "SELECT 1 AS present FROM information_schema.tables WHERE table_schema = DATABASE() "
+            .. "AND table_name = 'luxid_migrations' AND table_type = 'BASE TABLE'"
+    else
+        history_table = "SELECT 1 AS present WHERE to_regclass('luxid_migrations') IS NOT NULL"
+    end
+    return connect(function(connection)
 end
+)
 end
