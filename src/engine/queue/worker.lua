@@ -16,6 +16,15 @@ function Worker.once(options)
         if handler then
             Jobs.start(job)
             ok, failure = xpcall(handler, debug.traceback, payload)
+            Jobs.start(nil)
+        else
+            ok, failure = false, handler_error
+        end
+    end
+    if ok then
+        if Jobs.complete(job) then
+            io.stderr:write("Completed job ", tostring(job.id), " (", job.name, ")\n")
+        else
 end
 end
 end
