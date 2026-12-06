@@ -116,6 +116,15 @@ function App:mount(prefix, router)
             local full_path = prefix .. path
             if path == "/" and prefix ~= "" then full_path = prefix end
             local segments, names = Path.compile(full_path)
-end
+            local shape = table.concat(segments, "/")
+            assert(not index.shapes[shape] and not shapes[shape], "duplicate " .. method .. " route: " .. full_path)
+            shapes[shape] = true
+            staged[#staged + 1] = {
+                index = index, shape = shape, path = full_path, segments = segments, names = names, handlers = handlers,
+            }
+        end
+    end
+
+    for _, route in ipairs(staged) do
 end
 end
