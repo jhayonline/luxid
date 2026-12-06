@@ -82,3 +82,14 @@ local function interpolate(connection, null, sql, values)
     for slot = 1, #values do assert(used[slot], "unused SQL parameter: " .. slot) end
     return table.concat(output)
 end
+
+local function rows_from_cursor(cursor)
+    local rows = {}
+    local row = cursor:fetch({}, "a")
+    while row do
+        rows[#rows + 1] = row
+        row = cursor:fetch({}, "a")
+    end
+    assert(cursor:close())
+    return rows
+end
