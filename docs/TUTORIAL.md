@@ -194,3 +194,10 @@ function Todos.create(context)
     return context:json(present(todo), 201)
 end
 ```
+
+The controller gets the owner from `context.user`. The request body cannot choose its own `user_id`. `context:validate` reads and validates JSON only after the auth middleware allows the request.
+
+**Exercise:** Add the `route()` function at the bottom of the file. It should create a router and register `GET /` and `POST /`, with `auth.required` before each action. Check your answer below.
+
+<details>
+<summary>Route answer</summary>
