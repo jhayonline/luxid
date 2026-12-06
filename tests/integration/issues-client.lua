@@ -48,3 +48,9 @@ local expiring_client = client:bearer(expiring.body.token)
 os.time = function() return expiring.body.expires_at - 1 end
 assert(expiring_client:post("/issues", { title = "Before expiry" }).status == 201)
 local count = Issue:count()
+os.time = function() return expiring.body.expires_at end
+assert(expiring_client:post("/issues", { title = "At expiry" }).status == 401)
+assert(Issue:count() == count)
+os.time = system_time
+local Database = require("engine.database.database")
+local routes = require("engine.http.router").new()
