@@ -172,3 +172,13 @@ function Jobs.complete(job)
         return true
     end)
 end
+
+function Jobs.fail(job, failure, backoff)
+    local now = os.time()
+    local message = tostring(failure):sub(1, 4000)
+    if job.attempts >= job.max_attempts then
+        Database.query("UPDATE luxid_jobs SET failed_at = $1, reserved_at = NULL, reservation_token = NULL, "
+            .. "last_error = $2 WHERE id = $3 AND reservation_token = $4", now, message, job.id, job.reservation_token)
+        return true
+end
+end
