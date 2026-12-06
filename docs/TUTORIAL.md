@@ -36,3 +36,14 @@ The generated app starts in `src/application.lua` and uses SQLite by default. Th
 The database file is `storage/development.sqlite3`. Luxid creates it when the first database operation runs. You do not need PostgreSQL for this tutorial.
 
 </details>
+
+## 2. Generate authentication and the Todo feature
+
+Use `luxid gen` to add authentication and scaffold the Todo controller:
+
+```sh
+luxid gen auth
+luxid gen controller todos
+```
+
+Each command adds its mount to `src/application.lua`. Open that file to see how the generated routes are assembled:
