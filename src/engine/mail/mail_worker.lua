@@ -44,5 +44,13 @@ function Transport.send(settings, content)
         if code ~= 0 then error(ffi.string(curl.curl_easy_strerror(code)), 0) end
     end
     local function set(name, value)
+        if type(value) == "number" then value = ffi.cast("long", value) end
+        check(curl.curl_easy_setopt(handle, option[name], value))
+    end
+    local ok, err = pcall(function()
+        file = ffi.C.tmpfile()
+        assert(file ~= nil, "could not buffer the SMTP message")
+        content = content .. "\r\n"
 end
+)
 end
