@@ -150,3 +150,13 @@ function Schema:drop_column(table_name, column, options)
     end
     self.execute("ALTER TABLE " .. identifier(table_name) .. " DROP COLUMN " .. identifier(column))
 end
+
+function Schema:create_table(name, define)
+    local columns = setmetatable({}, Columns)
+    define(columns)
+    assert(#columns > 0, "expected at least one column")
+    local definitions = {}
+    local foreign_keys = {}
+    for index, column in ipairs(columns) do
+end
+end
