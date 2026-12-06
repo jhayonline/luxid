@@ -189,3 +189,18 @@ Database connection details are selected from `LUXID_DATABASE` and the matching 
 | `cache remember requires a function` | The third argument to `remember` is not a function. | Pass a callback that computes the value on a cache miss. |
 | `could not encode cached value: ...` | A value is not JSON-serializable for the OpenResty shared backend, for example it contains a cycle or unsupported Lua value. | Cache JSON-compatible values such as strings, numbers, booleans, and ordinary tables without cycles. |
 | `could not store cache value: no memory` | The OpenResty shared dictionary is full and could not store the entry. | Increase the `luxid_cache` dictionary size in `config/openresty/serve.conf`, reduce cached data, or shorten TTLs. |
+
+## Upload and storage errors
+
+| Error text or symptom | Meaning | What to do |
+| --- | --- | --- |
+| `Expected multipart/form-data` | The request used a different content type. | Submit a multipart form and let your HTTP client set its boundary. With curl, use `-F 'file=@example.bin'`. |
+| `Invalid multipart boundary` / `Malformed multipart upload` | The form encoding is incomplete or inconsistent. | Use your HTTP client's form encoder to generate both the body and its content type. |
+| `Missing upload field: ...` / `Expected one upload for field: ...` | The route expected exactly one file under that name. | Send one file using the name passed to `context:upload`. |
+| `Uploaded file exceeds ... bytes` / HTTP 413 | The file exceeds the route's limit or the full request exceeds the server limit. | Send a smaller file or adjust the route's `max_bytes` value within the server limit. |
+| `invalid storage key` | The storage key contains an unsupported path segment. | Use a relative key such as `attachments/42/report.bin` based on server supplied values. |
+| `cannot open storage root` / `cannot create storage directory` | The process could not access the selected local disk. | Check `LUXID_STORAGE_PATH` and the directory's permissions. |
+
+## Email delivery errors
+
+`engine.mail.send` returns `true` after SMTP accepts the message or `nil, error` when validation, configuration, connection, TLS, authentication, or delivery fails. Check the returned error before returning an HTTP response.
