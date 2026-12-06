@@ -41,5 +41,10 @@ Database.transaction(function(execute)
     assert(open:exists() and open:limit(2):count() == 2)
     local empty = open:where("id", "<", 0)
     assert(empty:first() == nil and empty:exists() == false and empty:count() == 0)
-end
-)
+    Issue:create({ title = "New between pages", author_id = user.id })
+    local following = app:dispatch("GET", "/issues", { query = { after = first.next_cursor } }).body
+    assert(#following.data == 1 and following.data[1].title == "Open 1" and following.next_cursor == nil)
+    authors.down(schema)
+    migration.down(schema)
+end)
+print("PostgreSQL migration, persistence and controller checks passed")
