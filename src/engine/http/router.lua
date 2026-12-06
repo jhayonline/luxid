@@ -38,3 +38,11 @@ local function add(self, method, path, ...)
     routes[path] = handlers
     self.routes[method] = routes
 end
+
+function Router:get(path, ...)
+    add(self, "GET", path, ...)
+end
+
+function Router:post(path, ...)
+    add(self, "POST", path, ...)
+end
