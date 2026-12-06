@@ -50,3 +50,15 @@ end
 
 return Issues
 ```
+
+Inspired by Salvo, middleware and controller actions share one handler contract. Each takes a single argument named `context`. Luxid calls the handlers from left to right. Returning a response ends the chain. Returning nothing advances to the next handler automatically.
+
+Mounted at `/issues`, the example makes reading an issue public and requires sign-in to create one. On a successful sign-in check, `auth.required` sets `context.user` and Luxid calls `Issues.create`. If the guard returns an unauthorized response, the request ends there.
+
+## Performance goals
+
+The design calls for long-lived workers that load controllers and assemble route matchers and handler chains at startup. Each request gets its own context. A public JSON endpoint should be able to send a response without opening a session or checking out a database connection. Active Record should make related records easy to load together so rendering a list has a predictable query count.
+
+Luxid will judge performance by sustained throughput and p99 latency on both a small JSON route and an authenticated, database-backed endpoint. The goal is for ordinary application code to stay fast as developers put the built-in features to work.
+
+## Creating an application
