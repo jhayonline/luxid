@@ -143,3 +143,11 @@ local function hydrate(self, rows)
     end
     return records
 end
+
+function Query:all()
+    return hydrate(self, fetch(self))
+end
+
+function Query:first()
+    return self:limit(math.min(self.maximum or 1, 1)):all()[1]
+end
