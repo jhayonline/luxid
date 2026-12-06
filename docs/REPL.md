@@ -137,3 +137,14 @@ If the callback errors, Luxid rolls the transaction back and reports the error a
 ## Work with the application and modules
 
 Because `app` is the actual loaded application, you can inspect its routes:
+
+```lua
+app:routes()
+```
+
+You can load any module discoverable through the app's Lua module path:
+
+```lua
+auth = require("engine.auth.auth")
+auth.prune()
+```
