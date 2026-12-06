@@ -21,3 +21,15 @@ Loaded model: models.issues
 Luxid REPL (sqlite). Type help for examples; Ctrl-D or exit to leave.
 luxid>
 ```
+
+If you have not created the database schema yet, leave the prompt with `exit`, run `luxid migrate`, then start the REPL again. Check the active settings first if the app may point at a shared or production database.
+
+## Values available at the prompt
+
+| Name | What it contains |
+| --- | --- |
+| `app` | The application table returned by `src/application.lua`, including its registered routes, policies, migration settings, and methods. |
+| `db` | The configured `engine.database.database` module. Use it for raw queries, transactions, and database settings. |
+| `models` | Model modules discovered under `src/models/*.lua`, keyed by filename. Legacy apps and the engine checkout use their original discovery paths. |
+| `require` | Lua's normal `require` function, so you can load other app or engine modules. |
+| Standard globals | Lua standard libraries and globals are available through the normal Lua environment, including `print`, `pairs`, `ipairs`, `string`, `table`, `math`, `os`, `io`, and `debug`. |
