@@ -39,4 +39,13 @@ function SQLite.query(db, null, sql, ...)
     check(db, lib.sqlite3_prepare_v2(db, sql, #sql, out, tail))
     local stmt = out[0]
     assert(stmt ~= nil, "expected an SQL statement")
+    local ok, result = pcall(function(...)
+        assert(not ffi.string(tail[0]):find("%S"), "expected a single SQL statement")
+        assert(lib.sqlite3_bind_parameter_count(stmt) == select("#", ...), "incorrect SQL parameter count")
+        for i = 1, select("#", ...) do
+            local value = select(i, ...)
+            local slot = lib.sqlite3_bind_parameter_index(stmt, "$" .. i)
+end
+end
+)
 end
