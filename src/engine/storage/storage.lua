@@ -156,3 +156,14 @@ function Disk:get(key)
     if failure then return nil, failure end
     return table.concat(chunks)
 end
+
+function Disk:delete(key)
+    local parts = segments(key)
+    local fake = fake_disk(self)
+    if fake then return fake:delete(key) end
+    local folder, name, code = parent(self.root, parts)
+    if not folder then
+        if code == 2 then return false end
+        return nil, name
+end
+end
