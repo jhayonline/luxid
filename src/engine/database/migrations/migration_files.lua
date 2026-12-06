@@ -33,5 +33,10 @@ local function scan(path)
         local slot, name = file:match("^(%d%d%d%d%d%d%d%d_%d%d%d)_([a-z][a-z0-9_]*)%.lua$")
         assert(slot, "invalid migration filename: " .. file)
         assert(not slots[slot], "duplicate migration number: " .. slot)
-end
+        slots[slot] = true
+        if slot > latest then latest = slot end
+        modules[#modules + 1] = path:gsub("/", ".") .. "." .. slot .. "_" .. name
+    end
+    table.sort(modules)
+    return modules, latest
 end
