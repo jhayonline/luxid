@@ -25,3 +25,17 @@ This creates a SQLite app with a `GET /todos` endpoint. The generated table star
 ### `luxid --help`
 
 Prints the command list and accepted arguments. Running `luxid` with no arguments prints the same list.
+
+### `luxid --version`
+
+Prints the active Luxid release. From an app root, it reports the bundled version used by that app. From outside an app, it reports the version of the CLI you invoked.
+
+## Projects and local development
+
+### `luxid new <name>`
+
+Creates a new application directory with a bundled engine, a starter `src/application.lua`, `.env`, `.env.example`, and the source and storage directories. The default SQLite database path is `storage/development.sqlite3`. Pick a directory name such as `todo-api` or `tracker`. Luxid rejects an existing destination.
+
+```sh
+luxid new todo-api
+```
