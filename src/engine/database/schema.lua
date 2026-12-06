@@ -174,5 +174,11 @@ function Schema:create_index(table_name, columns, options)
     for position, name in pairs(columns) do
         assert(type(position) == "number" and position >= 1 and position <= #columns
             and position == math.floor(position), "expected an ordered list of index columns")
-end
+        names[position] = identifier(name)
+        count = count + 1
+    end
+    assert(count == #columns, "expected consecutive index columns")
+    local create = options.unique and "CREATE UNIQUE INDEX " or "CREATE INDEX "
+    self.execute(create .. identifier(options.name) .. " ON " .. identifier(table_name)
+        .. " (" .. table.concat(names, ", ") .. ")")
 end
