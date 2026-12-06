@@ -105,3 +105,18 @@ flowchart TD
 | `src/engine/cli/upgrade.lua` | Atomically stages and activates a new engine and CLI release in a generated app. |
 | `scripts/upgrade.sh` | Resolves the target app and launches the upgrade process. |
 | `src/engine/validation/validation.lua` | Creates reusable request definitions and validates JSON fields for inline or shared rules. |
+
+### Generated authentication templates
+
+Files under `resources/templates/auth/` are copied into an application by `luxid gen auth`:
+
+| File | Generated content |
+| --- | --- |
+| `controller.lua` | Sign-in, current-user password change, and token revocation routes. |
+| `migration.lua` | Users, credentials, and API token tables. |
+| `model.lua` | User model declaration. |
+| `test.lua` | Request test for sign-in, `/me`, token revocation, and authentication failure. |
+
+## 3. Application assembly and startup
+
+An application begins with `App.new()`. Controllers build their routers locally and return them through `route()`. `app:mount(prefix, router)` combines the prefix and route paths, compiles path segments, rejects duplicate routes, and inserts routes into method-specific indexes. Exact paths use direct table lookup; dynamic paths use a segment trie.
