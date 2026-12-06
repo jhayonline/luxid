@@ -20,3 +20,12 @@ local function base64(value)
     end
     return table.concat(output)
 end
+
+local function base64_lines(value)
+    local encoded = base64(value)
+    local lines = {}
+    for index = 1, #encoded, 76 do
+        lines[#lines + 1] = encoded:sub(index, index + 75)
+    end
+    return table.concat(lines, "\r\n")
+end
