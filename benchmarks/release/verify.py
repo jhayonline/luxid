@@ -89,3 +89,12 @@ def multiworker(port, env):
         marker = ("rollback" if index % 2 else "commit") + str(index)
         with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=15)) as conn:
             status, body, _ = request(conn, "POST", "/probe/isolation/" + marker, {})
+            assert status == (500 if index % 2 else 201)
+            if index % 2 == 0:
+                assert body == {"marker":marker}
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(one, range(16)))
+    assert int(sql(env, "SELECT count(*) FROM issues WHERE title LIKE 'commit%'")) == 8
+    assert int(sql(env, "SELECT count(*) FROM issues WHERE title LIKE 'rollback%'")) == 0
+    print("Two worker PIDs shared one sign-in quota; 8 commits and 8 rollbacks verified", flush=True)
+
