@@ -56,3 +56,8 @@ local function login_email(email)
         and text_length(email), "expected an email address")
     return email
 end
+
+local function credentials(user_id, email, hash)
+    Database.query("INSERT INTO luxid_credentials (user_id, email, password_hash) VALUES ($1, $2, $3)",
+        user_id, email, hash)
+end
