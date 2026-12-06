@@ -111,7 +111,13 @@ function Auth.change_password(user_id, current, replacement)
         if Database.mysql then
             updated = execute([[UPDATE luxid_credentials SET password_hash = $1
                 WHERE user_id = $2 AND password_hash = $3]], hash, user_id, row.password_hash)
-end
-end
-)
+            if updated.affected_rows == 0 then return false end
+        else
+            updated = execute([[UPDATE luxid_credentials SET password_hash = $1
+                WHERE user_id = $2 AND password_hash = $3 RETURNING user_id]], hash, user_id, row.password_hash)
+        end
+        if not Database.mysql and not updated[1] then return false end
+        execute("DELETE FROM luxid_api_tokens WHERE user_id = $1", user_id)
+        return true
+    end)
 end
