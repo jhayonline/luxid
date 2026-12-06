@@ -282,3 +282,11 @@ Database connection details are selected from `LUXID_DATABASE` and the matching 
 | `expected up or down` | Internal migration direction is invalid. | Use the supported CLI migration commands. |
 | `invalid response` or `finished without a response` | A controller/middleware chain did not return a valid Luxid response. | Ensure a handler returns a response, and middleware returns `nil` only when the next handler should run. |
 | Any unlisted `assertion failed!` | A Lua assertion failed without a custom message. | Read the source filename and line in the CLI error or development traceback. That location identifies the violated assumption; inspect the inputs and API call at that line. |
+
+## Getting useful diagnostic information
+
+1. Run `luxid doctor` from the app root.
+2. For a failing request in development, copy the `detail` and first relevant application frame from `traceback`.
+3. Check the OpenResty error log printed by `luxid dev` for the same method and path.
+4. For schema errors, run `luxid migrate` and verify the app is using the expected database.
+5. Before deploying, set `LUXID_ENV=production`; inspect server logs instead of returning implementation details to clients.
