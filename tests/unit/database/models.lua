@@ -75,4 +75,10 @@ local function authorize()
     expect(authenticates, { token, now }, { { id = 17, name = "Sam" } })
 end
 local function post(input, status, message)
+    return app:dispatch("POST", "/issues", {
+        authorization = "Bearer " .. token,
+        read_json = function() return input, status, message end,
+    })
 end
+expect(function(sql) return sql:find("INSERT INTO luxid_api_tokens", 1, true) end, { 17, now + 2592000 }, { { token = token } })
+assert(auth.issue(17) == token)
