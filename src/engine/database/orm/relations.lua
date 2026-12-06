@@ -46,3 +46,13 @@ function Relations:register(name, model, query, owner_key)
         end
     end
 end
+
+function Relations:read(record, name)
+    local relation = self.parents[name]
+    if relation then
+        local cache = self.loaded[record]
+        local entry = cache and cache[name]
+        if entry and entry.id == rawget(record, relation.key) then return entry.value end
+        error('load the relationship with :with("' .. name .. '")', 2)
+    end
+end
