@@ -44,5 +44,14 @@ function Query:select(...)
     for i = 1, select("#", ...) do
         local name = select(i, ...)
         names[i] = column(self, name)
-end
+        assert(not selected[name], "duplicate selected field: " .. name)
+        selected[name] = true
+    end
+    for _, relation in ipairs(self.includes or {}) do
+        assert(selected[self.relations.parents[relation].key], "select the foreign key for " .. relation)
+    end
+    local query = refine(self)
+    query.selected = selected
+    query.select_sql = "SELECT " .. table.concat(names, ", ") .. " FROM " .. self.table_name
+    return query
 end
