@@ -58,4 +58,11 @@ function RateLimit.new(options)
         "expected a lowercase rate limiter name")
     assert(positive_integer(limit, 1000000000), "rate limit must be a positive integer up to 1000000000")
     assert(positive_integer(window, 31536000), "rate limit window must be a whole number of seconds from 1 to 31536000")
+    local identity = options.key or client_ip
+    assert(type(identity) == "function", "rate limit key must be a function")
+    local dictionary = options.dictionary or "luxid_rate_limits"
+    local limited = options.message or "Too many requests"
+    local unavailable = options.unavailable_message or "Rate limiter temporarily unavailable"
+    local increment_memory = memory_counter(window)
+    local prefix = name .. ":"
 end
