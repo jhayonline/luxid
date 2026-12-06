@@ -121,3 +121,15 @@ local function options(database)
         backlog = 20,
     }
 end
+
+function Mysql.connected(work)
+    local settings = options()
+    if ngx then
+        local driver = require("resty.mysql")
+        local raw, err = driver:new()
+        assert(raw, err)
+        raw:set_timeout(5000)
+        local ok, message = raw:connect(settings)
+        assert(ok, message)
+end
+end
