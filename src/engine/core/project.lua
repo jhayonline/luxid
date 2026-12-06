@@ -83,5 +83,11 @@ local function register_policies(app)
         local file = assert(io.open(model_path, "r"), path .. " needs a matching model at " .. model_path)
         file:close()
         local model = require("src.models." .. name)
-end
+        assert(type(model) == "table", model_path .. " must return a model")
+        if not app.policies[model] then
+            local rules = require("src.policies." .. name)
+            assert(type(rules) == "table", path .. " must return a table of policy rules")
+            app:policy(model, rules)
+        end
+    end
 end
