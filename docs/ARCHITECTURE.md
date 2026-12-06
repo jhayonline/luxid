@@ -91,3 +91,17 @@ flowchart TD
 | `src/engine/database/orm/relations.lua` | Registers `belongs_to` and `has_many` relationships, batches eager loads, and errors when an unloaded parent is read. |
 | `src/engine/http/rejection.lua` | Represents expected HTTP failures such as validation, not found, or forbidden without treating them as server errors. |
 | `src/engine/http/router.lua` | Collects controller routes and provides middleware that binds route parameters to model records. |
+| `scripts/run_tests.sh` | Creates a disposable test database and executes each `src/tests/*.lua` file in a new app. |
+| `src/engine/database/schema.lua` | Migration schema DSL for tables, columns, defaults, references, and indexes. |
+| `config/openresty/serve.conf` | OpenResty configuration: worker settings, thread pool, Lua paths, shared sign-in limiter, and HTTP entry point. |
+| `scripts/serve.sh` | Sets runtime paths and database user, creates temporary OpenResty runtime files, starts the server, optionally watches Lua/config files and restarts it, then cleans up. |
+| `scripts/dev.sh` | Runs the watch server and configured queue workers together, and stops and reaps all children on shutdown or failure. |
+| `src/engine/auth/sign_in_limit.lua` | Limits token sign-in attempts per client IP, using OpenResty's shared dictionary for live HTTP. |
+| `src/engine/database/drivers/sqlite.lua` | SQLite FFI adapter for prepared statements, typed values, transactions, busy timeout, and one idle connection per worker. |
+| `src/engine/database/drivers/sqlite_token.lua` | Creates opaque tokens and hashes them for SQLite and MySQL using versioned OpenSSL crypto on macOS. |
+| `src/engine/testing/test.lua` | Loads the current app by default and provides an in-process request client with bearer support. |
+| `src/engine/testing/test_fakes.lua` | Captures outgoing mail and queued jobs, and provides in-memory versions of local storage disks. |
+| `src/engine/testing/test_scope.lua` | Installs and restores test doubles for the current coroutine, including nested scopes. |
+| `src/engine/cli/upgrade.lua` | Atomically stages and activates a new engine and CLI release in a generated app. |
+| `scripts/upgrade.sh` | Resolves the target app and launches the upgrade process. |
+| `src/engine/validation/validation.lua` | Creates reusable request definitions and validates JSON fields for inline or shared rules. |
