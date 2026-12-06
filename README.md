@@ -386,3 +386,13 @@ end)
 A missing or invalid ID returns `404`. In the action, `context.models.todo` holds the record and `context.params.todo` still holds the URL value. The binding runs where you place it in the handler list, so earlier middleware can reject the request before the database lookup.
 
 ### Authorize actions on a record
+
+Create `src/policies/todos.lua` to add rules for the model in `src/models/todos.lua`. Luxid pairs the files by name at startup.
+
+```lua
+return {
+    edit = function(user, todo)
+        return user.id == todo.user_id
+    end,
+}
+```
