@@ -54,3 +54,15 @@ end
 
 return migration
 ]]
+
+function Files.paths(name)
+    if require("engine.core.project").application_path() == "src/application.lua" then
+        return {
+            model = "src/models/" .. name .. ".lua",
+            controller = "src/controllers/" .. name .. ".lua",
+            test = "src/tests/" .. name .. ".lua",
+        }
+    end
+    local directory = "features/" .. name .. "/"
+    return { model = directory .. "model.lua", controller = directory .. "controller.lua", test = directory .. "test.lua" }
+end
