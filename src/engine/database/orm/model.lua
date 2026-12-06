@@ -159,6 +159,12 @@ function Model.define(name, fields)
         assert(getmetatable(self) == record and self.id, "delete requires a loaded record with an id")
         local rows
         if Database.mysql then
-end
+            rows = Database.query("DELETE FROM " .. table_name .. " WHERE " .. Database.identifier("id") .. " = $1", self.id)
+        else
+            local id = Database.identifier("id")
+            rows = Database.query("DELETE FROM " .. table_name .. " WHERE " .. id .. " = $1 RETURNING " .. id, self.id)
+        end
+        self.id = nil
+        return Database.mysql and rows.affected_rows > 0 or rows[1] ~= nil
 end
 end
