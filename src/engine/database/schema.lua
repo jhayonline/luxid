@@ -27,3 +27,13 @@ function Column:references(table_name, key, options)
     end
     return self
 end
+
+function Column:primary_key()
+    self.is_primary = true
+    return self
+end
+
+function Column:unique()
+    self.is_unique = true
+    return self
+end
