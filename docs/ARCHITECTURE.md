@@ -135,3 +135,12 @@ app:mount("/todos", require("src.controllers.todos").route())
 
 return app
 ```
+
+Running `luxid dev` follows this sequence:
+
+1. `luxid dev` validates the port, reads app-root `.env` without overriding shell-exported values, and launches `scripts/serve.sh` directly or through the worker supervisor.
+2. `serve.sh` sources `lua_path.sh`, sets `PGUSER` if it is unset, makes a temporary OpenResty prefix, and links the app root as `source`.
+3. `serve.conf` starts OpenResty, passes `.env` variable names through Nginx `env` directives, and adds the app root and active framework release to `lua_package_path`.
+4. `init_by_lua_block` loads `src/application.lua` and `engine.runtime.openresty` once when the worker initializes.
+5. Controller modules and their route tables are loaded and mounted before requests arrive.
+6. The first worker schedules a read of the migration history in development and prints `luxid migrate` if migrations are pending.
