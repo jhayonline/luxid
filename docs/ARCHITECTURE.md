@@ -283,3 +283,14 @@ When the application loads, Luxid pairs `src/policies/<name>.lua` with `src/mode
 | `luxid gen schedule` | Prepares the schedule file and migrations without applying them. |
 | `luxid schedule run` | Queues the jobs due in the current scheduling pass. |
 | `luxid routes` | Lists mounted routes without connecting to the database. |
+| `luxid doctor` | Checks the application config, OpenResty, Lua modules, and database connectivity. |
+| `luxid repl` | Loads the app and models into an interactive Lua prompt for local inspection. |
+| `luxid migrate` | Applies pending migrations. |
+| `luxid test` | Migrates a disposable database and runs the app's request tests. |
+| `luxid gen request NAME` | Creates a reusable validation definition under `src/requests/`. |
+| `luxid gen factory TABLE` | Creates a factory in `src/factories/` named after the model's table. |
+| `luxid gen seeder NAME` | Creates a seeder in `src/seeders/`. |
+| `luxid seed [NAME]` | Runs the named seeder, defaulting to `database`. |
+| `luxid dev [--port PORT]` | Starts the watch server and one worker per queue listed in `App.new({ dev = { queues = ... } })`. |
+| `luxid user create` | Provisions an account from terminal input. |
+| `luxid upgrade APP` | Stages an engine release and switches the app's active release link. |
