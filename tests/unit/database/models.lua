@@ -270,3 +270,9 @@ for id = 21, 1, -1 do
 end
 expect(listing, { "open", 21 }, page_rows)
 expect(author_lookup, { "{8}" }, { { id = 8, name = "Sam" } })
+local first_page = app:dispatch("GET", "/issues").body
+assert(#first_page.data == 20 and first_page.data[20].id == 2 and type(first_page.next_cursor) == "string")
+expect(selection .. ' WHERE "status" = $1 AND "id" < $2 ORDER BY "id" DESC LIMIT $3',
+    { "open", 2, 21 }, { { id = 1, status = "open", title = title } })
+local second_page = app:dispatch("GET", "/issues", { query = { after = first_page.next_cursor } }).body
+assert(#second_page.data == 1 and second_page.data[1].id == 1 and second_page.next_cursor == nil)
