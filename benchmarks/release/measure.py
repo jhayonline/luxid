@@ -107,3 +107,15 @@ def measure(args, directory, env, binary):
                     if args.workload not in (workload,"both") or (framework == "bare" and workload == "writes"):
                         continue
                     preflight(args.port,workload,env)
+                    for level in args.connections:
+                        for phase,seconds in (("warmup",args.warmup),("sample",args.seconds)):
+                            write = workload == "writes"
+                            if write:
+                                sql(env,"DELETE FROM issues" if args.database=="sqlite" else "TRUNCATE issues RESTART IDENTITY")
+                            url = "/issues" if write else "/issues/1"
+                            cmd = [binary,"-url",f"http://127.0.0.1:{args.port}"+url,"-connections",str(level),
+                                   "-duration",f"{seconds}s"]
+                            result = json.loads(output(cmd + (["-write"] if write else []),env=env))
+                            rows = int(sql(env,"SELECT count(*) FROM issues")) if write else None
+                            valid = result["errors"] == 0 and result["successes"] > 0 and (not write or rows == result["successes"])
+                            failed |= not valid
