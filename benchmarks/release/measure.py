@@ -20,3 +20,10 @@ EXPECTED = {"id": 1, "title": "First issue"}
 def emit(kind, **values):
     print(json.dumps({"record":kind, **values}), flush=True)
 
+
+def prepare_file_descriptors():
+    soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    target = min(max(soft, 4096), hard)
+    if target > soft:
+        resource.setrlimit(resource.RLIMIT_NOFILE, (target, hard))
+
