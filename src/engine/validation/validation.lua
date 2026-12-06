@@ -100,6 +100,16 @@ function Validation.validate(context, rules, options)
             if type(value) == "boolean" then result[field] = value else errors[field] = "Expected a boolean" end
         elseif type(value) ~= "string" then
             errors[field] = "Expected a string"
+        else
+            local size = length(value)
+            if not size then errors[field] = "Expected valid UTF-8 text without NUL"
+            elseif rule.required and not value:find("%S") then errors[field] = "Required"
+            elseif rule.max and size > rule.max then errors[field] = "Too long"
+            else result[field] = value end
+        end
+    end
+    if next(errors) then reject(422, { error = "Validation failed", errors = errors }) end
+    return result
 end
-end
-end
+
+return Validation
