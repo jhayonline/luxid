@@ -29,3 +29,14 @@ Disk.__index = Disk
 local function detail(operation, errno)
     return operation .. ": " .. ffi.string(C.strerror(errno or ffi.errno()))
 end
+
+local function segments(key)
+    assert(type(key) == "string" and #key > 0 and #key <= 1024, "expected a relative storage key")
+    local parts = {}
+    for part in (key .. "/"):gmatch("(.-)/") do
+        assert(#part <= 255 and part:match("^[A-Za-z0-9_][A-Za-z0-9_.-]*$"),
+            "invalid storage key; use relative path segments made of letters, digits, underscores, hyphens, and dots")
+        parts[#parts + 1] = part
+    end
+    return parts
+end
