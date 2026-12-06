@@ -13,3 +13,10 @@ ffi.cdef[[
     int fseek(void *, long, int);
     int fclose(void *);
 ]]
+
+local option = {
+    url = 10002, proxy = 10004, read_data = 10009, error_buffer = 10010,
+    upload = 46, verify_peer = 64, ca_file = 10065, verify_host = 81,
+    no_signal = 99, use_ssl = 119, timeout_ms = 155, connect_timeout_ms = 156,
+    username = 10173, password = 10174, mail_from = 10186, recipients = 10187,
+}
