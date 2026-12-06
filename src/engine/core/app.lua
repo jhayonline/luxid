@@ -193,4 +193,11 @@ function App:dispatch(method, path, request)
         end)
     end
     local ok, response = xpcall(dispatch, Errors.trace, self, method, path, request)
+    if not ok and not Rejection.is_response(response) then
+        response = Errors.internal(method, path, response, self.environment)
+    end
+    if cors then return require("engine.http.middleware.cors").apply(cors, request and request.origin, response) end
+    return response
 end
+
+return App
