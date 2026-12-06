@@ -260,6 +260,14 @@ local function main()
                 return 2
             end
             if limit < 1 or limit > 100 then
+                io.stderr:write("--limit must be from 1 to 100\n")
+                return 2
+            end
+            load_app_environment()
+            require("engine.core.project").load()
+            local jobs = require("engine.queue.jobs").failed(limit)
+            if #jobs == 0 then print("No failed jobs") end
+            for _, job in ipairs(jobs) do
 end
 end
 end
