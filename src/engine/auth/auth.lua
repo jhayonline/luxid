@@ -121,3 +121,11 @@ function Auth.change_password(user_id, current, replacement)
         return true
     end)
 end
+
+function Auth.sign_in(email, password)
+    local credential = Database.query("SELECT user_id, password_hash FROM luxid_credentials WHERE email = $1",
+        normalized_email(email))[1]
+    if not password_work("verify", credential and credential.password_hash or dummy_hash, password)
+        or not credential then return end
+    credential.user_id = tonumber(credential.user_id)
+end
