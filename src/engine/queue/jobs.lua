@@ -187,3 +187,11 @@ function Jobs.fail(job, failure, backoff)
         now + delay, message, job.id, job.reservation_token)
     return false
 end
+
+function Jobs.failed(limit)
+    limit = limit or 20
+    assert(type(limit) == "number" and limit >= 1 and limit <= 100 and limit == math.floor(limit),
+        "failed job limit must be an integer from 1 to 100")
+    return Database.query("SELECT id, queue, name, attempts, last_error, failed_at FROM luxid_jobs "
+        .. "WHERE failed_at IS NOT NULL ORDER BY failed_at DESC, id DESC LIMIT " .. tostring(limit))
+end
