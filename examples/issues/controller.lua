@@ -72,3 +72,15 @@ function Issues.close(context)
     return context:json(summary(issue))
   end)
 end
+
+function Issues.route()
+  local routes = Router.new()
+  routes:get("/", Issues.index)
+  routes:post("/", auth.required, Issues.create)
+  routes:get("/:id", Issues.show)
+  routes:patch("/:id", auth.required, Issues.edit)
+  routes:post("/:id/close", auth.required, Issues.close)
+  return routes
+end
+
+return Issues
