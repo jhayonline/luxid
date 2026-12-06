@@ -111,3 +111,14 @@ function Cache.put(key, value, ttl)
     memory[key] = { value = value, expires_at = ttl and now() + ttl, sequence = sequence }
     return true
 end
+
+function Cache.delete(key)
+    validate_key(key)
+    if mode() == "shared" then return shared_dictionary():delete(key) end
+    local existed = memory[key] ~= nil
+    if existed then
+        memory[key] = nil
+        memory_size = memory_size - 1
+    end
+    return existed
+end
