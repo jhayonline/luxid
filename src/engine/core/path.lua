@@ -15,3 +15,13 @@ function Path.compile(path)
     end
     return segments, names
 end
+
+function Path.insert(root, route)
+    local node = root
+    for depth, segment in ipairs(route.segments) do
+        if route.names[depth] then
+            node.parameter = node.parameter or { children = {} }
+            node = node.parameter
+end
+end
+end
