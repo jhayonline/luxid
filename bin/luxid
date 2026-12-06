@@ -344,6 +344,16 @@ local function main()
             print("  " .. paths.test)
             print("  " .. migration)
             print(string.format("Mounted %s at %s in %s", files.module(paths.controller), prefix, application))
+            print("Next steps:")
+            if controller then
+                print("1. Add the fields to " .. paths.model .. " and " .. migration .. ".")
+                print("2. Apply the table with luxid migrate.")
+                print("3. Run luxid test to check the mounted endpoint.")
+            else
+                print("1. Apply the auth tables with luxid migrate.")
+                print("2. Run luxid test to exercise sign-in, bearer auth, and password changes.")
+                print("3. Run luxid doctor if password hashing or database setup is not ready.")
+end
 end
 end
 end
