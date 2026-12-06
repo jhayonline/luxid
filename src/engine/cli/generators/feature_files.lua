@@ -141,3 +141,12 @@ local function publish(paths, migrations_dir, files, migration_name, contents, p
     if not ok then error(result, 0) end
     return result
 end
+
+function Files.generate(migrations_dir, name)
+    assert(type(name) == "string" and #name <= 63 and name:match("^[a-z][a-z_]*s$")
+        and not name:find("__", 1, true), "expected a plural controller name such as projects or project_tasks")
+    local singular = name:sub(1, -2)
+    local class = singular:gsub("^%l", string.upper):gsub("_(%l)", string.upper)
+    local inferred = class:gsub("(%l)(%u)", "%1_%2"):lower() .. "s"
+    assert(class:match("^[A-Z][A-Za-z]*$") and inferred == name, "expected a controller name matching the model table convention")
+end
