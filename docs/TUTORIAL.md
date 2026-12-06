@@ -299,3 +299,31 @@ routes:delete("/:id", auth.required, Todos.remove)
 ## 7. Add a request test
 
 Replace `src/tests/todos.lua`. `Test.client()` loads the current app for you. Requests go through the real routes, middleware, validation, models, and policies in the same process.
+
+```lua
+local Test = require("engine.testing.test")
+local auth = require("engine.auth.auth")
+local client = Test.client()
+
+local first_id = auth.provision("Todo Owner", "todo-owner@example.test", "tutorial password")
+local other_id = auth.provision("Other User", "other-user@example.test", "tutorial password")
+local owner = client:bearer(auth.issue(first_id))
+local other = client:bearer(auth.issue(other_id))
+
+assert(client:get("/todos").status == 401)
+assert(owner:post("/todos", {}).status == 422)
+
+local created = owner:post("/todos", { title = "Learn Luxid" })
+assert(created.status == 201 and created.body.completed == false)
+local path = "/todos/" .. created.body.id
+
+assert(owner:get(path).status == 200)
+assert(other:get(path).status == 403)
+assert(other:patch(path, { completed = true }).status == 403)
+
+local updated = owner:patch(path, { completed = true })
+assert(updated.status == 200 and updated.body.completed == true)
+assert(other:delete(path).status == 403)
+assert(owner:delete(path).status == 204)
+assert(owner:get(path).status == 404)
+```
