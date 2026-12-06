@@ -96,4 +96,33 @@ function Jobs.push(name, payload, options)
 end
 
 function Jobs.install(migrations_dir)
+    local source = [[local migration = {}
+
+function migration.up(schema)
+    schema:create_table("luxid_jobs", function(columns)
+        columns:id()
+        columns:string("queue", 100)
+        columns:string("name", 100)
+        columns:text("payload")
+        columns:integer("attempts"):default(0)
+        columns:integer("max_attempts"):default(5)
+        columns:bigint("available_at")
+        columns:bigint("reserved_at"):nullable()
+        columns:string("reservation_token", 64):nullable()
+        columns:bigint("failed_at"):nullable()
+        columns:text("last_error"):nullable()
+        columns:bigint("created_at")
+    end)
+    schema:create_index("luxid_jobs", { "queue", "available_at" }, { name = "index_luxid_jobs_queue_available" })
+    schema:create_index("luxid_jobs", { "reserved_at" }, { name = "index_luxid_jobs_reserved_at" })
+end
+
+function migration.down(schema)
+    schema:drop_index("index_luxid_jobs_reserved_at", "luxid_jobs")
+    schema:drop_index("index_luxid_jobs_queue_available", "luxid_jobs")
+    schema:drop_table("luxid_jobs")
+end
+
+return migration
+]]
 end
