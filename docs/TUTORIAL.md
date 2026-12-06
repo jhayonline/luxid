@@ -250,3 +250,17 @@ return Validation.define({
     completed = { type = "boolean" },
 }, { partial = true })
 ```
+
+Then add the action to the controller:
+
+```lua
+local EditTodo = require("src.requests.edit_todo")
+
+function Todos.edit(context)
+    local todo, response = find_authorized(context, "edit")
+    if response then return response end
+    local changes = context:validate(EditTodo)
+    todo:update(changes)
+    return context:json(present(todo))
+end
+```
