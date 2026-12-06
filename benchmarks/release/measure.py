@@ -27,3 +27,10 @@ def prepare_file_descriptors():
     if target > soft:
         resource.setrlimit(resource.RLIMIT_NOFILE, (target, hard))
 
+
+def versions(frameworks, env):
+    result = {"platform":platform.platform(), "arch":platform.machine(), "cpu_count":os.cpu_count(),
+              "go":output(["go","version"]), "luxid":output([ROOT/"bin/luxid","--version"]),
+              "luajit":output(["luajit","-v"]), "openresty":output(["openresty","-v"], stderr=subprocess.STDOUT)}
+    result["file_descriptor_limits"] = resource.getrlimit(resource.RLIMIT_NOFILE)
+    result["address_space_limits"] = resource.getrlimit(resource.RLIMIT_AS)
