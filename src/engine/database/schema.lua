@@ -7,3 +7,7 @@ local Columns = {}
 Columns.__index = Columns
 local Column = {}
 Column.__index = Column
+
+function Schema.new(execute)
+    return setmetatable({ execute = execute }, Schema)
+end
