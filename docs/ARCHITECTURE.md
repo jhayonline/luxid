@@ -190,3 +190,11 @@ The request path in more detail:
 6. The action can call `context:validate`, `context:authorize`, a model, and `context:json` or `context:no_content`.
 7. Expected rejections such as validation errors are returned with their intended status. Unexpected errors are logged with a traceback. Development responses include the original detail, a likely cause, and a next step; production responses contain only `{"error":"Internal server error"}`.
 8. The response goes back to OpenResty. The adapter encodes JSON, sets status and headers, and writes the body.
+
+The request body is read only when validation asks for it. Query parameters are parsed only when the controller reads `context.query`. This keeps unused request data out of handlers that do not need it.
+
+## 5. Controllers, middleware, context, and responses
+
+`engine.http.router` stores the method, local path, and ordered handler functions. It does not execute handlers. `engine.core.app` mounts and indexes those routes and performs dispatch.
+
+Middleware and actions use the same contract:
