@@ -245,8 +245,18 @@ local function send(options)
                 command(connection, base64(password), 235, "LOGIN password")
             else
                 error("SMTP server did not advertise AUTH PLAIN or AUTH LOGIN", 0)
-end
-end
+            end
+        end
+
+        command(connection, "MAIL FROM:<" .. from .. ">", 250, "MAIL FROM")
+        for _, recipient in ipairs(to) do
+            command(connection, "RCPT TO:<" .. recipient .. ">", { [250] = true, [251] = true }, "RCPT TO")
+        end
+        command(connection, "DATA", 354, "DATA")
+        local wire_message = content:gsub("\r\n%.", "\r\n..")
+        local sent, send_error = connection:send(wire_message .. "\r\n.\r\n")
+        if not sent then error("could not send SMTP message body: " .. tostring(send_error), 0) end
+        expect(connection, 250, "message delivery")
 end
 )
 end
