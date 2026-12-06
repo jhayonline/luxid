@@ -122,3 +122,14 @@ function Cache.delete(key)
     end
     return existed
 end
+
+function Cache.remember(key, ttl, work)
+    validate_key(key)
+    validate_ttl(ttl)
+    assert(type(work) == "function", "cache remember requires a function")
+    local value = Cache.get(key)
+    if value ~= nil then return value end
+    value = work()
+    if value ~= nil then Cache.put(key, value, ttl) end
+    return value
+end
