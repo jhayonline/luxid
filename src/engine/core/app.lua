@@ -134,3 +134,12 @@ function App:mount(prefix, router)
         end
     end
 end
+
+function App:routes()
+    local mounted = {}
+    for method, index in pairs(self.methods) do
+        for _, path in pairs(index.shapes) do
+            mounted[#mounted + 1] = { method = method, path = path }
+end
+end
+end
