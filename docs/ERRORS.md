@@ -164,3 +164,12 @@ These explanations are best-effort matches against driver text. If a message doe
 | `FATAL: role ... does not exist` | PostgreSQL has no role matching the configured user. | Create the role or set `PGUSER` to an existing local role. |
 | `FATAL: database ... does not exist` | PostgreSQL cannot find the selected database. | Create it or set `PGDATABASE` to an existing database. |
 | `password authentication failed` | PostgreSQL/MySQL rejected credentials. | Check the database's authentication configuration and the relevant user/password environment variables. |
+| `no such table` / `relation ... does not exist` | The schema is missing or the wrong database is selected. | Run `luxid migrate` against the intended database and verify the selected connection settings. |
+| `unable to open database file` | SQLite cannot open/create the configured file. | Create the parent directory and check write permissions; verify `LUXID_SQLITE_PATH`. |
+| `database is locked` / `database is busy` | Another SQLite operation is holding a write lock. | Keep transactions short, avoid concurrent writers, and retry. Luxid sets a busy timeout, but long-held locks still need resolving. |
+| `incorrect SQL parameter count` | A raw SQL statement's placeholders and provided values do not match. | Count placeholders and arguments; use Luxid's `$1`, `$2`, ... binding convention. |
+| `expected a single SQL statement` | A query contains trailing SQL after its first statement. | Send one statement per database call. |
+| `missing SQL parameter: N` / `unused SQL parameter: N` | MySQL SQL compilation found a placeholder/argument mismatch. | Match every `$N` placeholder to exactly one provided argument. |
+| `invalid database identifier: ...` | A dynamic table or column identifier does not satisfy Luxid's safe identifier rules. | Use a lowercase identifier beginning with a letter or `_`, containing only lowercase letters, digits, and `_`. Values should be bound parameters, not identifiers. |
+| `nested transactions are unsupported` | A transaction was opened while another transaction is active in the same coroutine. | Use the transaction callback already in progress rather than opening a second transaction. |
+| `cannot allocate SQLite connection` | SQLite failed before a usable connection was created. | Check SQLite availability, database path, and process memory/resources. |
