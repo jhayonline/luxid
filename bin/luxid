@@ -361,6 +361,12 @@ local function main()
             print("1. Edit " .. migration .. " and define its up(schema) and down(schema) changes.")
             print("2. Apply it with luxid migrate.")
             print("3. Run luxid test to check feature behavior against the migrated schema.")
-end
-end
+        end
+    else
+        local rollback = action == "rollback"
+        local count = require("engine.database.migrations.migrations").run(registered or app.migrations_dir, rollback and "down" or "up")
+        local noun = count == 1 and "migration" or "migrations"
+        print(string.format("%d %s %s", count, noun, rollback and "rolled back" or "applied"))
+    end
+    return 0
 end
