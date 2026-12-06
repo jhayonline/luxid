@@ -82,6 +82,15 @@ function OpenResty.serve(app)
             response = Errors.internal(method, path, payload, app.environment)
             response.headers = headers
             payload = json.encode(response.body)
-end
-end
+        end
+    end
+    if response.download_name then
+        ngx.header["Content-Type"] = "application/octet-stream"
+        ngx.header["Content-Disposition"] = 'attachment; filename="' .. response.download_name .. '"'
+        ngx.header["X-Content-Type-Options"] = "nosniff"
+    else
+        ngx.header["Content-Type"] = "application/json"
+    end
+    ngx.status = response.status
+    ngx.header["Allow"] = response.allow
 end
