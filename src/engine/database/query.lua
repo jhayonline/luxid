@@ -168,3 +168,10 @@ end
 local function encode_cursor(id)
     return string.format("v1_%08x", id + 2147483648)
 end
+
+local function decode_cursor(cursor)
+    if type(cursor) ~= "string" or #cursor ~= 11 or not cursor:match("^v1_[0-9a-f]+$") then
+        Rejection.raise(400, { error = "Invalid pagination cursor" })
+    end
+    return tonumber(cursor:sub(4), 16) - 2147483648
+end
