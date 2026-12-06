@@ -149,4 +149,14 @@ function Files.generate(migrations_dir, name)
     local class = singular:gsub("^%l", string.upper):gsub("_(%l)", string.upper)
     local inferred = class:gsub("(%l)(%u)", "%1_%2"):lower() .. "s"
     assert(class:match("^[A-Z][A-Za-z]*$") and inferred == name, "expected a controller name matching the model table convention")
+
+    local paths = Files.paths(name)
+    local function render(template)
+        return (template:gsub("MODEL_MODULE", Files.module(paths.model)):gsub("MODEL", class):gsub("FEATURE", name))
+    end
+    return publish(paths, migrations_dir, {
+        model = render(model),
+        controller = render(controller),
+        test = render(test),
+    }, "create_" .. name, render(migration), "/" .. name)
 end
