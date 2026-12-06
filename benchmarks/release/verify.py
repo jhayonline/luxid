@@ -78,3 +78,14 @@ def multiworker(port, env):
         for index in range(11):
             pid, conn = list(peers.items())[index % 2]
             password = "test password" if index < 2 else "wrong"
+            status, body, headers = request(conn, "POST", "/tokens", {"email": "sam@example.test", "password": password})
+            assert headers["X-Luxid-Worker"] == pid
+            if index < 2:
+                assert status == 201 and len(body["token"]) == 64
+            else:
+                assert status == (401 if index < 10 else 429)
+        assert 1 <= int(headers["Retry-After"]) <= 60
+    def one(index):
+        marker = ("rollback" if index % 2 else "commit") + str(index)
+        with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=15)) as conn:
+            status, body, _ = request(conn, "POST", "/probe/isolation/" + marker, {})
