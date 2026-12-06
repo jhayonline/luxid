@@ -93,3 +93,15 @@ function Query:limit(maximum)
     query.maximum = maximum
     return query
 end
+
+function Query:with(name)
+    assert(self.relations.parents[name], "expected a belongs_to relationship: " .. tostring(name))
+    local query = refine(self)
+    assert(not self.selected or self.selected[self.relations.parents[name].key], "select the foreign key for " .. name)
+    query.includes = { unpack(self.includes or {}) }
+    for _, existing in ipairs(query.includes) do
+        if existing == name then return query end
+    end
+    query.includes[#query.includes + 1] = name
+    return query
+end
