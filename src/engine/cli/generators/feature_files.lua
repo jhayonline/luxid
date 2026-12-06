@@ -123,6 +123,13 @@ local function publish(paths, migrations_dir, files, migration_name, contents, p
         temporary = ffi.string(buffer)
         assert(ffi.C.close(descriptor) == 0, "cannot close " .. temporary)
         assert(os.execute("cp -p " .. application .. " " .. temporary) == 0, "cannot preserve " .. application)
-end
-)
+        local file = assert(io.open(temporary, "wb"))
+        local written, err = file:write(updated)
+        local closed, close_err = file:close()
+        assert(written and closed, err or close_err)
+        migration = Migrations.generate(migrations_dir, migration_name, contents)
+        assert(read_file(application) == original, application .. " changed during generation; run the command again")
+        assert(os.rename(temporary, application))
+        return migration
+    end)
 end
