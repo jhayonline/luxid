@@ -193,5 +193,13 @@ function Query:paginate(options)
     local rows = fetch(query)
     if Database.mysql then
         for _, row in ipairs(rows) do row.id = assert(tonumber(row.id), "invalid integer column: id") end
+    end
+    local cursor
+    if #rows > size then
+        rows[size + 1] = nil
+        cursor = encode_cursor(rows[size].id)
+    end
+    return { data = hydrate(query, rows), next_cursor = cursor }
 end
-end
+
+return Query
