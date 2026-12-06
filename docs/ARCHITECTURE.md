@@ -272,3 +272,14 @@ When the application loads, Luxid pairs `src/policies/<name>.lua` with `src/mode
 ## 10. CLI and app lifecycle
 
 `luxid gen <thing>` generates files. Common operations use top-level commands such as `luxid dev` and `luxid migrate`, while related actions are grouped under names such as `luxid jobs`. The CLI loads `src/application.lua` for commands that need the app.
+
+| Command | Effect |
+| --- | --- |
+| `luxid new NAME` | Creates a standalone app with a bundled engine and CLI, then prints setup commands. |
+| `luxid gen controller PLURAL` | Generates a model, controller, request test, and create migration, then mounts the controller at `/PLURAL`. |
+| `luxid gen auth` | Generates the user/auth files and migration, then mounts the auth controller at `/`. |
+| `luxid gen job NAME` | Creates `src/jobs/NAME.lua` and adds the queue migration once when the app uses a migrations directory. Workers load the handler from the matching file. |
+| `luxid gen queue-migration` | Generates the migration for the queue table. |
+| `luxid gen schedule` | Prepares the schedule file and migrations without applying them. |
+| `luxid schedule run` | Queues the jobs due in the current scheduling pass. |
+| `luxid routes` | Lists mounted routes without connecting to the database. |
