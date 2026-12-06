@@ -94,6 +94,15 @@ function Cors.apply(config, origin, response)
             vary = vary and (vary .. ", " .. value) or value
         elseif not lower:match("^access%-control%-") then
             headers[key] = value
-end
-end
+        end
+    end
+    headers.Vary = merge_vary(vary, request_vary)
+    local allowed = allowed_origin(config, origin)
+    if allowed then
+        headers["Access-Control-Allow-Origin"] = allowed
+        if config.credentials then headers["Access-Control-Allow-Credentials"] = "true" end
+        if config.exposed ~= "" then headers["Access-Control-Expose-Headers"] = config.exposed end
+    end
+    decorated.headers = headers
+    return decorated
 end
