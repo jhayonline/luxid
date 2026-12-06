@@ -202,4 +202,16 @@ local function send(options)
     end
 
     content = content:gsub("\r\n", "\n"):gsub("\r", "\n"):gsub("\n", "\r\n")
+    if not ngx or not ngx.socket then
+        return require("engine.mail.mail_worker").send({
+            host = host, port = port, security = security, username = username, password = password,
+            timeout = timeout, from = from, to = to,
+        }, content)
+    end
+
+    local connection = ngx.socket.tcp()
+    connection:settimeout(timeout)
+    local ok, err = connection:connect(host, port)
+    if not ok then
+end
 end
