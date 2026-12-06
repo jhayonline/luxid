@@ -92,3 +92,11 @@ for _, path in ipairs({ "/:team/issues/:number", "/:id/:id", "/:bad-name", "/:" 
     assert(app:dispatch("GET", "/projects/unmounted").status == 404)
 end
 local verbs = Router.new()
+verbs:post("/shared/:slug", function(context) return context:json(context.params, 201) end)
+app:mount("/", verbs)
+local posted = app:dispatch("POST", "/shared/book")
+assert(posted.status == 201 and posted.body.slug == "book")
+assert(app:dispatch("DELETE", "/shared/book").allow == "GET, POST")
+assert(app:dispatch("POST", "/absent").status == 404)
+assert(not pcall(app.mount, app, "/", verbs))
+print("Dispatch checks passed")
