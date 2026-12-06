@@ -94,5 +94,16 @@ function Doctor.run()
     local Database = require("engine.database.database")
     report("PASS", "database driver", Database.driver)
     if Database.driver == "postgres" then
+        check_module("pgmoon")
+        check_database(Database)
+    elseif Database.driver == "mysql" then
+        check_module("luasql.mysql")
+        if check_module("resty.mysql") then
+            report("PASS", "MySQL request driver", "resty.mysql is available")
+        else
+            report("FAIL", "MySQL request driver", "install or configure lua-resty-mysql for OpenResty")
+        end
+        check_database(Database)
+    else
 end
 end
