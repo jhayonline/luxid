@@ -125,3 +125,17 @@ The `user_id` column is non-null by default. The database rejects the insert. In
 ## 4. Add a policy for ownership
 
 Create `src/policies/todos.lua`:
+
+```lua
+local function is_owner(user, todo)
+    return user.id == todo.user_id
+end
+
+return {
+    view = is_owner,
+    edit = is_owner,
+    delete = is_owner,
+}
+```
+
+Luxid pairs this policy with `src/models/todos.lua` when the app loads because both files are named `todos.lua`.
