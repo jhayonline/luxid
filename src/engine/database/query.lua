@@ -184,4 +184,14 @@ function Query:paginate(options)
     assert(type(size) == "number" and size >= 1 and size < 2147483647 and size == math.floor(size),
         "per_page must be a positive integer below 2147483647")
     assert(not self.ordering and not self.maximum, "paginate supplies its own ordering and limit")
+
+    local query = self
+    if options.after ~= nil then
+        query = query:where("id", "<", decode_cursor(options.after))
+    end
+    query = query:order_by("id", "desc"):limit(size + 1)
+    local rows = fetch(query)
+    if Database.mysql then
+        for _, row in ipairs(rows) do row.id = assert(tonumber(row.id), "invalid integer column: id") end
+end
 end
