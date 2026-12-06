@@ -14,3 +14,14 @@ The tutorial uses SQLite so you can start without configuring a database server.
 | `GET` | `/todos/:id` | Read one todo |
 | `PATCH` | `/todos/:id` | Change its title or completion state |
 | `DELETE` | `/todos/:id` | Delete it |
+
+Every todo belongs to the signed-in user. A user's token cannot read, change, or delete another user's todo.
+
+## 1. Create the application
+
+Run `luxid new` from the directory where you keep projects. Replace `/path/to/luxid` with the path to your Luxid checkout.
+
+```sh
+/path/to/luxid/bin/luxid new todo-api
+cd todo-api
+```
