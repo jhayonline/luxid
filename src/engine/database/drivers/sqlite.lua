@@ -24,3 +24,11 @@ double sqlite3_column_double(sqlite3_stmt *, int);
 const unsigned char *sqlite3_column_text(sqlite3_stmt *, int);
 int sqlite3_column_bytes(sqlite3_stmt *, int);
 ]]
+local lib = ffi.load("sqlite3")
+local copy = ffi.cast("void (*)(void *)", -1)
+local SQLite = {}
+local idle
+
+local function check(db, rc)
+    if rc ~= 0 then error(ffi.string(lib.sqlite3_errmsg(db)), 0) end
+end
