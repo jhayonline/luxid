@@ -57,3 +57,16 @@ local function slot_for(task, now)
         "every must be a whole number of seconds from 1 to 31536000 for " .. task.name)
     return now - now % every
 end
+
+local function enqueue(task, slot)
+    return Database.transaction(function(execute)
+        local insert = "INSERT INTO luxid_schedule_runs (name, slot) VALUES ($1, -1)"
+        if Database.mysql then
+            insert = insert .. " ON DUPLICATE KEY UPDATE name = name"
+        else
+            insert = insert .. " ON CONFLICT (name) DO NOTHING"
+        end
+        execute(insert, task.name)
+end
+)
+end
