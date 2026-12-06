@@ -591,3 +591,15 @@ schema:create_index("issues", { "status", "id" }, { name = "issues_status_id_idx
 ```
 
 Roll it back with `schema:drop_index("issues_status_id_idx")`. With the development PostgreSQL connection configured, run `luajit benchmarks/workloads/issues/issues-index.lua` to compare plans before and after this migration. It seeds temporary tables with 100,000 issues (1% open), warms each page query, and prints the median run of five `EXPLAIN (ANALYZE, BUFFERS)` samples. Both queries fetch 21 rows to match the pagination lookahead.
+
+### Creating an issue over HTTP
+
+Run the migrations and install libsodium for password sign-in (`brew install libsodium` on macOS). A trusted provisioning script can enable sign-in for an existing user:
+
+```lua
+local auth = require("engine.auth.auth")
+auth.add_credentials(user.id, email, password)
+```
+
+`POST /tokens` accepts a JSON object containing `email` and `password`. Success returns `201` with `{"token":"…","expires_at":1802592000}`. The expiry is a Unix timestamp in seconds. Tokens last 30 days from issuance and expire at that exact second. The sixth migration gives existing tokens 30 days from migration time. An unknown email or incorrect password returns `401` with the same error message. Emails are trimmed and lowercased. Passwords are case-sensitive and stored as salted Argon2id hashes in a separate credentials table. The included OpenResty configs use a dedicated thread pool for password verification. Existing trusted callers can still issue a bearer token with `auth.issue(user.id)`.
+The tokens controller allows ten sign-in attempts per client IP in the 60 seconds starting with its first attempt. All attempts count, including successful sign-ins and malformed requests. Further attempts receive `429` with a `Retry-After` header in seconds, before the controller reads the body or verifies a password. OpenResty workers share the counters through `lua_shared_dict luxid_sign_in 1m;`. The limiter uses the Nginx remote address. Behind a reverse proxy, configure Nginx’s real IP handling for your trusted proxy so users have distinct limits.
