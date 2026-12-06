@@ -569,3 +569,15 @@ local newest = open:order_by("id", "desc"):first()
 local has_open_issues = open:exists()
 local open_count = open:count()
 ```
+
+Each call preserves the original query and respects its limit. For an empty result, these methods return `nil`, `false`, and `0`, respectively. Use `order_by` to specify which record comes first. Only record-returning methods load relationships requested with `with`.
+
+With OpenResty on your PATH and pgmoon on its Lua module path, run the development server from the application root:
+
+```sh
+./bin/luxid dev
+```
+
+Request `http://127.0.0.1:8080/issues/1` from another terminal. `luxid dev` checks Lua and OpenResty config files every half second and reloads the server when they change. The watcher skips `storage/`. Use `./bin/luxid dev --port 18081` to choose a different port.
+
+Substitute the ID printed at creation in the issue detail URL. The controller returns 404 for a missing record. OpenResty workers reuse connections through a pool capped at ten per worker, with up to twenty waiting callers.
