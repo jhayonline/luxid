@@ -9,5 +9,14 @@ local function base64(value)
         local second = value:byte(index + 1)
         local third = value:byte(index + 2)
         local number = first * 65536 + (second or 0) * 256 + (third or 0)
-end
+        local a = math.floor(number / 262144) % 64 + 1
+        local b = math.floor(number / 4096) % 64 + 1
+        local c = math.floor(number / 64) % 64 + 1
+        local d = number % 64 + 1
+        output[#output + 1] = alphabet:sub(a, a)
+        output[#output + 1] = alphabet:sub(b, b)
+        output[#output + 1] = second and alphabet:sub(c, c) or "="
+        output[#output + 1] = third and alphabet:sub(d, d) or "="
+    end
+    return table.concat(output)
 end
