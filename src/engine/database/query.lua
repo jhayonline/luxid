@@ -157,3 +157,14 @@ function Query:exists()
     local sql, parameters = compile(self, "SELECT 1 FROM " .. self.table_name, nil, maximum)
     return Database.query(sql, unpack(parameters))[1] ~= nil
 end
+
+function Query:count()
+    local select_sql = self.maximum and "SELECT 1 FROM " or "SELECT COUNT(*) AS total FROM "
+    local sql, parameters = compile(self, select_sql .. self.table_name, nil, self.maximum)
+    if self.maximum then sql = "SELECT COUNT(*) AS total FROM (" .. sql .. ") AS matched" end
+    return tonumber(Database.query(sql, unpack(parameters))[1].total)
+end
+
+local function encode_cursor(id)
+    return string.format("v1_%08x", id + 2147483648)
+end
