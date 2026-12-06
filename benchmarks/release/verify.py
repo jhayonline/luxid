@@ -69,3 +69,12 @@ def multiworker(port, env):
             assert pid
             if pid in peers:
                 conn.close()
+            else:
+                stack.callback(conn.close)
+                peers[pid] = conn
+            if len(peers) == 2:
+                break
+        assert len(peers) == 2, "could not pin keep-alive clients to two distinct workers"
+        for index in range(11):
+            pid, conn = list(peers.items())[index % 2]
+            password = "test password" if index < 2 else "wrong"
