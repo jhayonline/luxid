@@ -277,6 +277,15 @@ local function main()
             require("engine.core.project").load()
             if require("engine.queue.jobs").retry(tonumber(arg[first + 2])) then
                 print("Job queued for retry")
+                return 0
+            end
+            io.stderr:write("No failed job found with id #" .. arg[first + 2] .. "\n")
+            return 1
+        elseif action == "work" then
+            load_app_environment()
+            require("engine.core.project").load()
+            local options, index = { queue = "default", sleep = 1 }, first + 2
+            while index <= #arg do
 end
 end
 end
