@@ -288,3 +288,14 @@ routes:delete("/:id", auth.required, Todos.remove)
 
 <details>
 <summary>Expected responses</summary>
+
+1. `401 Unauthorized`
+2. `422 Unprocessable Entity`
+3. `404 Not Found`
+4. `403 Forbidden`
+
+</details>
+
+## 7. Add a request test
+
+Replace `src/tests/todos.lua`. `Test.client()` loads the current app for you. Requests go through the real routes, middleware, validation, models, and policies in the same process.
