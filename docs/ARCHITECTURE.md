@@ -226,3 +226,14 @@ The context is currently created in `src/engine/core/app.lua`. It exposes:
 | `context:no_content()` | 204 response with no body. |
 
 ## 6. Active Record and query flow
+
+`engine.database.orm.model` maps a model name to a conventional table name. `Model.define("Todo", fields)` maps to the `todos` table. Field declarations define the supported values. Each loaded row becomes a record whose metatable exposes model methods and relationships.
+
+`engine.database.query` holds immutable query refinements and compiles SQL with bound values. Callers can chain filters and ordering, then execute with `all`, `first`, `exists`, `count`, or `paginate`.
+
+```lua
+local page = Todo:where("user_id", context.user.id)
+    :where("completed", false)
+    :order_by("id", "desc")
+    :paginate({ after = context.query.after, per_page = 20 })
+```
