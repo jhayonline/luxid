@@ -156,3 +156,14 @@ local function lookup(index, path)
         return Path.lookup(index.dynamic, path)
     end
 end
+
+local function run(handlers, context, method, path)
+    for index = 1, #handlers do
+        local response = handlers[index](context)
+        if response ~= nil then
+            assert(type(response) == "table" and type(response.status) == "number", "handler returned an invalid response")
+            return response
+        end
+    end
+    error(method .. " " .. path .. " finished without a response")
+end
