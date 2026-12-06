@@ -79,3 +79,11 @@ function Columns:string(name, length)
         and length == math.floor(length), "invalid string length")
     return add(self, name, "varchar(" .. length .. ")")
 end
+
+function Columns:integer(name)
+    return add(self, name, "integer")
+end
+
+function Columns:bigint(name)
+    return add(self, name, "bigint")
+end
