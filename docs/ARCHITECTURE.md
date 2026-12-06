@@ -254,3 +254,13 @@ local page = Todo:where("user_id", context.user.id)
 For PostgreSQL, a query opens a pgmoon connection. For MySQL, Luxid uses `resty.mysql` in OpenResty and LuaSQL for command-line operations; MySQL SQL parameters are encoded as hex literals before execution. Under OpenResty, connections are returned to the worker's keepalive pool. MySQL `drop_index` calls include the table name, and dropping a foreign-key column passes `{ references = true }` to `drop_column`. SQLite uses an FFI adapter with prepared statements, a five-second busy timeout, foreign keys enabled on each connection, and one cached idle connection per worker.
 
 `Database.transaction(fn)` pins operations in the current Lua coroutine to one connection. It commits when the callback returns and rolls back on error. Nested transactions are currently rejected. MySQL DDL can implicitly commit, so a migration that contains multiple schema changes may leave earlier changes applied if a later change fails. MySQL migration runs use a named server lock to prevent concurrent migration processes.
+
+## 8. Migrations
+
+Migration files are Lua modules named `YYYYMMDD_NNN_description.lua`. Each returns `up(schema)` and `down(schema)`. `engine.database.migrations.migration_files` validates, discovers, and generates migration modules. `engine.database.schema` supplies table, column, reference, default, and index builders. `engine.database.migrations.migrations` applies migrations in filename order inside a transaction and stores the applied names in `luxid_migrations`.
+
+New apps set `app.migrations_dir` to `src/migrations`. The root example points to `examples/issues/migrations`. `luxid migrate` applies pending migrations; `luxid migrate rollback` reverts the last one. PostgreSQL migration runs acquire an advisory transaction lock so two deploy processes do not apply the same migration concurrently.
+
+## 9. Authentication and authorization
+
+The generated auth feature owns its routes and migration. It stores users, Argon2id password hashes, and opaque bearer tokens. The raw token is returned once; the database stores a digest. Tokens expire after 30 days. Authentication queries the digest and expiry before setting `context.user`.
