@@ -94,3 +94,15 @@ luxid gen controller todos
 ```
 
 ### `luxid gen auth`
+
+Scaffolds bearer-token authentication. It creates the auth model, controller, request test, and a migration for users, credentials, and API tokens. It also mounts the controller so routes such as `POST /tokens` and `GET /me` are available. Run `luxid migrate` before creating users.
+
+### `luxid gen request <name>`
+
+Creates a reusable validation definition in `src/requests/`. For example, `luxid gen request create_todo` creates `src/requests/create_todo.lua`. Define the input fields there and pass the imported module to `context:validate(...)` in the action. Use `{ partial = true }` in a validation definition for PATCH requests where clients may omit fields.
+
+### `luxid gen migration <name>`
+
+Creates the next numbered migration with empty `up(schema)` and `down(schema)` functions in the app's configured migrations directory. Use a lowercase name such as `add_due_date_to_todos`. Define the schema change in `up` and its reversal in `down`, then run `luxid migrate`.
+
+### `luxid gen factory <model-table>`
