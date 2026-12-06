@@ -68,3 +68,12 @@ def launch(framework, directory, port):
             ngx.print('{"error":"Issue not found"}')
         end'''
     return nginx(directory, ROOT, port, init=init, handler=handler)
+
+
+def preflight(port, workload, env):
+    with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=10)) as conn:
+        status, body, _ = request(conn, "GET", "/issues/1")
+        assert (status,body) == (200,EXPECTED)
+        assert request(conn, "GET", "/issues/2")[0] == 404
+        if workload == "writes":
+            before = int(sql(env,"SELECT count(*) FROM issues"))
