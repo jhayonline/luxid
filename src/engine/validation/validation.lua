@@ -45,6 +45,14 @@ local function length(text)
         elseif lead >= 224 and lead <= 239 then
             size = 3
             if lead == 224 then low = 160 elseif lead == 237 then high = 159 end
+        elseif lead >= 240 and lead <= 244 then
+            size = 4
+            if lead == 240 then low = 144 elseif lead == 244 then high = 143 end
+        else
+            return nil
+        end
+        for offset = 1, size - 1 do
+            local byte = text:byte(i + offset)
 end
 end
 end
