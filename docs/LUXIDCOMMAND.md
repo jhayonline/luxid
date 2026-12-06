@@ -39,3 +39,17 @@ Creates a new application directory with a bundled engine, a starter `src/applic
 ```sh
 luxid new todo-api
 ```
+
+### `luxid dev [--port <port>]`
+
+Starts the local OpenResty server with hot reload at `http://127.0.0.1:8080`. Use `--port` with an integer from 1 to 65535 to choose a different port. The command requires an app in the development environment and OpenResty on your PATH.
+
+```sh
+luxid dev --port 8081
+```
+
+If `App.new` has `dev = { queues = { "default", "mail" } }`, Luxid starts one worker per listed queue. Ctrl-C stops the server and its workers. Lua changes reload the HTTP server. Restart the command after changing a job handler so its worker loads the new code. If migrations are pending, startup tells you to run `luxid migrate`. Apply the queue migration before starting configured workers.
+
+### `luxid test`
+
+Runs the app's request tests in `src/tests/*.lua`. When test files exist, Luxid creates a disposable database, applies the app's migrations there, runs each test file in a separate LuaJIT process, and cleans up the database afterward. `Test.client()` can load the app for you. PostgreSQL and MySQL test accounts need permission to create and drop databases.
