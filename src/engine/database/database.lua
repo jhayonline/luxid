@@ -88,3 +88,20 @@ end
 function Database.query_connection(connection, sql, ...)
     return query(connection, sql, ...)
 end
+
+function Database.transaction(work)
+    local owner = coroutine.running() or main
+    assert(not transactions[owner], "nested transactions are unsupported")
+    return connected(function(connection)
+        query(connection, sqlite and "BEGIN IMMEDIATE" or "BEGIN")
+        local failed
+        local function execute(sql, ...)
+            local ok, result = xpcall(query, Errors.trace, connection, sql, ...)
+            if not ok then
+                failed = result
+                error(result, 0)
+end
+end
+end
+)
+end
