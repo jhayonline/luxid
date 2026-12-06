@@ -155,3 +155,42 @@ return Validation.define({
 ```
 
 Replace `src/controllers/todos.lua` with the following first two actions:
+
+```lua
+local Router = require("engine.http.router")
+local auth = require("engine.auth.auth")
+local Todo = require("src.models.todos")
+local CreateTodo = require("src.requests.create_todo")
+
+local Todos = {}
+
+local function present(todo)
+    return {
+        id = todo.id,
+        title = todo.title,
+        completed = todo.completed,
+    }
+end
+
+function Todos.index(context)
+    local todos = Todo:where("user_id", context.user.id)
+        :order_by("id", "desc")
+        :limit(50)
+        :all()
+    local items = {}
+    for index, todo in ipairs(todos) do
+        items[index] = present(todo)
+    end
+    return context:json_array(items)
+end
+
+function Todos.create(context)
+    local input = context:validate(CreateTodo)
+    local todo = Todo:create({
+        user_id = context.user.id,
+        title = input.title,
+        completed = false,
+    })
+    return context:json(present(todo), 201)
+end
+```
