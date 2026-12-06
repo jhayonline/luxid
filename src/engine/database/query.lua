@@ -85,3 +85,11 @@ function Query:order_by(name, direction)
     query.ordering = self.ordering and self.ordering .. ", " .. order or order
     return query
 end
+
+function Query:limit(maximum)
+    assert(type(maximum) == "number" and maximum >= 0 and maximum <= 2147483647
+        and maximum == math.floor(maximum), "expected a nonnegative integer limit")
+    local query = refine(self)
+    query.maximum = maximum
+    return query
+end
