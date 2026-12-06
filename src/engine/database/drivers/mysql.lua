@@ -12,3 +12,16 @@ local function quote(null, value)
         return string.format("%02X", byte:byte())
     end) .. "' USING utf8mb4)"
 end
+
+local function interpolate(connection, null, sql, values)
+    local output, index, state, used = {}, 1, "plain", {}
+    while index <= #sql do
+        local char = sql:sub(index, index)
+        local next_char = sql:sub(index + 1, index + 1)
+        if state == "plain" then
+            if char == "'" or char == '"' or char == "`" then
+                state = char
+end
+end
+end
+end
