@@ -161,3 +161,11 @@ Changes the password for an existing account and revokes all its bearer tokens s
 ```sh
 luxid user reset-password learner@example.test
 ```
+
+### `luxid tokens prune`
+
+Deletes expired bearer tokens from the configured database and prints how many it removed. Use it to clean up expired rows after applying the auth migration.
+
+## Jobs and scheduling
+
+### `luxid jobs work [--once] [--queue <name>] [--sleep <seconds>]`
