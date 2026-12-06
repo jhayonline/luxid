@@ -44,6 +44,17 @@ function Model.define(name, fields)
     local relations = Relations.new()
     local record = { model = model, __index = function(instance, key)
         local method = model[key]
+        if method ~= nil then return method end
+        return relations:read(instance, key)
+    end }
+    function record.hydrate(row)
+        if Database.mysql then
+            for key, field in pairs(fields) do
+                if field.kind == "integer" and row[key] ~= nil then
+                    row[key] = assert(tonumber(row[key]), "invalid integer column: " .. key)
+                elseif field.kind == "boolean" and row[key] ~= nil then
 end
-}
+end
+end
+end
 end
