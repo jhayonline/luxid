@@ -133,3 +133,15 @@ function Cache.remember(key, ttl, work)
     if value ~= nil then Cache.put(key, value, ttl) end
     return value
 end
+
+function Cache.clear()
+    if mode() == "shared" then
+        shared_dictionary():flush_all()
+        return true
+    end
+    memory = {}
+    memory_size = 0
+    return true
+end
+
+return Cache
