@@ -7,3 +7,13 @@ Run application commands from the directory containing `.env` and `src/`. Run `l
 In command syntax, `<name>` means a required argument and `[name]` means an optional argument. Replace the placeholders with actual values.
 
 ## A first run
+
+```sh
+luxid new todo-api
+cd todo-api
+luxid doctor
+luxid gen controller todos
+luxid migrate
+luxid test
+luxid dev
+```
