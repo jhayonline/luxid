@@ -94,6 +94,11 @@ local function generate(path, name, contents, reuse_existing)
         local closed = ffi.C.close(out)
         assert(written == #contents and closed == 0, "cannot write migration: " .. filename)
         assert(ffi.C.link(temporary, filename) == 0, "cannot publish migration: " .. filename)
-end
-)
+        created = true
+        return filename
+    end)
+    if temporary then os.remove(temporary) end
+    ffi.C.close(fd)
+    if not ok then error(result, 0) end
+    return result, created == true
 end
