@@ -306,3 +306,11 @@ assert(Issue:count() == 0)
 expect(selection .. ' LIMIT $1', { 1 }, { { id = 7, author_id = 2 } })
 expect(author_lookup, { "{2}" }, { { id = 2, name = "Lee" } })
 assert(Issue:with("author"):first().author.name == "Lee")
+
+local name = "examples.issues.migrations.20261205_001_create_issues"
+local function history(rows)
+    expect("BEGIN")
+    expect("SELECT pg_advisory_xact_lock(1280661577, 1)")
+    expect("CREATE TABLE IF NOT EXISTS luxid_migrations (name text PRIMARY KEY)")
+    expect('SELECT name FROM luxid_migrations ORDER BY name COLLATE "C"', {}, rows)
+end
