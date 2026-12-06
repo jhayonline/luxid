@@ -34,3 +34,12 @@ def sample(connections, requests):
     elapsed = time.monotonic() - start
     rows = int(sql("SELECT count(*) FROM issues")) - before
     latencies = []
+    http_errors = transport_errors = 0
+    for line in run.stdout.splitlines():
+        status, error, seconds = line.split()
+        if int(error):
+            transport_errors += 1
+        elif status != "201":
+            http_errors += 1
+        else:
+            latencies.append(float(seconds))
