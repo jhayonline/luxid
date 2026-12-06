@@ -213,5 +213,19 @@ local function send(options)
     connection:settimeout(timeout)
     local ok, err = connection:connect(host, port)
     if not ok then
+        connection:close()
+        return nil, "could not connect to SMTP server " .. host .. ":" .. port .. ": " .. tostring(err)
+    end
+
+    local succeeded, result = pcall(function()
+        if security == "implicit" then tls(connection, host) end
+        expect(connection, 220, "connection greeting")
+        local capabilities = command(connection, "EHLO luxid.local", 250, "EHLO")
+        if security == "starttls" then
+            if not capabilities:upper():find("STARTTLS", 1, true) then
+                error("SMTP server does not advertise STARTTLS; configure a TLS-enabled SMTP server", 0)
 end
+end
+end
+)
 end
