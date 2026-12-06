@@ -61,3 +61,13 @@ def request(conn, method, path, body=None, token=None):
     response = conn.getresponse()
     data = response.read()
     return response.status, json.loads(data) if data else None, response.headers
+
+
+@contextlib.contextmanager
+def server(command, cwd, env, directory, port, ready_path):
+    with socket.socket() as probe:
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        probe.bind(("127.0.0.1", port))
+    log = directory / "server.log"
+    with log.open("w") as stream:
+        proc = subprocess.Popen(command, cwd=cwd, env=env, stdout=stream, stderr=stream, start_new_session=True)
