@@ -71,5 +71,18 @@ function Relations:load(name, records)
     local by_id = {}
     if #ids > 0 then
         local related = target(relation.model)
+        local rows
+        if Database.sqlite or Database.mysql then
+            local slots = {}
+            for i = 1, #ids do slots[i] = "$" .. i end
+            rows = Database.query(related.select_sql .. " WHERE " .. Database.identifier("id")
+                .. " IN (" .. table.concat(slots, ",") .. ")", unpack(ids))
+        else
+            local sql = related.select_sql .. " WHERE " .. Database.identifier("id") .. " = ANY($1::integer[])"
+            rows = Database.query(sql, "{" .. table.concat(ids, ",") .. "}")
+        end
+        for _, row in ipairs(rows) do
+            by_id[tonumber(row.id) or row.id] = related.record.hydrate(row)
+end
 end
 end
