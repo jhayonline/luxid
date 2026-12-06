@@ -11,5 +11,15 @@ local function issue(user_id)
         local token = tokens.new()
         Database.query("INSERT INTO luxid_api_tokens (digest, user_id, expires_at) VALUES ($1, $2, $3)",
             tokens.digest(token), user_id, expires_at)
-end
+        return token, expires_at
+    end
+    local rows = Database.query([[
+        WITH credential AS MATERIALIZED (
+            SELECT replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '') AS token
+        )
+        INSERT INTO luxid_api_tokens (digest, user_id, expires_at)
+        SELECT sha256(convert_to(token, 'UTF8')), $1, $2 FROM credential
+        RETURNING (SELECT token FROM credential) AS token
+    ]], user_id, expires_at)
+    return rows[1].token, expires_at
 end
