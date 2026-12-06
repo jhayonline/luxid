@@ -35,3 +35,11 @@ local function parameters(value)
     end
     return head:match("^%s*(.-)%s*$"):lower(), parsed
 end
+
+function Upload.boundary(content_type)
+    local media = content_type:match("^%s*([^;%s]+)")
+    if not media or media:lower() ~= "multipart/form-data" then
+        return nil, 415, "Expected multipart/form-data"
+    end
+    local _, values = parameters(content_type)
+end
