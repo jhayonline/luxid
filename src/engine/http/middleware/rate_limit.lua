@@ -75,6 +75,12 @@ function RateLimit.new(options)
         local count, retry
         if ngx and ngx.shared then
             count, retry = increment_shared(ngx.shared[dictionary], key, limit, window)
+        else
+            count, retry = increment_memory(key)
+        end
+        if not count then return { status = 503, retry_after = 1, body = { error = unavailable } } end
+        if count > limit then return { status = 429, retry_after = retry, body = { error = limited } } end
+    end
 end
-end
-end
+
+return RateLimit
