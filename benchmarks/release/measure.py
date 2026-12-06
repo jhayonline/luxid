@@ -84,3 +84,15 @@ def preflight(port, workload, env):
             assert status == 201 and body == {"id":body["id"],"title":"Benchmark issue","status":"open"}
             assert int(sql(env,"SELECT count(*) FROM issues")) == before+1
 
+
+def measure(args, directory, env, binary):
+    env["LUXID_TEST_PORT"] = str(args.port)
+    env["LAPIS_ENVIRONMENT"] = "development"
+    if args.workload != "public":
+        output([ROOT/"bin/luxid","migrate"], cwd=ROOT, env=env)
+        env["LUXID_WRITE_TOKEN"] = output(["luajit","-e",
+            'local u=require("examples.users.model"):create({name="Benchmark"}); print(require("engine.auth.auth").issue(u.id))'],
+            cwd=ROOT, env=env)
+        version = sql(env,"SELECT version()") if args.database == "postgres" else sql(env,"SELECT sqlite_version()")
+        emit("database", backend=args.database, version=version)
+    groups = defaultdict(list)
