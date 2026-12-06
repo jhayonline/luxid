@@ -59,3 +59,13 @@ local function storage()
         end,
     }
 end
+
+local builders = { mail = mail, jobs = jobs, storage = storage }
+
+function Fakes.run(options, work)
+    if type(options) == "function" and work == nil then
+        work, options = options, { mail = true, jobs = true, storage = true }
+    end
+    assert(type(options) == "table" and type(work) == "function", "expected test fake options and a callback")
+    local fakes = {}
+end
