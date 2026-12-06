@@ -174,3 +174,21 @@ return context:json(Task:create(input), 201)
 Use `Task:select("id", "done"):where("done", false):all()` for a projection. Include `id` for pagination, updates, and deletion, and include the foreign key for an eager-loaded relationship. Calling `task:delete()` deletes by primary key and returns whether a row was removed.
 
 For an existing table, add one column per call. Declare a foreign key on its column and use a named unique index for an existing table:
+
+```lua
+function migration.up(schema)
+    schema:add_column("tasks", function(columns)
+        columns:integer("owner_id"):nullable():references("users", "id")
+    end)
+    schema:add_column("tasks", function(columns)
+        columns:boolean("done"):default(false)
+    end)
+    schema:create_index("tasks", { "owner_id", "title" }, { name = "tasks_owner_title", unique = true })
+end
+
+function migration.down(schema)
+    schema:drop_index("tasks_owner_title")
+    schema:drop_column("tasks", "done")
+    schema:drop_column("tasks", "owner_id")
+end
+```
