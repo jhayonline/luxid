@@ -102,4 +102,13 @@ function Disk:put(key, data)
     local temp, err = temporary_name()
     if not temp then return nil, err end
     local folder, name = parent(self.root, parts, true)
+    if not folder then return nil, name end
+    local fd = C.openat(folder, temp, 1 + file_flags + create + exclusive, ffi.cast("unsigned int", 384))
+    if fd < 0 then
+        local failure = detail("cannot stage storage object")
+        C.close(folder)
+        return nil, failure
+    end
+    local bytes = ffi.cast("const char *", data)
+    local offset, failure = 0, nil
 end
