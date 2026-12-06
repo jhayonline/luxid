@@ -25,6 +25,12 @@ function Worker.once(options)
         if Jobs.complete(job) then
             io.stderr:write("Completed job ", tostring(job.id), " (", job.name, ")\n")
         else
-end
-end
+            io.stderr:write("Job lease expired before completion ", tostring(job.id), " (", job.name, ")\n")
+        end
+    else
+        local terminal = Jobs.fail(job, failure, options.backoff or 5)
+        io.stderr:write(terminal and "Failed permanently" or "Job will retry", " ", tostring(job.id),
+            " (", job.name, "): ", tostring(failure), "\n")
+    end
+    return true
 end
