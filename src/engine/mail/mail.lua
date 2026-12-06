@@ -68,6 +68,10 @@ local function encode_subject(value)
     while index <= #value do
         local finish = math.min(index + 29, #value)
         while finish > index and finish < #value and value:byte(finish + 1) >= 128 and value:byte(finish + 1) <= 191 do
-end
-end
+            finish = finish - 1
+        end
+        words[#words + 1] = "=?UTF-8?B?" .. base64(value:sub(index, finish)) .. "?="
+        index = finish + 1
+    end
+    return table.concat(words, "\r\n ")
 end
