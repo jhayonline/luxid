@@ -140,5 +140,13 @@ function Mysql.connected(work)
         end
         pcall(raw.close, raw)
         error(result, 0)
-end
+    end
+
+    local driver = require("luasql.mysql")
+    local environment = assert(driver.mysql())
+    local raw, err = environment:connect(settings.database, settings.user, settings.password,
+        settings.host, settings.port)
+    assert(raw, err)
+    local connection = { raw = raw }
+    local ok, result = xpcall(function() return work(connection) end, debug.traceback)
 end
