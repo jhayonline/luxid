@@ -22,3 +22,16 @@ local function copy(value)
     for key, item in pairs(value) do result[key] = copy(item) end
     return result
 end
+
+local function send(client, method, path, body, query)
+    assert(type(path) == "string" and path:sub(1, 1) == "/" and not path:find("[?#]"),
+        "expected a path; pass query parameters as a table")
+    local request = {
+        authorization = client.authorization,
+        client_ip = client.client_ip,
+        json_null = Test.NULL,
+        query = copy(query),
+        read_json = function()
+end
+}
+end
