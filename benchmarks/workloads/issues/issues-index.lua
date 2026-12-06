@@ -26,3 +26,17 @@ local function measure(execute, stage)
         print(samples[3].text)
     end
 end
+
+Database.transaction(function(execute)
+    execute("CREATE TEMP TABLE luxid_index_session (id integer) ON COMMIT DROP")
+    execute("SET LOCAL search_path TO pg_temp")
+    local schema = Schema.new(execute)
+    issues.up(schema)
+    authors.up(schema)
+    execute([[
+        INSERT INTO issues (title, status)
+        SELECT 'Issue ' || n, CASE WHEN n % 100 = 0 THEN 'open' ELSE 'closed' END
+        FROM generate_series(1, 100000) AS n
+    ]])
+end
+)
