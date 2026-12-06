@@ -100,7 +100,14 @@ function Database.transaction(work)
             if not ok then
                 failed = result
                 error(result, 0)
-end
+            end
+            return result
+        end
+        transactions[owner] = execute
+        local ok, result = xpcall(work, Errors.trace, execute)
+        transactions[owner] = nil
+        if not ok or failed then
+            query(connection, "ROLLBACK")
 end
 end
 )
