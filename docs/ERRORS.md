@@ -247,3 +247,14 @@ Database connection details are selected from `LUXID_DATABASE` and the matching 
 | A job runs more than once | A worker may stop after performing an external action but before recording completion, or its lease may expire during long work. | Make handlers idempotent and call `Jobs.heartbeat()` periodically during long-running handlers. |
 
 ## CLI, generator, and upgrade errors
+
+| Error text or symptom | Meaning | What to do |
+| --- | --- | --- |
+| `expected ... to end with return app so Luxid can add the controller mount` | The generator could not find the application’s final return statement. | Bind the application to `app` and end the file with a standalone `return app`, then run the generator again. |
+| `Expected an application directory name such as tracker or issue-tracker` | The `new` command name contains unsupported characters or starts incorrectly. | Use letters/digits followed by letters, digits, `_`, or `-`. |
+| `expected a plural controller name such as projects or project_tasks` | The controller name is not lowercase plural text in the accepted form. | Use a name such as `projects` or `project_tasks`; names are limited to 63 characters. |
+| `expected a controller name matching the model table convention` | The controller's singular model name cannot be inferred consistently from its plural form. | Use a simple plural name whose singular form is a valid model/table name, such as `issues` or `project_tasks`. |
+| `configure app.migrations_dir to generate discoverable migrations` | The app's migration configuration prevents generator discovery. | Set `app.migrations_dir` to the directory containing discoverable migration files. |
+| `cannot locate the Luxid CLI` | The CLI could not resolve its own executable path. | Invoke the installed `luxid` executable directly and ensure it is not a broken symlink. |
+| `could not launch sh` | The CLI could not start a shell helper. | Check that `sh` is on your PATH. |
+| `Usage: luxid ...` / exit status `2` | The command or its arguments do not match a supported form. | Run `luxid` for command usage and copy the syntax shown there. |
