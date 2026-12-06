@@ -6,3 +6,9 @@ function migration.up(schema)
         columns:integer("user_id"):references("users", "id", { on_delete = "cascade" })
     end)
 end
+
+function migration.down(schema)
+    schema:drop_table("luxid_api_tokens")
+end
+
+return migration
