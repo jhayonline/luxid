@@ -116,5 +116,10 @@ local function message(options, from, to)
             "--" .. boundary .. "--",
         }
         return table.concat(headers, "\r\n") .. "\r\n\r\n" .. table.concat(body, "\r\n")
-end
+    end
+
+    local kind, body = text and "text/plain" or "text/html", text or html
+    headers[#headers + 1] = "Content-Type: " .. kind .. "; charset=UTF-8"
+    headers[#headers + 1] = "Content-Transfer-Encoding: base64"
+    return table.concat(headers, "\r\n") .. "\r\n\r\n" .. base64_lines(body)
 end
