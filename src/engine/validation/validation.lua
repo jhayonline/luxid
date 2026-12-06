@@ -7,3 +7,16 @@ local Definition = {}
 local function supported(rule)
     return type(rule) == "table" and (rule.type == "string" or rule.type == "integer" or rule.type == "boolean")
 end
+
+function Validation.define(rules, options)
+    assert(type(rules) == "table", "expected a table of validation rules")
+    assert(options == nil or type(options) == "table", "expected validation options as a table")
+    local partial = options and options.partial
+    assert(partial == nil or type(partial) == "boolean", "validation partial must be a boolean")
+    local compiled = {}
+    for field, rule in pairs(rules) do
+        assert(type(field) == "string" and field ~= "", "expected a validation field name")
+        assert(supported(rule), "unsupported validation type for " .. field)
+        local copy = {}
+end
+end
