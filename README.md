@@ -261,3 +261,13 @@ To run workers alongside the server, add `dev = { queues = { "default", "mail" }
 ### Inspect the local database
 
 Run `luxid repl` from the app root. Luxid loads `.env`, `src/application.lua`, and model modules under `src/models/`:
+
+```lua
+luxid> models.issues:count()
+0
+luxid> models.issues:order_by("id", "desc"):limit(10):all()
+{}
+luxid> db.query("SELECT name FROM users ORDER BY id")
+{}
+luxid> exit
+```
