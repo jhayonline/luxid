@@ -169,3 +169,11 @@ Deletes expired bearer tokens from the configured database and prints how many i
 ## Jobs and scheduling
 
 ### `luxid jobs work [--once] [--queue <name>] [--sleep <seconds>]`
+
+Starts a worker for one queue. The worker finds the Lua handler for each claimed job, runs it, and retries a raised error according to that job's attempt limit.
+
+| Flag | Behavior |
+| --- | --- |
+| `--queue <name>` | Selects a queue. The default is `default`. |
+| `--once` | Processes at most one available job and exits. |
+| `--sleep <seconds>` | Sets the delay when a continuous worker finds an empty queue. The range is 0.1 to 60 seconds, and the default is 1 second. |
