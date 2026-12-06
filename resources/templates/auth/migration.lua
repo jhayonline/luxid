@@ -16,3 +16,11 @@ function migration.up(schema)
         columns:bigint("expires_at")
     end)
 end
+
+function migration.down(schema)
+    schema:drop_table("luxid_api_tokens")
+    schema:drop_table("luxid_credentials")
+    schema:drop_table("users")
+end
+
+return migration
