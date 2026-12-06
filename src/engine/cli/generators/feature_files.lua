@@ -97,6 +97,13 @@ local function publish(paths, migrations_dir, files, migration_name, contents, p
         local original = read_file(application)
         local padded = "\n" .. original
         local spot = padded:match("\n()[ \t]*return[ \t]+app[ \t]*;?%s*$")
+            or padded:match("\n()[ \t]*return[ \t]+app[ \t]*;?[ \t]*%-%-[^\n]*%s*$")
+        assert(spot, "expected " .. application .. " to end with return app so Luxid can add the controller mount")
+        local newline = original:find("\r\n", 1, true) and "\r\n" or "\n"
+        local module = Files.module(paths.controller)
+        local line = string.format("app:mount(%q, require(%q).route())", prefix, module)
+        local updated = original:sub(1, spot - 2) .. line .. newline .. original:sub(spot - 1)
+        assert(loadstring(updated, "@" .. application))
 end
 )
 end
