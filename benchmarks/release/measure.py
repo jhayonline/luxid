@@ -139,3 +139,12 @@ def measure(args, directory, env, binary):
                 rate, level, latency = max(levels)
                 emit("highest_valid_tested", framework=framework, workload=workload, connections=level,
                      requests_per_second=rate, p99_ms=latency)
+    for level in args.connections:
+        if ("bare","public",level) in medians and ("luxid","public",level) in medians:
+            bare, luxid = medians["bare","public",level], medians["luxid","public",level]
+            ratio = luxid[0]/bare[0]
+            emit("bare_comparison",connections=level,throughput_ratio=ratio,throughput_target_met=ratio>=.9,
+                 bare_p99_ms=bare[1],luxid_p99_ms=luxid[1])
+    if failed:
+        raise SystemExit("At least one batch had errors or mismatched rows; see sample records")
+
