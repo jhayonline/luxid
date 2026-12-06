@@ -29,3 +29,14 @@ function Path.insert(root, route)
     end
     node.route = route
 end
+
+local function match(node, path, start, depth)
+    if start == nil then
+        if node.route then
+            return node.route, {}
+        end
+        return
+    end
+
+    local slash = path:find("/", start, true)
+end
