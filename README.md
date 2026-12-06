@@ -603,3 +603,12 @@ auth.add_credentials(user.id, email, password)
 
 `POST /tokens` accepts a JSON object containing `email` and `password`. Success returns `201` with `{"token":"…","expires_at":1802592000}`. The expiry is a Unix timestamp in seconds. Tokens last 30 days from issuance and expire at that exact second. The sixth migration gives existing tokens 30 days from migration time. An unknown email or incorrect password returns `401` with the same error message. Emails are trimmed and lowercased. Passwords are case-sensitive and stored as salted Argon2id hashes in a separate credentials table. The included OpenResty configs use a dedicated thread pool for password verification. Existing trusted callers can still issue a bearer token with `auth.issue(user.id)`.
 The tokens controller allows ten sign-in attempts per client IP in the 60 seconds starting with its first attempt. All attempts count, including successful sign-ins and malformed requests. Further attempts receive `429` with a `Retry-After` header in seconds, before the controller reads the body or verifies a password. OpenResty workers share the counters through `lua_shared_dict luxid_sign_in 1m;`. The limiter uses the Nginx remote address. Behind a reverse proxy, configure Nginx’s real IP handling for your trusted proxy so users have distinct limits.
+
+To revoke the token used by a client, send `DELETE /tokens/current` with its bearer header. Success returns `204 No Content`. Future requests using that token receive 401, and other tokens for the same user stay active. Put the issued value in the local shell variable `LUXID_TOKEN` and send a JSON request:
+
+```sh
+curl -i http://127.0.0.1:8080/issues \
+  -H "Authorization: Bearer $LUXID_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Fix the signup form"}'
+```
