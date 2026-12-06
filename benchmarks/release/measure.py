@@ -58,3 +58,13 @@ def launch(framework, directory, port):
     elif framework == "lapis":
         init = ('require("lapis.config")("development", {logging = {requests = false, queries = false, server = false}}); '
                 'require("lapis"); require("benchmarks.release.lapis_app")')
+        handler = 'require("lapis").serve("benchmarks.release.lapis_app")'
+    else:
+        init = 'require("cjson")'
+        handler = '''if ngx.var.uri == "/issues/1" then
+            ngx.print(require("cjson").encode({id=1,title="First issue"}))
+        else
+            ngx.status=404
+            ngx.print('{"error":"Issue not found"}')
+        end'''
+    return nginx(directory, ROOT, port, init=init, handler=handler)
