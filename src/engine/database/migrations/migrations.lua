@@ -50,3 +50,13 @@ local function pending_migrations(ordered)
         return #ordered - #applied_migrations(execute, ordered)
     end)
 end
+
+local function warn_pending(app)
+    local modules = app.migrations and #app.migrations > 0 and app.migrations or app.migrations_dir
+    local count = pending_migrations(ordered_modules(modules))
+    if count > 0 then
+        local noun = count == 1 and "migration" or "migrations"
+        io.stderr:write(string.format("Luxid found %d unapplied %s. Run `luxid migrate` from the app root.\n",
+            count, noun))
+    end
+end
