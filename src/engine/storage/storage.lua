@@ -111,4 +111,14 @@ function Disk:put(key, data)
     end
     local bytes = ffi.cast("const char *", data)
     local offset, failure = 0, nil
+    while offset < #data do
+        local written = tonumber(C.write(fd, bytes + offset, #data - offset))
+        if written > 0 then
+            offset = offset + written
+        elseif written == 0 or ffi.errno() ~= 4 then
+            failure = detail("cannot write storage object")
+            break
+        end
+    end
+    if C.close(fd) ~= 0 and not failure then failure = detail("cannot close storage object") end
 end
