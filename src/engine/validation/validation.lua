@@ -18,5 +18,13 @@ function Validation.define(rules, options)
         assert(type(field) == "string" and field ~= "", "expected a validation field name")
         assert(supported(rule), "unsupported validation type for " .. field)
         local copy = {}
+        for key, value in pairs(rule) do copy[key] = value end
+        compiled[field] = copy
+    end
+    return setmetatable({ rules = compiled, options = { partial = partial } }, Definition)
 end
+
+function Validation.generate(name)
+    return require("engine.storage.data_files").generate("src/requests", name,
+        'local Validation = require("engine.validation.validation")\n\nreturn Validation.define({})\n')
 end
