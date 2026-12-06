@@ -92,6 +92,13 @@ function Migrations.run(modules, direction)
             require(name).down(schema)
             execute("DELETE FROM luxid_migrations WHERE name = $1", name)
             return 1
-end
+        end
+
+        for index = #applied + 1, #ordered do
+            local name = ordered[index]
+            require(name).up(schema)
+            execute("INSERT INTO luxid_migrations (name) VALUES ($1)", name)
+        end
+        return #ordered - #applied
 end
 end
