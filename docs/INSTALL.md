@@ -1,6 +1,6 @@
 # Install Luxid
 
-Luxid runs on macOS and Linux. Install LuaJIT and OpenResty with your system package manager and make both commands available on your PATH. Install the SQLite and libsodium shared libraries for the default database and password hashing. Luxid uses OpenResty's Lua CJSON module or a Lua 5.1 compatible Lua CJSON installation.
+Luxid runs on macOS and Linux. Install LuaJIT and OpenResty with your system package manager and make both commands available on your PATH. Install the SQLite, libsodium, and OpenSSL libcrypto shared libraries for the default database and password hashing. Luxid uses OpenResty's Lua CJSON module or a Lua 5.1 compatible Lua CJSON installation.
 
 ## Install the preview
 

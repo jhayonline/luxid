@@ -9,11 +9,10 @@ int crypto_pwhash_str_alg(char *, const char *, unsigned long long, unsigned lon
 int crypto_pwhash_str_verify(const char *, const char *, unsigned long long);
 ]]
 local function load_sodium()
-    if ffi.os ~= "OSX" then return ffi.load("sodium") end
-    local candidates = {
+    local candidates = ffi.os == "OSX" and {
         "/opt/homebrew/opt/libsodium/lib/libsodium.dylib",
         "/usr/local/opt/libsodium/lib/libsodium.dylib",
-    }
+    } or { "sodium", "libsodium.so.26", "libsodium.so.23" }
     local configured = os.getenv("LUXID_SODIUM_LIB")
     if configured then table.insert(candidates, 1, configured) end
     for _, path in ipairs(candidates) do

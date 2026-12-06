@@ -24,7 +24,11 @@ double sqlite3_column_double(sqlite3_stmt *, int);
 const unsigned char *sqlite3_column_text(sqlite3_stmt *, int);
 int sqlite3_column_bytes(sqlite3_stmt *, int);
 ]]
-local lib = ffi.load("sqlite3")
+local loaded, lib = pcall(ffi.load, "sqlite3")
+if not loaded then
+    if ffi.os ~= "Linux" then error(lib, 0) end
+    lib = ffi.load("libsqlite3.so.0")
+end
 local copy = ffi.cast("void (*)(void *)", -1)
 local SQLite = {}
 local idle
