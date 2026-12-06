@@ -53,3 +53,13 @@ local function cli_root()
     ffi.C.free(resolved)
     return assert(executable:match("^(.*)/bin/luxid$"), "expected the Luxid CLI under bin/")
 end
+
+local function load_app_environment()
+    local root = cli_root()
+    package.path = root .. "/src/?.lua;./?.lua;./?/init.lua;" .. package.path
+    local app = io.open(require("engine.core.project").application_path(), "r")
+    if app then
+        app:close()
+        require("engine.core.env").load(".env")
+    end
+end
