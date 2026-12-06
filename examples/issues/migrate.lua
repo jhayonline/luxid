@@ -1,4 +1,4 @@
-local Migrations = require("engine.database.migrations.migrations")
+local Migrations = require("luxid.database.migrations.migrations")
 
 local count = Migrations.run(require("examples.issues.application").migrations_dir, arg[1] or "up")
 

@@ -9,4 +9,4 @@ if [ -t 0 ]; then
     luxid_style '1' 'New password: ' >&2
     stty -echo
 fi
-luajit "$(dirname "$0")/../src/engine/auth/account.lua" "$@"
+luajit "$(dirname "$0")/../src/luxid/auth/account.lua" "$@"

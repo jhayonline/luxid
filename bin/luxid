@@ -61,10 +61,10 @@ local function cli_root()
 end
 
 local function load_app_environment()
-    local app = io.open(require("engine.core.project").application_path(), "r")
+    local app = io.open(require("luxid.core.project").application_path(), "r")
     if app then
         app:close()
-        require("engine.core.env").load(".env")
+        require("luxid.core.env").load(".env")
     end
 end
 
@@ -124,7 +124,7 @@ end
 
 local function main()
     package.path = cli_root() .. "/src/?.lua;./?.lua;./?/init.lua;" .. package.path
-    Output = require("engine.cli.output")
+    Output = require("luxid.cli.output")
     if arg[1] == "agent" and arg[2] == "mcp" and #arg == 3 then
         local ffi = require("ffi")
         ffi.cdef("int chdir(const char *);")
@@ -153,7 +153,7 @@ local function main()
         end
     end
     if arg[1] == "--version" and #arg == 1 then
-        local file = assert(io.open(cli_root() .. "/src/engine/VERSION"))
+        local file = assert(io.open(cli_root() .. "/src/luxid/VERSION"))
         Output.line("Luxid " .. assert(file:read("*l")), "heading")
         file:close()
         return 0
@@ -187,7 +187,7 @@ local function main()
             return usage_error("The port must be a whole number from 1 to 65535.", "luxid dev --port 8080")
         end
         load_app_environment()
-        local project = require("engine.core.project")
+        local project = require("luxid.core.project")
         local entry = io.open(project.application_path(), "r")
         if not entry then
             Output.error("Luxid could not open the application entry point.", "",
@@ -205,12 +205,12 @@ local function main()
         return run_script("run_tests", cli_root() .. "/bin/luxid")
     elseif command == "doctor" and count == 1 then
         load_app_environment()
-        return require("engine.cli.doctor").run()
+        return require("luxid.cli.doctor").run()
     elseif command == "repl" and count == 1 then
         load_app_environment()
-        return require("engine.cli.repl").run()
+        return require("luxid.cli.repl").run()
     elseif command == "agent" then
-        local agent = require("engine.cli.agent")
+        local agent = require("luxid.cli.agent")
         if action == "install" and count == 2 then
             if agent.install() then Output.created({ "AGENTS.md" })
             else Output.line("AGENTS.md already exists", "heading") end
@@ -226,39 +226,39 @@ local function main()
             end
             return 0
         elseif action == "mcp" and count == 2 then
-            return require("engine.cli.agent_mcp").run()
+            return require("luxid.cli.agent_mcp").run()
         end
         return usage_error("Expected an agent subcommand.", "luxid agent docs")
     elseif command == "request" and count == 2 then
         load_app_environment()
-        local path = require("engine.validation.validation").generate(action)
+        local path = require("luxid.validation.validation").generate(action)
         Output.created({ path })
         Output.line(string.format('Add rules and pass require("src.requests.%s") to context:validate().', action))
         return 0
     elseif command == "factory" and count == 2 then
         load_app_environment()
-        local path = require("engine.database.seeding.factory").generate(action)
+        local path = require("luxid.database.seeding.factory").generate(action)
         Output.created({ path })
         Output.line("Add default attributes, then use Model:factory():make() or Model:factory():create().")
         return 0
     elseif command == "seeder" and count == 2 then
         load_app_environment()
-        local path = require("engine.database.seeding.seeder").generate(action)
+        local path = require("luxid.database.seeding.seeder").generate(action)
         Output.created({ path })
         Output.line("Add seed data, then run luxid migrate and luxid seed " .. action .. ".")
         return 0
     elseif command == "seed" and (count == 1 or count == 2) then
         load_app_environment()
-        require("engine.core.project").load()
-        require("engine.database.seeding.seeder").run(action)
+        require("luxid.core.project").load()
+        require("luxid.database.seeding.seeder").run(action)
         Output.line("Ran seeder " .. (action or "database"), "success")
         return 0
     end
 
     if command == "schedule" and ((generating and count == 1) or (not generating and count == 2 and action == "run")) then
         load_app_environment()
-        local app = require("engine.core.project").load()
-        local schedule = require("engine.scheduling.schedule")
+        local app = require("luxid.core.project").load()
+        local schedule = require("luxid.scheduling.schedule")
         if generating then
             local files = schedule.install(app)
             if #files == 0 then Output.line("Schedule setup files already exist", "heading") else Output.created(files) end
@@ -270,21 +270,21 @@ local function main()
         return 0
     elseif command == "job" and count == 2 then
         load_app_environment()
-        local path, migration, created = require("engine.queue.jobs").generate(action)
+        local path, migration, created = require("luxid.queue.jobs").generate(action)
         Output.created(created and { path, migration } or { path })
         local steps = { "Add the job's work to the function in " .. path .. "." }
         if not migration then steps[#steps + 1] = "Check that your explicit migration list creates the jobs table." end
         steps[#steps + 1] = "Apply pending migrations with luxid migrate."
-        steps[#steps + 1] = string.format('Queue it with require("engine.queue.jobs").push(%q, payload).', action)
+        steps[#steps + 1] = string.format('Queue it with require("luxid.queue.jobs").push(%q, payload).', action)
         steps[#steps + 1] = "Start a worker with luxid jobs work."
         Output.next_steps(steps)
         return 0
     elseif command == "queue-migration" and count == 1 then
         load_app_environment()
-        local app = require("engine.core.project").load()
+        local app = require("luxid.core.project").load()
         assert(not app.migrations or #app.migrations == 0,
             "configure app.migrations_dir to generate discoverable migrations")
-        local migration, created = require("engine.queue.jobs").install(app.migrations_dir)
+        local migration, created = require("luxid.queue.jobs").install(app.migrations_dir)
         if created then
             Output.created({ migration })
         else
@@ -308,8 +308,8 @@ local function main()
                 return usage_error("--limit must be from 1 to 100.", "luxid jobs failed --limit 20")
             end
             load_app_environment()
-            require("engine.core.project").load()
-            local jobs = require("engine.queue.jobs").failed(limit)
+            require("luxid.core.project").load()
+            local jobs = require("luxid.queue.jobs").failed(limit)
             if #jobs == 0 then
                 Output.line("No failed jobs", "success")
             elseif Output.interactive() then
@@ -322,8 +322,8 @@ local function main()
             return 0
         elseif action == "retry" and count == 3 and arg[first + 2] and arg[first + 2]:match("^%d+$") then
             load_app_environment()
-            require("engine.core.project").load()
-            if require("engine.queue.jobs").retry(tonumber(arg[first + 2])) then
+            require("luxid.core.project").load()
+            if require("luxid.queue.jobs").retry(tonumber(arg[first + 2])) then
                 Output.line("Job queued for retry", "success")
                 return 0
             end
@@ -332,7 +332,7 @@ local function main()
             return 1
         elseif action == "work" then
             load_app_environment()
-            require("engine.core.project").load()
+            require("luxid.core.project").load()
             local options, index = { queue = "default", sleep = 1 }, first + 2
             while index <= #arg do
                 if arg[index] == "--once" and not options.once then
@@ -352,7 +352,7 @@ local function main()
                         "luxid jobs work --queue default --sleep 1")
                 end
             end
-            return require("engine.queue.worker").run(options)
+            return require("luxid.queue.worker").run(options)
         end
     end
 
@@ -367,10 +367,10 @@ local function main()
     end
 
     load_app_environment()
-    local app = require("engine.core.project").load()
+    local app = require("luxid.core.project").load()
     local registered = app.migrations and #app.migrations > 0 and app.migrations
     if prune then
-        local count = require("engine.auth.auth").prune()
+        local count = require("luxid.auth.auth").prune()
         Output.line(string.format("%d %s pruned", count, count == 1 and "token" or "tokens"), "success")
     elseif list then
         local routes = app:routes()
@@ -383,11 +383,11 @@ local function main()
     elseif generate or controller or auth then
         assert(not registered, "configure app.migrations_dir to generate discoverable migrations")
         if auth or controller then
-            local files = require("engine.cli.generators.feature_files")
+            local files = require("luxid.cli.generators.feature_files")
             local name = auth and "auth" or action
             local migration = auth and files.auth(app.migrations_dir) or files.generate(app.migrations_dir, name)
             local paths = files.paths(name)
-            local application = require("engine.core.project").application_path()
+            local application = require("luxid.core.project").application_path()
             local prefix = auth and "/" or "/" .. name
             Output.created({ paths.model, paths.controller, paths.test, migration })
             Output.line(string.format("Mounted %s at %s in %s", files.module(paths.controller), prefix, application), "heading")
@@ -405,7 +405,7 @@ local function main()
                 })
             end
         else
-            local migration = require("engine.database.migrations.migration_files").generate(app.migrations_dir, action)
+            local migration = require("luxid.database.migrations.migration_files").generate(app.migrations_dir, action)
             Output.created({ migration })
             Output.next_steps({
                 "Edit " .. migration .. " and define its up(schema) and down(schema) changes.",
@@ -415,7 +415,7 @@ local function main()
         end
     else
         local rollback = action == "rollback"
-        local count = require("engine.database.migrations.migrations").run(registered or app.migrations_dir, rollback and "down" or "up")
+        local count = require("luxid.database.migrations.migrations").run(registered or app.migrations_dir, rollback and "down" or "up")
         local noun = count == 1 and "migration" or "migrations"
         local message = string.format("%d %s %s", count, noun, rollback and "rolled back" or "applied")
         Output.line(message, count > 0 and "success" or "heading")

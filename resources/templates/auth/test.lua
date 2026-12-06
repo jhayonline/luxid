@@ -1,5 +1,5 @@
-local auth = require("engine.auth.auth")
-local client = require("engine.testing.test").client()
+local auth = require("luxid.auth.auth")
+local client = require("luxid.testing.test").client()
 local email, password = "member@example.test", "generated test passphrase"
 local id = auth.provision("Member", email, password)
 local login = client:post("/tokens", { email = email, password = password })

@@ -53,8 +53,8 @@ def launch(framework, directory, port):
     if framework == "fastify":
         return ["node", HERE/"fastify.cjs"]
     if framework == "luxid":
-        init = 'require("benchmarks.release.application"); require("engine.runtime.openresty")'
-        handler = 'require("engine.runtime.openresty").serve(require("benchmarks.release.application"))'
+        init = 'require("benchmarks.release.application"); require("luxid.runtime.openresty")'
+        handler = 'require("luxid.runtime.openresty").serve(require("benchmarks.release.application"))'
     elif framework == "lapis":
         init = ('require("lapis.config")("development", {logging = {requests = false, queries = false, server = false}}); '
                 'require("lapis"); require("benchmarks.release.lapis_app")')
@@ -91,7 +91,7 @@ def measure(args, directory, env, binary):
     if args.workload != "public":
         output([ROOT/"bin/luxid","migrate"], cwd=ROOT, env=env)
         env["LUXID_WRITE_TOKEN"] = output(["luajit","-e",
-            'local u=require("examples.users.model"):create({name="Benchmark"}); print(require("engine.auth.auth").issue(u.id))'],
+            'local u=require("examples.users.model"):create({name="Benchmark"}); print(require("luxid.auth.auth").issue(u.id))'],
             cwd=ROOT, env=env)
         version = sql(env,"SELECT version()") if args.database == "postgres" else sql(env,"SELECT sqlite_version()")
         emit("database", backend=args.database, version=version)

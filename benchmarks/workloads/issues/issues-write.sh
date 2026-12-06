@@ -41,10 +41,10 @@ if [ "$mode" = --postgres ]; then
     created=true
 else
     export LUXID_SQLITE_PATH="$runtime/issues.db"
-    luajit -e 'local db=require("engine.database.database"); assert(db.query("PRAGMA journal_mode=WAL")[1].journal_mode=="wal")'
+    luajit -e 'local db=require("luxid.database.database"); assert(db.query("PRAGMA journal_mode=WAL")[1].journal_mode=="wal")'
 fi
 ./bin/luxid migrate
-token=$(luajit -e 'local user = require("examples.users.model"):create({name = "Benchmark"}); print(require("engine.auth.auth").issue(user.id))')
+token=$(luajit -e 'local user = require("examples.users.model"):create({name = "Benchmark"}); print(require("luxid.auth.auth").issue(user.id))')
 export LUXID_WRITE_TOKEN="$token"
 if [ "$mode" = --sqlite-dispatch ]; then
     python3 benchmarks/workloads/issues/issues-write.py --dispatch

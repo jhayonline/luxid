@@ -1,6 +1,6 @@
-local Router = require("engine.http.router")
-local sign_in_limit = require("engine.auth.sign_in_limit")
-local auth = require("engine.auth.auth")
+local Router = require("luxid.http.router")
+local sign_in_limit = require("luxid.auth.sign_in_limit")
+local auth = require("luxid.auth.auth")
 
 local Tokens = {}
 

@@ -3,7 +3,7 @@ set -eu
 
 name=$1
 root=$(cd "$(dirname "$0")/.." && pwd -P)
-engine="$root/src/engine"
+engine="$root/src/luxid"
 . "$root/scripts/banner.sh"
 case "$(pwd -P)/" in
     "$engine/"*)
@@ -33,10 +33,10 @@ trap 'exit 1' HUP INT TERM
 mkdir -p src/controllers src/migrations src/models src/policies src/jobs src/tests src/services src/factories src/seeders src/requests storage
 mkdir -p .luxid/releases/bundled/src
 cp -R "$root/bin" "$root/scripts" "$root/config" "$root/resources" .luxid/releases/bundled/
-cp -R "$engine" .luxid/releases/bundled/src/engine
+cp -R "$engine" .luxid/releases/bundled/src/luxid
 ln -s releases/bundled .luxid/current
 cat > src/application.lua <<'LUA'
-local App = require("engine.core.app")
+local App = require("luxid.core.app")
 
 local app = App.new({
     database = {

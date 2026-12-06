@@ -14,10 +14,10 @@ if ! cd "$target" 2>/dev/null; then
 fi
 case "$(pwd -P)/" in
     "$source_dir/") luxid_heading 'Already using the supplied checkout'; exit 0 ;;
-    "$source_dir/src/engine/"*) luxid_error 'Expected an app outside the source engine directory.'; exit 1 ;;
+    "$source_dir/src/luxid/"*) luxid_error 'Expected an app outside the source engine directory.'; exit 1 ;;
 esac
 if [ ! -f src/application.lua ] && { [ ! -f application.lua ] || [ ! -d features ]; }; then
     luxid_error 'Expected a generated app directory.' 'Pass the project root that contains src/application.lua.'
     exit 1
 fi
-exec luajit "$source_dir/src/engine/cli/upgrade.lua" "$source_dir"
+exec luajit "$source_dir/src/luxid/cli/upgrade.lua" "$source_dir"

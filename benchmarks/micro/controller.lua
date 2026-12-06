@@ -1,4 +1,4 @@
-local Router = require("engine.http.router")
+local Router = require("luxid.http.router")
 
 local Issues = {}
 

@@ -1,5 +1,5 @@
-local database = require("engine.database.database")
-local router = require("engine.http.router").new()
+local database = require("luxid.database.database")
+local router = require("luxid.http.router").new()
 local Issue = require("src.models.issues")
 
 router:post("/isolation/:marker", function(context)

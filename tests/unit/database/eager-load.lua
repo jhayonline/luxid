@@ -1,4 +1,4 @@
-local db = require("engine.database.database")
+local db = require("luxid.database.database")
 local Issue = require("examples.issues.model")
 local json = require("cjson")
 

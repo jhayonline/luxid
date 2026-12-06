@@ -1,5 +1,5 @@
-local Database = require("engine.database.database")
-local Schema = require("engine.database.schema")
+local Database = require("luxid.database.database")
+local Schema = require("luxid.database.schema")
 local issues = require("examples.issues.migrations.20261205_001_create_issues")
 local authors = require("examples.issues.migrations.20261205_002_add_issue_authors")
 local index = require("examples.issues.migrations.20261205_004_index_issue_status_id")

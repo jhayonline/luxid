@@ -1,5 +1,5 @@
-local App = require("engine.core.app")
-local Router = require("engine.http.router")
+local App = require("luxid.core.app")
+local Router = require("luxid.http.router")
 local example = require("benchmarks.micro.application")
 
 local issue = example:dispatch("GET", "/issues/1")
@@ -29,7 +29,7 @@ routes:get("/empty", function() end)
 local app = App.new()
 app:mount("/", routes)
 assert(app:dispatch("GET", "/private").status == 401)
-local client = require("engine.testing.test").client(app)
+local client = require("luxid.testing.test").client(app)
 local logs = {}
 local original_ngx = ngx
 ngx = { ERR = 1, log = function(level, message)

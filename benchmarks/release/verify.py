@@ -23,7 +23,7 @@ def fixture(directory):
         (app / "src" / (target + ".lua")).write_text(
             text.replace("examples.users.model", "src.models.auth")
                 .replace("examples.issues.model", "src.models.issues"))
-    (app / "src/tests/issues.lua").write_text('''local client = require("engine.testing.test").client(require("engine.core.project").load())
+    (app / "src/tests/issues.lua").write_text('''local client = require("luxid.testing.test").client(require("luxid.core.project").load())
 local response = client:get("/issues")
 assert(response.status == 200 and response.is_page and #response.body.data == 0)
 ''')
@@ -136,9 +136,9 @@ def verify(kind, port):
                     saturation(port, env)
                     assert "too many waiting connect operations" in (directory / "server.log").read_text()
             init = '''assert(ngx.run_worker_thread)
-            package.loaded["engine.auth.password"] = setmetatable({}, {__index = function() error("password work ran inline") end})
-            require("engine.core.project").load()
-            require("engine.runtime.openresty")'''
+            package.loaded["luxid.auth.password"] = setmetatable({}, {__index = function() error("password work ran inline") end})
+            require("luxid.core.project").load()
+            require("luxid.runtime.openresty")'''
             with server(nginx(directory, app, port, workers=2, init=init), app, env, directory, port, "/missing"):
                 multiworker(port, env)
             run(["luajit", ROOT / "tests/unit/database/eager-load.lua"], cwd=ROOT, env=env)

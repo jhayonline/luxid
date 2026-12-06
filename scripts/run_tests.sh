@@ -14,7 +14,7 @@ if [ ! -f "$1" ]; then
     exit 0
 fi
 
-driver=$(luajit -e 'require("engine.core.project").load(); print(require("engine.database.database").driver)')
+driver=$(luajit -e 'require("luxid.core.project").load(); print(require("luxid.database.database").driver)')
 if [ "$driver" = sqlite ]; then
     runtime=$(mktemp -d)
     trap 'rm -rf "$runtime"' EXIT
@@ -25,13 +25,13 @@ elif [ "$driver" = mysql ]; then
     created=false
     cleanup() {
         if [ "$created" = true ]; then
-            luajit -e 'require("engine.database.drivers.mysql").drop_database(os.getenv("MYSQLDATABASE"))' || exit 1
+            luajit -e 'require("luxid.database.drivers.mysql").drop_database(os.getenv("MYSQLDATABASE"))' || exit 1
         fi
     }
     trap cleanup EXIT
     interrupted=false
     trap 'interrupted=true' HUP INT TERM
-    luajit -e 'require("engine.database.drivers.mysql").create_database(os.getenv("MYSQLDATABASE"))'
+    luajit -e 'require("luxid.database.drivers.mysql").create_database(os.getenv("MYSQLDATABASE"))'
     created=true
     trap 'exit 1' HUP INT TERM
     [ "$interrupted" = false ] || exit 1
@@ -61,7 +61,7 @@ if luxid_terminal; then
 fi
 failed=0
 for file do
-    if luajit -e 'require("engine.core.project")' "$file"; then
+    if luajit -e 'require("luxid.core.project")' "$file"; then
         luxid_style '1;32' PASS
         printf ' %s\n' "$file"
     else

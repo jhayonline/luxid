@@ -41,7 +41,7 @@ luxid_row() {
 
 luxid_banner() {
     release=$1
-    IFS= read -r version < "$release/src/engine/VERSION"
+    IFS= read -r version < "$release/src/luxid/VERSION"
 
     if luxid_terminal; then
         printf '\n'

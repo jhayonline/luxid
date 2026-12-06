@@ -1,4 +1,4 @@
-local Model = require("engine.database.orm.model")
+local Model = require("luxid.database.orm.model")
 require("examples.users.model")
 local field = Model.field
 

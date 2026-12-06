@@ -1,7 +1,7 @@
-local Database = require("engine.database.database")
+local Database = require("luxid.database.database")
 local Issue = require("examples.issues.model")
 local app = require("examples.issues.application")
-local Migrations = require("engine.database.migrations.migrations")
+local Migrations = require("luxid.database.migrations.migrations")
 
 local expected = {}
 local connections, closed = 0, 0
@@ -64,7 +64,7 @@ assert(app:dispatch("GET", "/issues/invalid").status == 404)
 local now = 1800000000
 os.time = function() return now end
 local token = string.rep("a", 64)
-local auth = require("engine.auth.auth")
+local auth = require("luxid.auth.auth")
 expect("DELETE FROM luxid_api_tokens WHERE expires_at <= $1", { now }, { affected_rows = 2 })
 assert(auth.prune() == 2)
 local function authenticates(sql)
@@ -362,7 +362,7 @@ expect('DROP INDEX "issues_status_id_idx"')
 expect("DELETE FROM luxid_migrations WHERE name = $1", { index_migration })
 expect("COMMIT")
 assert(Migrations.run(all_modules, "down") == 1)
-local schema = require("engine.database.schema").new(function() error("unexpected SQL") end)
+local schema = require("luxid.database.schema").new(function() error("unexpected SQL") end)
 for _, columns in ipairs({ {}, { "status", "bad column" }, { [1] = "status", [3] = "id" } }) do
     local ok, message = pcall(schema.create_index, schema, "issues", columns, { name = "issues_idx" })
     assert(not ok and not tostring(message):find("unexpected SQL", 1, true))

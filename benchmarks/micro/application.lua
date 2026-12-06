@@ -1,4 +1,4 @@
-local App = require("engine.core.app")
+local App = require("luxid.core.app")
 local Issues = require("benchmarks.micro.controller")
 
 local app = App.new()

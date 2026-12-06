@@ -30,7 +30,7 @@ test "$(./bin/luxid migrate)" = "0 migrations applied"
 luajit -e 'local Issue = require("examples.issues.model"); local issue = Issue:create({title = "First issue"}); assert(issue.id == 1); issue:close()'
 luajit -e 'assert(require("examples.issues.model"):find(1).status == "closed")'
 test "$(./bin/luxid migrate rollback)" = "1 migration rolled back"
-luajit -e 'local db = require("engine.database.database"); assert(#db.query("SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = $1 AND column_name = $2", "luxid_api_tokens", "expires_at") == 0); assert(require("examples.issues.model"):find(1).title == "First issue")'
+luajit -e 'local db = require("luxid.database.database"); assert(#db.query("SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = $1 AND column_name = $2", "luxid_api_tokens", "expires_at") == 0); assert(require("examples.issues.model"):find(1).title == "First issue")'
 test "$(./bin/luxid migrate)" = "1 migration applied"
 mkdir "$runtime/logs"
 ln -s "$PWD" "$runtime/source"
@@ -54,7 +54,7 @@ except HTTPError as error:
 else:
     raise AssertionError("Expected 404")
 PY
-luajit -e 'local user = require("examples.users.model"):create({name = "Sam"}); require("engine.auth.auth").add_credentials(user.id, "http@example.test", "smoke test passphrase")'
+luajit -e 'local user = require("examples.users.model"):create({name = "Sam"}); require("luxid.auth.auth").add_credentials(user.id, "http@example.test", "smoke test passphrase")'
 LUXID_TEST_TOKEN=$(python3 - <<'PYLOGIN'
 import json
 from urllib.error import HTTPError
@@ -82,8 +82,8 @@ for attempt in range(2, 12):
 PYLOGIN
 )
 export LUXID_TEST_TOKEN
-export LUXID_SIBLING_TOKEN=$(luajit -e 'print(require("engine.auth.auth").issue(1))')
-export LUXID_OTHER_TOKEN=$(luajit -e 'local user = require("examples.users.model"):create({name = "Lee"}); print(require("engine.auth.auth").issue(user.id))')
+export LUXID_SIBLING_TOKEN=$(luajit -e 'print(require("luxid.auth.auth").issue(1))')
+export LUXID_OTHER_TOKEN=$(luajit -e 'local user = require("examples.users.model"):create({name = "Lee"}); print(require("luxid.auth.auth").issue(user.id))')
 python3 - <<'PYTHON'
 import json
 import os

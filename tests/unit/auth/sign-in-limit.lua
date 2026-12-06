@@ -1,6 +1,6 @@
-local App = require("engine.core.app")
-local Test = require("engine.testing.test")
-local auth = require("engine.auth.auth")
+local App = require("luxid.core.app")
+local Test = require("luxid.testing.test")
+local auth = require("luxid.auth.auth")
 local app = App.new()
 app:mount("/tokens", require("examples.tokens.controller").route())
 

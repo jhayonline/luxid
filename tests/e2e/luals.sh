@@ -12,7 +12,7 @@ test -f .luarc.json
 rg -q -F -- '---@param context Luxid.Context' src/controllers/todos.lua
 rg -q -F -- '---@param schema Luxid.Schema' src/migrations/*_create_todos.lua
 cat > src/models/todos.lua <<'LUA'
-local Model = require("engine.database.orm.model")
+local Model = require("luxid.database.orm.model")
 
 ---@class TodoRecord: Luxid.Record
 ---@field title string
@@ -23,10 +23,10 @@ return Todo
 LUA
 
 cat > src/probes.lua <<'LUA'
-local App = require("engine.core.app")
+local App = require("luxid.core.app")
 local app = App.new()
 app:PROBE("mount", "routes", "policy", "dispatch")
-local Router = require("engine.http.router")
+local Router = require("luxid.http.router")
 local routes = Router.new()
 routes:PROBE("get", "post", "patch", "delete")
 local Todo = require("src.models.todos")
@@ -59,7 +59,7 @@ function migration.up(schema)
         columns:string("title"):PROBE("nullable", "unique", "references", "default", "primary_key")
     end)
 end
-local Test = require("engine.testing.test")
+local Test = require("luxid.testing.test")
 local client = Test.client()
 client:PROBE("get", "post", "patch", "delete", "bearer")
 local response = client:get("/todos")
@@ -67,7 +67,7 @@ local result = response.PROBE("status", "body", "headers")
 Test.with_fakes(function(fakes)
     local types = fakes.PROBE("mail", "jobs", "storage")
 end)
-local Storage = require("engine.storage.storage")
+local Storage = require("luxid.storage.storage")
 local disk = Storage.disk()
 disk:PROBE("put", "get", "delete")
 LUA

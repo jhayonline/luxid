@@ -1,4 +1,4 @@
-local App = require("engine.core.app")
+local App = require("luxid.core.app")
 local Issues = require("examples.issues.controller")
 
 local Tokens = require("examples.tokens.controller")

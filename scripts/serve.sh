@@ -30,8 +30,8 @@ trap 'exit 1' HUP
 
 mkdir "$runtime/logs"
 ln -s "$PWD" "$runtime/source"
-luajit -e 'require("engine.core.env").write_nginx_directives(".env")' > "$runtime/env.conf"
-luajit -e 'local env = require("engine.core.env"); env.load(".env"); env.write_nginx_http_directives()' > "$runtime/env-http.conf"
+luajit -e 'require("luxid.core.env").write_nginx_directives(".env")' > "$runtime/env.conf"
+luajit -e 'local env = require("luxid.core.env"); env.load(".env"); env.write_nginx_http_directives()' > "$runtime/env-http.conf"
 awk -v port="$port" -v env_file="$runtime/env.conf" -v http_env_file="$runtime/env-http.conf" '
     $0 == "@DOTENV_DIRECTIVES@" {
         while ((getline directive < env_file) > 0) print directive

@@ -107,8 +107,8 @@ def nginx(directory, source, port, workers=1, init=None, handler=None):
         config = config.replace("worker_processes 1;", f"worker_processes {workers};")
         config = config.replace("default_type application/json;", 'default_type application/json;\n        add_header X-Luxid-Worker $pid always;')
     if init is not None:
-        config = config.replace('require("engine.core.project").load()\n        require("engine.runtime.openresty")', init)
+        config = config.replace('require("luxid.core.project").load()\n        require("luxid.runtime.openresty")', init)
     if handler is not None:
-        config = config.replace('require("engine.runtime.openresty").serve(require("engine.core.project").load())', handler)
+        config = config.replace('require("luxid.runtime.openresty").serve(require("luxid.core.project").load())', handler)
     (prefix / "nginx.conf").write_text(config)
     return ["openresty", "-e", "stderr", "-p", str(prefix) + "/", "-c", "nginx.conf"]

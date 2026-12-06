@@ -1,5 +1,5 @@
-local Test = require("engine.testing.test")
-local auth = require("engine.auth.auth")
+local Test = require("luxid.testing.test")
+local auth = require("luxid.auth.auth")
 local Issue = require("examples.issues.model")
 local User = require("examples.users.model")
 local app = require("examples.issues.application")
@@ -52,8 +52,8 @@ os.time = function() return expiring.body.expires_at end
 assert(expiring_client:post("/issues", { title = "At expiry" }).status == 401)
 assert(Issue:count() == count)
 os.time = system_time
-local Database = require("engine.database.database")
-local routes = require("engine.http.router").new()
+local Database = require("luxid.database.database")
+local routes = require("luxid.http.router").new()
 routes:post("/fails", function()
     Database.transaction(function()
         Issue:find(id):update({ title = "Must roll back" })
