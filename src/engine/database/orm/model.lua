@@ -117,5 +117,13 @@ function Model.define(name, fields)
         return Database.transaction(function()
             return work(find(id, Database.sqlite and lookup or lookup .. " FOR UPDATE"))
         end)
+    end
+
+    function model:create(values)
+        local names, placeholders, parameters = assignments(values, true)
+        local insert = Database.mysql and "() VALUES ()" or "DEFAULT VALUES"
+        if #names > 0 then
+            insert = "(" .. table.concat(names, ", ") .. ") VALUES (" .. table.concat(placeholders, ", ") .. ")"
+end
 end
 end
