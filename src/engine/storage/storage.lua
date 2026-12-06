@@ -121,4 +121,11 @@ function Disk:put(key, data)
         end
     end
     if C.close(fd) ~= 0 and not failure then failure = detail("cannot close storage object") end
+    if not failure and C.renameat(folder, temp, folder, name) ~= 0 then
+        failure = detail("cannot save storage object")
+    end
+    if failure then C.unlinkat(folder, temp, 0) end
+    C.close(folder)
+    if failure then return nil, failure end
+    return true
 end
