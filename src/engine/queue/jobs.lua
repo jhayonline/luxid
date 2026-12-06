@@ -195,3 +195,14 @@ function Jobs.failed(limit)
     return Database.query("SELECT id, queue, name, attempts, last_error, failed_at FROM luxid_jobs "
         .. "WHERE failed_at IS NOT NULL ORDER BY failed_at DESC, id DESC LIMIT " .. tostring(limit))
 end
+
+function Jobs.retry(id)
+    assert(type(id) == "number" and id >= 1 and id == math.floor(id), "expected a positive job id")
+    return Database.transaction(function(execute)
+        local lock = Database.sqlite and "" or " FOR UPDATE"
+        if not execute("SELECT id FROM luxid_jobs WHERE id = $1 AND failed_at IS NOT NULL" .. lock, id)[1] then
+            return false
+end
+end
+)
+end
