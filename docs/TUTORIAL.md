@@ -101,3 +101,16 @@ function migration.up(schema)
     schema:create_index("todos", { "user_id", "id" }, { name = "todos_user_id_id_idx" })
 end
 ```
+
+Replace `migration.down` with:
+
+```lua
+function migration.down(schema)
+    schema:drop_index("todos_user_id_id_idx")
+    schema:drop_table("todos")
+end
+```
+
+The foreign key makes the owner mandatory. Deleting a user cascades to their todos. The index supports listing one user's todos in ID order.
+
+**Pause and predict:** What should the database do if a request tries to create a todo with no `user_id`?
