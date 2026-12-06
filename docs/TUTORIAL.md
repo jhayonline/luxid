@@ -402,3 +402,15 @@ curl -i -X PATCH "http://127.0.0.1:8080/todos/$TODO_ID" \
 curl -i -X DELETE "http://127.0.0.1:8080/todos/$TODO_ID" \
   -H "Authorization: Bearer $LUXID_TOKEN"
 ```
+
+The list, detail, and mutation routes require a bearer token. Add the `Authorization` header to each request after sign-in.
+
+## 9. Where to go next
+
+- Add due dates with a new migration, a `field.integer()` timestamp, validation, and a filter.
+- Add pagination with `Todo:where(...):paginate(...)` and return the result with `context:json_page(...)`.
+- Add a `close` action and policy rule if you want a dedicated operation instead of changing `completed` through PATCH.
+- Try PostgreSQL by setting `LUXID_DATABASE=postgres` in `.env` along with `PGDATABASE`, `PGUSER`, `PGHOST`, and `PGPORT`, then running the same migrations.
+- Try MySQL by changing the driver to `mysql`, setting `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLHOST`, and `MYSQLPORT`, and installing LuaSQL's MySQL driver for CLI commands.
+
+The current Luxid engine provides a JSON API backend. Views, HTML forms, and browser sessions are separate work and are not part of this tutorial.
