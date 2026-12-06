@@ -129,3 +129,11 @@ function Disk:put(key, data)
     if failure then return nil, failure end
     return true
 end
+
+function Disk:get(key)
+    local parts = segments(key)
+    local fake = fake_disk(self)
+    if fake then return fake:get(key) end
+    local folder, name, code = parent(self.root, parts)
+    if not folder then return nil, code == 2 and "not found" or name end
+end
