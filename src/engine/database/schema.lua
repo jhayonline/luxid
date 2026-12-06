@@ -37,3 +37,14 @@ function Column:unique()
     self.is_unique = true
     return self
 end
+
+function Column:default(value)
+    if type(value) == "boolean" then
+        self.default_sql = value and "TRUE" or "FALSE"
+        return self
+    end
+    if require("engine.validation.validation").integer(value) then
+        self.default_sql = string.format("%d", value)
+        return self
+end
+end
