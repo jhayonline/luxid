@@ -18,3 +18,11 @@ python3 benchmarks/release/verify.py postgres
 ```
 
 Each invocation runs `luxid new`, `luxid gen auth`, and `luxid gen controller issues` in a temporary directory. The fixture mounts the example issues controller and policy against the generated user model. It migrates the database, provisions two accounts, and starts `luxid dev`. A real HTTP client signs in, creates and reads an issue, checks 401/422/403 responses, signs out, and attempts a revoked write. A separate SQL count verifies that only one issue persisted.
+
+A second OpenResty instance runs two workers. Keep-alive clients pin requests to two observed worker PIDs and alternate ten sign-ins across them. Each worker must authenticate one valid password before the remaining attempts exercise incorrect passwords. The eleventh must return 429. The HTTP-worker Lua VM rejects inline password calls in this test, so successful password verification attempts must run through the configured worker thread pool. Sixteen overlapping requests exercise isolated path parameters and transactions, with eight committed rows and eight intentional rollbacks. PostgreSQL also checks transaction IDs across a coroutine yield. Diagnostic routes exist only inside the temporary test app. Port 18084 is configurable with `--port`.
+
+## 9. Luxid HTTP performance
+
+```sh
+python3 benchmarks/release/measure.py > luxid-http.jsonl
+```
