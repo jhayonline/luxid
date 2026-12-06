@@ -44,4 +44,13 @@ local function upgrade()
     run("mkdir -p .luxid/releases")
     local release_paths = { "bin", "scripts", "config", "resources", "src/engine" }
     local current = ".luxid/current/"
+    local unchanged = true
+    for _, path in ipairs(release_paths) do
+        if os.execute("diff -qr " .. quote(current .. path) .. " " .. quote(source .. "/" .. path) .. " >/dev/null 2>&1") ~= 0 then
+            unchanged = false
+            break
+        end
+    end
+    if unchanged then
+end
 end
