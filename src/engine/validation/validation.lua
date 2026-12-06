@@ -61,3 +61,18 @@ local function length(text)
     end
     return count
 end
+
+Validation.text_length = length
+
+function Validation.validate(context, rules, options)
+    if getmetatable(rules) == Definition then
+        options = options or rules.options
+        rules = rules.rules
+    end
+    if not context.input then
+        local request = context.request
+        if not request or not request.read_json then reject(400, { error = "Expected a JSON object" }) end
+        local input, status, message = request.read_json()
+        if not input then reject(status, { error = message }) end
+end
+end
