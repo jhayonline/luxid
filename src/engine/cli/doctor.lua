@@ -105,5 +105,13 @@ function Doctor.run()
         end
         check_database(Database)
     else
+        if check_module("engine.database.drivers.sqlite") then
+            check_module("engine.database.drivers.sqlite_token")
+        end
+        check_database(Database)
+    end
+
+    return failed and 1 or 0
 end
-end
+
+return Doctor
