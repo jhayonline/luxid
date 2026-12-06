@@ -4,6 +4,7 @@ set -eu
 name=$1
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 engine="$root/src/engine"
+. "$root/scripts/banner.sh"
 case "$(pwd -P)/" in
     "$engine/"*) echo "Create the application outside the engine directory" >&2; exit 1 ;;
 esac
@@ -56,5 +57,21 @@ cp .env.example .env
     cat "$root/resources/templates/README.md"
 } > README.md
 trap - EXIT HUP INT TERM
-printf 'Created %s\n' "$name"
-printf '%s\n' "Next steps:" "1. cd $name" "2. Run luxid doctor to check your setup." "3. Run luxid gen controller todos to generate a model, controller, test, and migration." "4. Run luxid dev to start the development server."
+luxid_banner "$root"
+if luxid_terminal; then
+    luxid_heading "Created $name"
+    printf '  Project guide  '
+    luxid_style '4;36' "$name/README.md"
+    printf '\n\n'
+    luxid_heading 'Next steps'
+    luxid_row 27 "cd $name" 'Open the project directory'
+    luxid_row 27 'luxid doctor' 'Check your local setup'
+    luxid_row 27 'luxid gen controller todos' 'Generate a starter endpoint'
+    luxid_row 27 'luxid migrate' 'Apply database migrations'
+    luxid_row 27 'luxid dev' 'Start the development server'
+    printf '\n'
+else
+    printf 'Created %s\n' "$name"
+    printf '%s\n' "See $name/README.md for the full walkthrough." "" \
+        "  cd $name" "  luxid doctor" "  luxid gen controller todos" "  luxid migrate" "  luxid dev"
+fi

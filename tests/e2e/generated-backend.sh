@@ -5,7 +5,9 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 runtime=$(mktemp -d)
 trap 'rm -rf "$runtime"' EXIT
 cd "$runtime"
-"$root/bin/luxid" new tracker
+"$root/bin/luxid" new tracker > created.log
+cat created.log
+rg -Fx "$("$root/bin/luxid" --version)" created.log
 cd tracker
 rg -Fx '# tracker' README.md
 rg -Fx 'luxid migrate' README.md

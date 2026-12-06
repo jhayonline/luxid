@@ -49,4 +49,5 @@ until curl -fsS -o body -w '%{http_code}' "http://127.0.0.1:$port/projects" > st
 done
 test "$(cat status)" = 200
 test "$(cat body)" = '[]'
+rg -Fx "$("$root/bin/luxid" --version)" current.log
 if rg 'unapplied migration|could not check migration status' current.log; then exit 1; fi

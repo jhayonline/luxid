@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
-. "$(dirname "$0")/lua_path.sh"
+root=$(cd "$(dirname "$0")/.." && pwd -P)
+. "$root/scripts/lua_path.sh"
+. "$root/scripts/banner.sh"
 
 port=$1
 export PGUSER=${PGUSER:-${USER:-$(id -un)}}
@@ -36,8 +38,8 @@ awk -v port="$port" -v env_file="$runtime/env.conf" -v http_env_file="$runtime/e
         next
     }
     { gsub("@PORT@", port); print }
-' "$(dirname "$0")/../config/openresty/serve.conf" > "$runtime/nginx.conf"
-echo "Starting Luxid at http://127.0.0.1:$port" >&2
+' "$root/config/openresty/serve.conf" > "$runtime/nginx.conf"
+luxid_banner "$root" >&2
 start_server() {
     openresty -e stderr -p "$runtime/" -c nginx.conf &
     server=$!
@@ -53,7 +55,19 @@ fingerprint() {
 }
 previous=$(fingerprint)
 reloading=false
-echo "Watching Lua and OpenResty config files for changes" >&2
+{
+    url="http://127.0.0.1:$port"
+    if luxid_terminal; then
+        luxid_heading 'Development server'
+        luxid_row 8 'Local' "$url"
+        luxid_row 8 'Reload' 'Watching Lua and OpenResty config files'
+        luxid_row 8 'Stop' 'Press Ctrl-C'
+        printf '\n'
+    else
+        printf 'Starting Luxid at %s\n' "$url"
+        printf 'Watching Lua and OpenResty config files for changes\n'
+    fi
+} >&2
 start_server
 while sleep 0.5; do
     if [ -n "$server" ] && ! kill -0 "$server" 2>/dev/null; then
