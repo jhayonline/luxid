@@ -108,7 +108,11 @@ function Database.transaction(work)
         transactions[owner] = nil
         if not ok or failed then
             query(connection, "ROLLBACK")
+            error(failed or result, 0)
+        end
+        query(connection, "COMMIT")
+        return result
+    end)
 end
-end
-)
-end
+
+return Database
