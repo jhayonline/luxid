@@ -152,3 +152,16 @@ assert(edit_issue({ title = title }).status == 404)
 lock_issue({ { id = 12, author_id = 19 } })
 expect("ROLLBACK")
 assert(edit_issue({ title = title }).status == 403)
+
+local function editable()
+    lock_issue({ { id = 12, author_id = 17, title = title, description = "Keep", status = "open" } })
+end
+for _, invalid in ipairs({
+    { title = null }, { title = "  " }, { title = string.rep("x", 201) }, { description = false },
+    { author_id = 42, title = "Ignored" }, { status = "closed" }, { id = 9 },
+}) do
+    editable()
+    expect("ROLLBACK")
+    assert(edit_issue(invalid).status == 422)
+end
+editable()
