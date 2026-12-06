@@ -108,3 +108,12 @@ def saturation(port, env):
     with ThreadPoolExecutor(48) as pool:
         pending = [pool.submit(hold, i) for i in range(48)]
         peak = 0
+        while not all(f.done() for f in pending):
+            peak = max(peak, int(sql(env, "SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() "
+                                     "AND state='active' AND query='SELECT pg_sleep(0.75)'")))
+        statuses = Counter(f.result() for f in pending)
+    print(f"PostgreSQL pool under 48 simultaneous requests: peak active {peak}, HTTP statuses {dict(statuses)}", flush=True)
+    assert peak == 10 and statuses[500] > 0 and statuses[200] > 0 and statuses[200] + statuses[500] == 48
+    with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=10)) as conn:
+        assert request(conn, "GET", "/probe/hold")[0] == 200
+
