@@ -58,6 +58,15 @@ function SQLite.query(db, null, sql, ...)
         local rows = {}
         local rc = lib.sqlite3_step(stmt)
         while rc == 100 do
+            local row = {}
+            for i = 0, lib.sqlite3_column_count(stmt) - 1 do
+                local key = ffi.string(lib.sqlite3_column_name(stmt, i))
+                local kind = lib.sqlite3_column_type(stmt, i)
+                if kind == 1 or kind == 2 then
+                    local number = lib.sqlite3_column_double(stmt, i)
+                    local declared = lib.sqlite3_column_decltype(stmt, i)
+end
+end
 end
 end
 )
