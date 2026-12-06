@@ -462,3 +462,25 @@ return {
 Run `luxid schedule run` for one scheduling pass. For recurring operation, have cron call it from the app root, and run `luxid jobs work --queue reports` for the reports queue or `luxid jobs work --queue mail` for mail. `every` takes seconds. `daily_at` uses UTC. A pass considers the current time slot and does not replay earlier slots. The database lets concurrent scheduler processes queue each named task once per slot. Use a scheduler interval short enough for the timing you need.
 
 ### Upload and store files
+
+Use `context:upload("file")` in a controller that accepts `multipart/form-data`. It returns the bytes as `data`, the byte count as `size`, and the client-supplied `filename` and `content_type`. Choose storage keys on the server and treat those two metadata fields as untrusted.
+
+```lua
+local Storage = require("engine.storage.storage")
+
+function Attachments.store(context)
+    local file = context:upload("file", { max_bytes = 2 * 1024 * 1024 })
+    local key = "attachments/" .. context.user.id .. "/latest.bin"
+    assert(Storage.disk():put(key, file.data))
+    return context:json({ size = file.size }, 201)
+end
+
+function Attachments.show(context)
+    local key = "attachments/" .. context.user.id .. "/latest.bin"
+    local bytes, err = Storage.disk():get(key)
+    if err == "not found" then
+        return context:json({ error = "File not found" }, 404)
+    end
+    return context:download(assert(bytes, err), "attachment.bin")
+end
+```
