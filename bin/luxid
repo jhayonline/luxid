@@ -160,6 +160,14 @@ local function main()
     elseif command == "new" and count == 2 then
         if not action:match("^[a-zA-Z0-9][a-zA-Z0-9_-]*$") then
             io.stderr:write("Expected an application directory name such as tracker or issue-tracker\n")
+            return 2
+        end
+        return run_script("new_app", action)
+    elseif command == "dev" then
+        local port = dev_port()
+        if not port then
+            io.stderr:write("Usage: luxid dev [--port <1-65535>]\n")
+            return 2
 end
 end
 end
