@@ -151,3 +151,9 @@ end
 function Query:first()
     return self:limit(math.min(self.maximum or 1, 1)):all()[1]
 end
+
+function Query:exists()
+    local maximum = math.min(self.maximum or 1, 1)
+    local sql, parameters = compile(self, "SELECT 1 FROM " .. self.table_name, nil, maximum)
+    return Database.query(sql, unpack(parameters))[1] ~= nil
+end
