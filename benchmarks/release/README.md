@@ -40,3 +40,18 @@ The verification commands above check the 50-issue/five-author case. The Postgre
 ```
 
 The [local SQLite samples](../baselines/sqlite-dispatch.json) cover three runs of 4,096 authenticated writes at each level. The median rates were 29,163, 6,921, and 7,277 writes/s for 1, 8, and 32 Lua processes. Median p99 values were 0.07, 11.45, and 30.78 ms. All 36,864 measured requests returned 201 and persisted one row each. These samples time the in-process request client and SQLite. HTTP throughput requires the live benchmark above.
+
+## 11. Lapis and Fastify comparison
+
+Install Lapis for LuaJIT's Lua 5.1 module path, then install the comparison-only Node dependencies. The Fastify fixture uses Node 20+.
+
+```sh
+luarocks --lua-version=5.1 install lapis 1.20.0
+npm install --prefix benchmarks/release
+python3 benchmarks/release/measure.py --database postgres \
+  --frameworks bare luxid lapis fastify > framework-comparison.jsonl
+```
+
+The three framework applications each serve a dynamic `GET /issues/1` with the same JSON object. Their authenticated `POST /issues` looks up the bearer digest and expiry, validates a title, inserts the issue into the same PostgreSQL schema, and returns the same three fields. They use one application process, a ten-connection pool with twenty waiting slots, access logging disabled, and the same load client and machine. Lapis uses OpenResty and pgmoon. Fastify uses Node and pg. Each run checks a missing record, unauthorized write, invalid title, and persisted success before measurements. Use `--workload public` to compare JSON routing without a database. The report records the actual framework versions. See the [Lapis actions reference](https://leafo.net/lapis/reference/actions.html) and [Fastify routes reference](https://fastify.dev/docs/latest/Reference/Routes/).
+
+Live HTTP throughput, multi-worker results, native PostgreSQL pool saturation, and comparison rankings are pending a network-enabled run. The development sandbox denied localhost socket operations and access to native PostgreSQL. The query-count check passed on SQLite and embedded PostgreSQL.
