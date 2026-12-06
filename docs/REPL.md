@@ -11,3 +11,13 @@ From the app root containing `src/`:
 ```sh
 luxid repl
 ```
+
+Luxid reads `.env` using the same rules as other app commands, then loads `src/application.lua` and connects through the database configured by the app. Exported shell variables take precedence over values in `.env`.
+
+The prompt prints the selected database driver and each model it discovers, for example:
+
+```text
+Loaded model: models.issues
+Luxid REPL (sqlite). Type help for examples; Ctrl-D or exit to leave.
+luxid>
+```
