@@ -1,0 +1,80 @@
+#!/bin/sh
+set -eu
+. "$(dirname "$0")/lua_path.sh"
+
+port=$1
+export PGUSER=${PGUSER:-${USER:-$(id -un)}}
+command -v openresty >/dev/null || { echo "luxid dev requires OpenResty on PATH" >&2; exit 1; }
+test -f src/application.lua || test -f application.lua || { echo "Run luxid dev from the app root containing src/application.lua" >&2; exit 1; }
+
+runtime=$(mktemp -d)
+server=
+cleanup() {
+    if [ -n "$server" ]; then
+        kill -TERM "$server" 2>/dev/null || :
+        wait "$server" 2>/dev/null || :
+    fi
+    rm -rf "$runtime"
+}
+trap cleanup EXIT
+trap 'exit 0' INT TERM
+trap 'exit 1' HUP
+
+mkdir "$runtime/logs"
+ln -s "$PWD" "$runtime/source"
+luajit -e 'require("engine.core.env").write_nginx_directives(".env")' > "$runtime/env.conf"
+luajit -e 'local env = require("engine.core.env"); env.load(".env"); env.write_nginx_http_directives()' > "$runtime/env-http.conf"
+awk -v port="$port" -v env_file="$runtime/env.conf" -v http_env_file="$runtime/env-http.conf" '
+    $0 == "@DOTENV_DIRECTIVES@" {
+        while ((getline directive < env_file) > 0) print directive
+        close(env_file)
+        next
+    }
+    $0 == "    @DOTENV_HTTP_DIRECTIVES@" {
+        while ((getline directive < http_env_file) > 0) print "    " directive
+        close(http_env_file)
+        next
+    }
+    { gsub("@PORT@", port); print }
+' "$(dirname "$0")/../config/openresty/serve.conf" > "$runtime/nginx.conf"
+echo "Starting Luxid at http://127.0.0.1:$port" >&2
+start_server() {
+    openresty -e stderr -p "$runtime/" -c nginx.conf &
+    server=$!
+}
+
+fingerprint() {
+    find -L . \
+        -path './.git' -prune -o \
+        -path './.luxid' -prune -o \
+        -path './storage' -prune -o \
+        -type f \( -name '*.lua' -o -name '*.conf' \) -print0 \
+        | xargs -0 cksum | cksum | awk '{ print $1 ":" $2 }'
+}
+previous=$(fingerprint)
+reloading=false
+echo "Watching Lua and OpenResty config files for changes" >&2
+start_server
+while sleep 0.5; do
+    if [ -n "$server" ] && ! kill -0 "$server" 2>/dev/null; then
+        status=0
+        wait "$server" || status=$?
+        server=
+        if [ "$reloading" = false ]; then
+            if [ "$status" -eq 0 ]; then status=1; fi
+            exit "$status"
+        fi
+        echo "Luxid reload failed. Waiting for the next code change." >&2
+    fi
+    current=$(fingerprint)
+    if [ "$current" != "$previous" ]; then
+        echo "Detected a code change; restarting Luxid" >&2
+        if [ -n "$server" ]; then
+            kill -TERM "$server" 2>/dev/null || :
+            wait "$server" 2>/dev/null || :
+        fi
+        previous=$current
+        reloading=true
+        start_server
+    fi
+done
