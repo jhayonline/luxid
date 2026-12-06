@@ -60,3 +60,10 @@ assert(app:dispatch("GET", "/issues/007").body.title == title)
 expect(lookup, { 8 }, {})
 assert(app:dispatch("GET", "/issues/8").status == 404)
 assert(app:dispatch("GET", "/issues/invalid").status == 404)
+
+local now = 1800000000
+os.time = function() return now end
+local token = string.rep("a", 64)
+local auth = require("engine.auth.auth")
+expect("DELETE FROM luxid_api_tokens WHERE expires_at <= $1", { now }, { affected_rows = 2 })
+assert(auth.prune() == 2)
