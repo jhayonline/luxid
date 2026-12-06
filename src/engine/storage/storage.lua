@@ -165,5 +165,13 @@ function Disk:delete(key)
     if not folder then
         if code == 2 then return false end
         return nil, name
+    end
+    local status = C.unlinkat(folder, name, 0)
+    code = ffi.errno()
+    C.close(folder)
+    if status == 0 then return true end
+    if code == 2 then return false end
+    return nil, detail("cannot delete storage object", code)
 end
-end
+
+local Storage = {}
