@@ -84,3 +84,14 @@ function SQLite.query(db, null, sql, ...)
     if not ok then error(result, 0) end
     return result
 end
+
+function SQLite.connected(path, work)
+    local db = idle
+    idle = nil
+    if not db then
+        local out = ffi.new("sqlite3 *[1]")
+        local rc = lib.sqlite3_open(path, out)
+        assert(out[0] ~= nil, "cannot allocate SQLite connection")
+        db = ffi.gc(out[0], lib.sqlite3_close)
+end
+end
