@@ -65,6 +65,12 @@ function SQLite.query(db, null, sql, ...)
                 if kind == 1 or kind == 2 then
                     local number = lib.sqlite3_column_double(stmt, i)
                     local declared = lib.sqlite3_column_decltype(stmt, i)
+                    if declared ~= nil and lib.sqlite3_stricmp(declared, "boolean") == 0 then
+                        row[key] = number ~= 0
+                    else
+                        row[key] = number
+                    end
+                elseif kind ~= 5 then
 end
 end
 end
