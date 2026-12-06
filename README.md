@@ -237,3 +237,15 @@ Run app commands from the application root. Use `luxid gen <thing>` to generate 
 | `luxid jobs failed` / `luxid jobs retry <id>` | Lists failed jobs or returns one to the queue. |
 | `luxid gen schedule` | Generates the schedule file and supporting migrations. |
 | `luxid schedule run` | Queues jobs that are due in the current scheduling pass. |
+
+Run `luxid gen controller projects` with a lowercase plural name such as `projects` or `project_tasks`. The command creates `src/controllers/projects.lua`, `src/models/projects.lua`, `src/tests/projects.lua`, and a numbered `create_projects` migration. It mounts the controller at `/projects` in `src/application.lua`:
+
+```lua
+app:mount("/projects", require("src.controllers.projects").route())
+```
+
+Run `luxid test` to check the mounted feature. The generated endpoint returns the first 50 records ordered by ID. A fresh table returns `[]`.
+
+If the development server finds unapplied migrations, it prints how many are pending and keeps running. Run `luxid migrate` from the app root to apply them. The startup check only reads migration history and leaves a missing SQLite database file untouched.
+
+### Run the app locally
