@@ -126,5 +126,11 @@ function App:mount(prefix, router)
     end
 
     for _, route in ipairs(staged) do
-end
+        route.index.shapes[route.shape] = route.path
+        if next(route.names) then
+            Path.insert(route.index.dynamic, route)
+        else
+            route.index.exact[route.path] = route
+        end
+    end
 end
