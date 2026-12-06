@@ -12,4 +12,10 @@ local function load_crypto()
         "/usr/local/opt/openssl@3/lib/libcrypto.3.dylib",
     }
     local configured = os.getenv("LUXID_OPENSSL_LIB")
+    if configured then table.insert(candidates, 1, configured) end
+    for _, path in ipairs(candidates) do
+        local ok, library = pcall(ffi.load, path)
+        if ok then return library end
+    end
+    error("cannot load a versioned OpenSSL 3 libcrypto; set LUXID_OPENSSL_LIB")
 end
