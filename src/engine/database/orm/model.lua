@@ -76,7 +76,14 @@ function Model.define(name, fields)
             assert(field and key ~= "id", "unknown or read-only field: " .. tostring(key))
             if value == Model.NULL then
                 assert(field.optional, "required field: " .. key)
-end
+            elseif field.kind == "integer" then
+                assert(integer(value), "expected integer: " .. key)
+            elseif field.kind == "boolean" then
+                assert(type(value) == "boolean", "expected boolean: " .. key)
+            else
+                assert(type(value) == "string", "expected string: " .. key)
+            end
+            keys[#keys + 1] = key
 end
 end
 end
