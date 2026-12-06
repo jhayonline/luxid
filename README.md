@@ -113,3 +113,16 @@ Run `luxid doctor` to check the local runtime and database configuration. Then r
 From the generated app directory, run `luxid gen auth`. It creates editable files under `src/models/`, `src/controllers/`, and `src/tests/` and a migration in the configured migration directory. The migration creates the users, credentials, and bearer-token tables. The bundled issues example already owns those tables.
 
 The generator mounts the auth controller at `/` in `src/application.lua`:
+
+```lua
+app:mount("/", require("src.controllers.auth").route())
+```
+
+New applications already use SQLite. Their `src/application.lua` sets the database driver and file path:
+
+```sh
+luxid migrate
+luxid user create sam@example.test "Sam"
+luxid test
+luxid dev
+```
