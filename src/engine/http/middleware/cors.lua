@@ -113,5 +113,14 @@ function Cors.preflight(config, request, route_exists)
     if not origin then return { status = 403, headers = headers, body = { error = "CORS origin is not allowed" } } end
     if not route_exists(request.cors_method) then
         return { status = 404, headers = headers, body = { error = "Route not found for CORS preflight" } }
+    end
+    local requested = request.cors_headers
+    local allowed = {}
+    if requested and requested ~= "" then
+        for part in (requested .. ","):gmatch("(.-),") do
+            local name = part:match("^%s*(.-)%s*$")
+            if not header_name(name) or not config.allowed[name:lower()] then
+end
+end
 end
 end
