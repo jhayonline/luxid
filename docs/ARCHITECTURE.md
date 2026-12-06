@@ -198,3 +198,13 @@ The request body is read only when validation asks for it. Query parameters are 
 `engine.http.router` stores the method, local path, and ordered handler functions. It does not execute handlers. `engine.core.app` mounts and indexes those routes and performs dispatch.
 
 Middleware and actions use the same contract:
+
+```lua
+function handler(context)
+    if should_stop(context) then
+        return context:json({ error = "Not allowed" }, 403)
+    end
+end
+```
+
+Returning `nil` means “continue.” Returning a response ends dispatch. A context response is a Lua table such as `{ status = 201, body = value }`. `context:json_array` marks array output explicitly so an empty list serializes as `[]`. `context:json_page` serializes `{data, next_cursor}` and emits an explicit JSON `null` cursor when there is no next page.
