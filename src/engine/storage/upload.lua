@@ -26,6 +26,12 @@ local function parameters(value)
             parameter, tail = table.concat(chunks), tail:sub(index + 1)
         else
             local last
-end
-end
+            parameter, last = tail:match("^([^%s;\"%c]+)()")
+            if not parameter then return nil end
+            tail = tail:sub(last)
+        end
+        if parameter:find("%c") then return nil end
+        parsed[key] = parameter
+    end
+    return head:match("^%s*(.-)%s*$"):lower(), parsed
 end
