@@ -77,7 +77,11 @@ function Transport.send(settings, content)
         if settings.username and settings.username ~= "" then
             set("username", settings.username)
             set("password", settings.password)
-end
-end
-)
+        end
+        set("error_buffer", error_buffer)
+        local status = curl.curl_easy_perform(handle)
+        if status ~= 0 and error_buffer[0] ~= 0 then error(ffi.string(error_buffer), 0) end
+        check(status)
+    end)
+    curl.curl_easy_cleanup(handle)
 end
