@@ -18,4 +18,12 @@ local function inspect(value, depth, seen)
         if type(left) == type(right) then return tostring(left) < tostring(right) end
         return type(left) < type(right)
     end)
+
+    local entries = {}
+    for index = 1, math.min(#keys, 50) do
+        local key = keys[index]
+        local label = type(key) == "string" and key:match("^[%a_][%w_]*$") and key
+            or "[" .. inspect(key, depth + 1, seen) .. "]"
+        entries[#entries + 1] = string.rep("  ", depth + 1) .. label .. " = " .. inspect(value[key], depth + 1, seen)
+end
 end
