@@ -72,6 +72,14 @@ function Auth.provision(name, email, password)
     email = login_email(email)
     local hash = hash_password(password)
     return Database.transaction(function(execute)
-end
-)
+        local id
+        if Database.mysql then
+            execute("INSERT INTO users (name) VALUES ($1)", name)
+            id = tonumber(execute("SELECT LAST_INSERT_ID() AS id")[1].id)
+        else
+            id = execute("INSERT INTO users (name) VALUES ($1) RETURNING id", name)[1].id
+        end
+        credentials(id, email, hash)
+        return id
+    end)
 end
