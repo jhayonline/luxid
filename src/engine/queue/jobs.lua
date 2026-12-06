@@ -64,3 +64,12 @@ function Jobs.handler(name)
     Jobs.handlers[name] = handler
     return handler
 end
+
+function Jobs.push(name, payload, options)
+    valid_name(name, "job name")
+    options = options or {}
+    assert(type(options) == "table", "job options must be a table")
+    payload = payload or {}
+    assert(type(payload) == "table", "job payload must be a table")
+    local queue = options.queue or "default"
+end
