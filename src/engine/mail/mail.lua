@@ -88,3 +88,19 @@ local function validate_content(options)
     if options.text == nil and options.html == nil then return nil, "provide a text body, an HTML body, or both" end
     return true
 end
+
+local function message(options, from, to)
+    local headers = {
+        "From: " .. from,
+        "To: " .. table.concat(to, ", "),
+        "Subject: " .. encode_subject(options.subject),
+        "Date: " .. os.date("!%a, %d %b %Y %H:%M:%S +0000"),
+        "MIME-Version: 1.0",
+    }
+    local text = options.text and normalize_body(options.text)
+    local html = options.html and normalize_body(options.html)
+    if text and html then
+        local boundary = string.format("luxid_%x_%x", os.time(), math.random(0, 2147483647))
+        headers[#headers + 1] = 'Content-Type: multipart/alternative; boundary="' .. boundary .. '"'
+end
+end
