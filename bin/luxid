@@ -126,7 +126,14 @@ local function main()
             if resolved ~= nil then
                 local executable = ffi.string(resolved)
                 ffi.C.free(resolved)
-end
-end
+                if executable ~= root .. "/bin/luxid" then
+                    return exec({ executable, unpack(arg, 1, #arg) })
+                end
+            end
+        end
+    end
+    if arg[1] == "--version" and #arg == 1 then
+        local file = assert(io.open(cli_root() .. "/src/engine/VERSION"))
+        print("Luxid " .. assert(file:read("*l")))
 end
 end
