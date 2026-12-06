@@ -165,3 +165,14 @@ function Schema:create_table(name, define)
     local suffix = Database.mysql and " ENGINE=InnoDB" or ""
     self.execute("CREATE TABLE " .. identifier(name) .. " (" .. table.concat(definitions, ", ") .. ")" .. suffix)
 end
+
+function Schema:create_index(table_name, columns, options)
+    assert(type(options) == "table" and options.name, "expected an index name")
+    assert(type(columns) == "table" and #columns > 0, "expected an ordered list of index columns")
+    local names = {}
+    local count = 0
+    for position, name in pairs(columns) do
+        assert(type(position) == "number" and position >= 1 and position <= #columns
+            and position == math.floor(position), "expected an ordered list of index columns")
+end
+end
