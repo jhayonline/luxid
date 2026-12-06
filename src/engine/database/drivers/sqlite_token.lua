@@ -34,3 +34,11 @@ function Token.new()
     assert(crypto.RAND_bytes(buffer, 32) == 1, "cannot generate token")
     return hex(buffer)
 end
+
+function Token.digest(value)
+    local buffer = ffi.new("unsigned char[32]")
+    assert(crypto.SHA256(value, #value, buffer) ~= nil, "cannot hash token")
+    return hex(buffer)
+end
+
+return Token
