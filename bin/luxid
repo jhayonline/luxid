@@ -227,5 +227,13 @@ local function main()
             print(string.format("%d scheduled %s queued", queued, queued == 1 and "job" or "jobs"))
         end
         return 0
+    elseif command == "job" and count == 2 then
+        load_app_environment()
+        local path, migration, created = require("engine.queue.jobs").generate(action)
+        print("Created " .. path)
+        if created then print("Created " .. migration) end
+        print("1. Add the job's work to the function in " .. path .. ".")
+        if not migration then print("   Check that your explicit migration list creates the jobs table.") end
+        print("2. Apply pending migrations with luxid migrate.")
 end
 end
