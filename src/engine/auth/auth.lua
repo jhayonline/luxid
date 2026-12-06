@@ -167,3 +167,13 @@ function Auth.prune()
     end
     return Database.query(sql, cutoff).affected_rows
 end
+
+function Auth.revoke_current(context)
+    assert(context.user and context.current_token, "token revocation requires authentication")
+    Database.query([[
+        DELETE FROM luxid_api_tokens
+        WHERE digest = ]] .. digest_sql .. " AND user_id = $2",
+        tokens and tokens.digest(context.current_token) or context.current_token, context.user.id)
+end
+
+return Auth
