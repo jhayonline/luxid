@@ -28,6 +28,13 @@ local function value_from(raw, path, line_number)
         end
         local value = raw:sub(2, close - 1)
         if quote == '"' then
-end
-end
+            value = value:gsub("\\([\\\"nrt])", function(escaped)
+                local escapes = { ["\\"] = "\\", ['"'] = '"', n = "\n", r = "\r", t = "\t" }
+                return escapes[escaped]
+            end)
+        end
+        return value
+    end
+    raw = raw:gsub("%s+#.*$", "")
+    return trim(raw)
 end
