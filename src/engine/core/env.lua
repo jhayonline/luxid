@@ -78,3 +78,12 @@ local function read(path)
     file:close()
     return variables
 end
+
+function Env.load(path)
+    path = path or ".env"
+    for _, variable in ipairs(read(path)) do
+        if ffi.C.setenv(variable.name, variable.value, 0) ~= 0 then
+            error("could not load " .. path .. ": failed to set " .. variable.name, 0)
+        end
+    end
+end
