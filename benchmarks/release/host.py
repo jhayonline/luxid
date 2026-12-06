@@ -87,3 +87,8 @@ def server(command, cwd, env, directory, port, ready_path):
     finally:
         if proc.poll() is None:
             os.killpg(proc.pid, signal.SIGTERM)
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                os.killpg(proc.pid, signal.SIGKILL)
+                proc.wait()
