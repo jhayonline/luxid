@@ -95,3 +95,17 @@ These explanations are best-effort matches against driver text. If a message doe
 | `update requires a loaded record` | `update` was called on a new, projected, or otherwise unloaded record. | Load the record first, or use the model query/update API intended for your operation. |
 | `record no longer exists` | A previously loaded record was removed before it could be updated. | Re-fetch the record and handle the missing-record case. |
 | `delete requires a loaded record with an id` | `delete` was called on a record without a persisted ID. | Load or create the record before deleting it. |
+| `unknown query column: ...` | A filter/order query references a field absent from the model. | Use a declared model field and check its spelling. |
+| `select requires at least one field` / `duplicate selected field: ...` | A projection has no fields or repeats a field. | List one or more distinct model fields in `:select(...)`. |
+| `select the foreign key for author` | A projection omitted the foreign key needed to hydrate a selected relationship. | Include the relation key, such as `author_id`, in the selected fields. |
+| `expected a value or an operator and value` | A filter call has the wrong number of arguments. | Use `:where("status", "open")` or `:where("age", ">", 18)`. |
+| `unsupported query operator` / `invalid null comparison` | The filter uses an unsupported operator, or a null comparison other than equality/inequality. | Use a supported comparison operator; use `Model.NULL` with `=` or `<>` to filter nulls. |
+| `use Model.NULL to filter for null` | A nil value was passed to a filter, but Lua tables cannot represent a stored nil argument. | Use `Model.NULL` for an explicit SQL `NULL` comparison. |
+| `expected a scalar filter value` | A filter value is a table/function or another unsupported type. | Filter using a string, number, boolean, or `Model.NULL`. |
+| `expected asc or desc` | An order direction is unsupported. | Use `"asc"` or `"desc"`. |
+| `expected a non-negative integer limit` | Limit is negative, fractional, too large, or not numeric. | Supply a whole number from zero through `2147483647`. |
+| `expected a belongs_to relationship: ...` | The named relation is not a belongs-to relationship. | Define it as a belongs-to relation or use the correct relation name. |
+| `relationship requires a loaded record` | A relationship setter received a value that is not a persisted instance of the expected model. | Load/create the related record first, then assign that model instance. |
+| `select id to paginate` | A projection omitted `id`, which cursor pagination requires. | Include `id` or remove the projection. |
+| `paginate supplies its own ordering and limit` | A query already has an order or limit that conflicts with cursor pagination. | Remove `:order_by` and `:limit`; pass the page size to `:paginate(size)`. |
+| `expected an integer pagination size` | The page size is fractional, zero/negative, or too large. | Pass a positive whole number below `2147483647`. |
