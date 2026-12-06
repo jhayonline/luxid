@@ -83,6 +83,15 @@ function Relations:load(name, records)
         end
         for _, row in ipairs(rows) do
             by_id[tonumber(row.id) or row.id] = related.record.hydrate(row)
+        end
+    end
+
+    for _, record in ipairs(records) do
+        local cache = self.loaded[record] or {}
+        local id = rawget(record, relation.key)
+        cache[name] = { id = id, value = by_id[id] }
+        self.loaded[record] = cache
+    end
 end
-end
-end
+
+return Relations
