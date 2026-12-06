@@ -61,4 +61,15 @@ function Doctor.run()
         return 1
     end
     app_file:close()
+
+    local ok, app = pcall(project.load)
+    if not ok then
+        report("FAIL", "application configuration", tostring(app):match("^[^\n]+"))
+        return 1
+    end
+    if type(app) ~= "table" then
+        report("FAIL", "application configuration", path .. " must return an app")
+        return 1
+    end
+    report("PASS", "application configuration", "loaded")
 end
