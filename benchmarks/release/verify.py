@@ -142,3 +142,11 @@ def verify(kind, port):
             with server(nginx(directory, app, port, workers=2, init=init), app, env, directory, port, "/missing"):
                 multiworker(port, env)
             run(["luajit", ROOT / "tests/unit/database/eager-load.lua"], cwd=ROOT, env=env)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("database", choices=["sqlite", "postgres"])
+    parser.add_argument("--port", type=int, default=18084)
+    args = parser.parse_args()
+    verify(args.database, args.port)
