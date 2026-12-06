@@ -665,3 +665,13 @@ Test.with_fakes(function(fakes)
     assert(fakes.storage:disk():get("orders/confirmation.txt") ~= nil)
 end)
 ```
+
+Pass `{ mail = true }` before the callback to fake only mail. Mail captures contain a recipient list, subject, and message bodies. Job captures contain the name, payload, queue, attempts, and delay. The storage fake supports reads, writes, and deletes in memory. Pass a custom local disk to `fakes.storage:disk(disk)` to inspect its files. Fakes apply to the current coroutine for the duration of the callback and are restored even if it raises.
+
+Unexpected request failures return HTTP 500. In development (the default), the JSON response keeps `error: "Internal server error"` and adds a plain-language `message`, the original `detail`, a likely next step in `hint`, and a `traceback`. Luxid also logs the method, path, and traceback to the OpenResty error log or standard error. Known database errors include guidance about migrations, credentials, and connectivity. Set `LUXID_ENV=production` to return only the generic error and keep internal details private. Validation and authorization failures keep their own status and response body.
+
+## Checks and benchmarks
+
+Run `./tests/generated-backend.sh` for the fresh-app auth, typed record, and upgrade workflow on a disposable SQLite database.
+
+From the checkout root, run `. scripts/lua_path.sh` before invoking LuaJIT directly. Run `luajit tests/integration/dispatch.lua` for routing and `PGDATABASE=luxid_test luajit tests/unit/database/models.lua` for database driver-contract tests. The latter uses a test double and checks SQL, parameter values, transactions, and migration history. With pgmoon and a reachable development database, run `luajit tests/integration/postgres.lua` to exercise the migration and controller against PostgreSQL inside a temporary schema.
