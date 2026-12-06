@@ -90,7 +90,13 @@ local function publish(paths, migrations_dir, files, migration_name, contents, p
         for _, target in pairs(paths) do
             assert(os.execute("test ! -e " .. target .. " && test ! -L " .. target) == 0,
                 "file already exists: " .. target)
-end
+        end
+        local project = require("engine.core.project")
+        local application = project.application_path()
+        assert(os.execute("test ! -L " .. application) == 0, "expected a regular file at " .. application)
+        local original = read_file(application)
+        local padded = "\n" .. original
+        local spot = padded:match("\n()[ \t]*return[ \t]+app[ \t]*;?%s*$")
 end
 )
 end
