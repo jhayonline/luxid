@@ -249,3 +249,15 @@ Run `luxid test` to check the mounted feature. The generated endpoint returns th
 If the development server finds unapplied migrations, it prints how many are pending and keeps running. Run `luxid migrate` from the app root to apply them. The startup check only reads migration history and leaves a missing SQLite database file untouched.
 
 ### Run the app locally
+
+```sh
+luxid dev
+```
+
+The server listens at `http://127.0.0.1:8080` and reloads when Lua or config files change. Choose a different port with `luxid dev --port 8081`.
+
+To run workers alongside the server, add `dev = { queues = { "default", "mail" } }` to the options passed to `App.new` in `src/application.lua`. Apply pending migrations with `luxid migrate` before starting workers. Luxid starts one worker for each listed queue and stops the group on Ctrl-C or when a child process exits. Restart the command to load edits to job handlers.
+
+### Inspect the local database
+
+Run `luxid repl` from the app root. Luxid loads `.env`, `src/application.lua`, and model modules under `src/models/`:
