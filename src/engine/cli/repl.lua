@@ -74,3 +74,14 @@ Examples:
 Enter one Lua statement or expression per line. Global assignments persist between lines; local variables do not. Database writes are allowed.
 ]])
 end
+
+function Repl.run()
+    local app = require("engine.core.project").load()
+    local values = {
+        app = app,
+        db = require("engine.database.database"),
+        models = load_models(),
+    }
+    values._G = values
+    setmetatable(values, { __index = _G })
+end
