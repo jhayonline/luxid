@@ -181,3 +181,11 @@ Database connection details are selected from `LUXID_DATABASE` and the matching 
 | Error text | Meaning | What to do |
 | --- | --- | --- |
 | `LUXID_CACHE_DRIVER must be "memory" or "shared"` | An unsupported cache backend name was configured. | Set `LUXID_CACHE_DRIVER` to `memory` or `shared`, or omit it for automatic selection. |
+| `shared cache is unavailable; use OpenResty with the luxid_cache shared dictionary` | Shared mode was selected outside an OpenResty worker, or the shared dictionary is absent from the server config. | Use `memory` for a standalone process, or add `lua_shared_dict luxid_cache 16m;` to the OpenResty `http` block. Luxid's bundled config already defines it. |
+| `shared cache requires OpenResty's cjson.safe module` | The OpenResty JSON encoder needed by shared cache storage could not be loaded. | Use the OpenResty runtime with its standard `cjson.safe` module available. |
+| `cache keys must be non-empty strings` | A key was empty or not a string. | Use a non-empty string key, preferably namespaced such as `issues:42`. |
+| `cache expiration must be a positive number of seconds` | A TTL was zero, negative, or not numeric. | Pass a positive number of seconds, or omit the TTL for no expiration. |
+| `cache values cannot be nil; use delete to remove a key` | `nil` was passed to `put`. | Use `delete(key)` to remove an entry; `nil` is also the miss result. |
+| `cache remember requires a function` | The third argument to `remember` is not a function. | Pass a callback that computes the value on a cache miss. |
+| `could not encode cached value: ...` | A value is not JSON-serializable for the OpenResty shared backend, for example it contains a cycle or unsupported Lua value. | Cache JSON-compatible values such as strings, numbers, booleans, and ordinary tables without cycles. |
+| `could not store cache value: no memory` | The OpenResty shared dictionary is full and could not store the entry. | Increase the `luxid_cache` dictionary size in `config/openresty/serve.conf`, reduce cached data, or shorten TTLs. |
