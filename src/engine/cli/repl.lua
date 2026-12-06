@@ -55,3 +55,22 @@ local function load_models()
     pipe:close()
     return models
 end
+
+local function help()
+    io.write([[Luxid REPL
+
+Available values:
+  app       the loaded application
+  db        the configured database module
+  models    discovered models, keyed by filename in src/models
+
+Examples:
+  models.issues:count()
+  models.issues:order_by("id", "desc"):limit(10):all()
+  db.query("SELECT name FROM users ORDER BY id")
+  help
+  exit
+
+Enter one Lua statement or expression per line. Global assignments persist between lines; local variables do not. Database writes are allowed.
+]])
+end
