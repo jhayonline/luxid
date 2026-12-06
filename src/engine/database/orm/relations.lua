@@ -31,5 +31,13 @@ function Relations:register(name, model, query, owner_key)
         check_name(relation)
         options = options or {}
         local key = options.foreign_key or relation .. "_id"
+        assert(query.fields[key] and query.fields[key].kind == "integer", "expected integer foreign key: " .. key)
+        self.parents[relation] = { key = key, model = options.model or model_name(relation) }
+    end
+
+    function model.has_many(_, relation, options)
+        check_name(relation)
+        options = options or {}
+        local related = options.model or model_name((relation:gsub("s$", "")))
 end
 end
