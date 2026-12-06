@@ -143,4 +143,14 @@ local function main()
         return 0
     end
     local generating = arg[1] == "gen"
+    local first = generating and 2 or 1
+    local command, action = arg[first], arg[first + 1]
+    local count = #arg - first + 1
+    if (generating and not generators[command]) or (not generating and generators[command] and command ~= "schedule") then
+        io.stderr:write(usage)
+        return 2
+    end
+
+    if command == "upgrade" and count == 2 then
+end
 end
