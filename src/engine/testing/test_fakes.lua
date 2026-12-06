@@ -68,4 +68,12 @@ function Fakes.run(options, work)
     end
     assert(type(options) == "table" and type(work) == "function", "expected test fake options and a callback")
     local fakes = {}
+    for name, enabled in pairs(options) do
+        local build = builders[name]
+        assert(build and enabled == true, "expected mail, jobs, or storage set to true")
+        fakes[name] = build()
+    end
+    return Scope.run(fakes, work)
 end
+
+return Fakes
