@@ -72,3 +72,12 @@ local function exec(args)
     ffi.C.execvp(args[1], argv)
     error("could not launch " .. args[1])
 end
+
+local function run_script(command, ...)
+    local ffi = require("ffi")
+    ffi.cdef("int setenv(const char *, const char *, int);")
+    local root = cli_root()
+    local path = root .. "/src/?.lua;./?.lua;./?/init.lua;" .. (os.getenv("LUA_PATH") or ";;")
+    assert(ffi.C.setenv("LUA_PATH", path, 1) == 0, "cannot set Lua module path")
+    return exec({ "sh", root .. "/scripts/" .. command .. ".sh", ... })
+end
