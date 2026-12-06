@@ -50,3 +50,15 @@ assert(logs[2]:find("private diagnostic", 1, true) and logs[2]:find("tests/integ
 assert(client:get("/private").status == 401 and client:get("/missing").status == 404)
 assert(client:get("/healthy").body.healthy and #logs == 2)
 ngx = original_ngx
+
+local function request(id)
+    local result = app:dispatch("GET", "/shared/" .. id)
+    assert(result.status == 200 and result.body.id == id)
+end
+local first, second = coroutine.create(request), coroutine.create(request)
+assert(coroutine.resume(first, "alice"))
+assert(coroutine.resume(second, "bob"))
+assert(coroutine.resume(first))
+assert(coroutine.resume(second))
+assert(coroutine.status(first) == "dead" and coroutine.status(second) == "dead")
+local nested = Router.new()
