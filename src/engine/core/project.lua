@@ -99,6 +99,10 @@ function Project.load()
         local app = require(module)
         if path == "src/application.lua" and type(app) == "table" and type(app.policy) == "function" then
             register_policies(app)
+        end
+        application = app
+    end
+    return application
 end
-end
-end
+
+return Project
