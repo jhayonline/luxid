@@ -28,3 +28,7 @@ end
 function Context:json(body, status)
     return { status = status or 200, body = body }
 end
+
+function Context:json_array(items, status)
+    return { status = status or 200, body = items, is_array = true }
+end
