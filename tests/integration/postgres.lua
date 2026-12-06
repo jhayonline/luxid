@@ -34,5 +34,12 @@ Database.transaction(function(execute)
     local first = app:dispatch("GET", "/issues").body
     local items = first.data
     assert(#items == 20 and items[1].title == "Open 21" and items[20].title == "Open 2")
+
+    local open = user:issues():where("status", "open")
+    assert(items[1].author.name == "Sam" and open:count() == 21)
+    assert(open:order_by("id", "desc"):first().title == "Open 21")
+    assert(open:exists() and open:limit(2):count() == 2)
+    local empty = open:where("id", "<", 0)
+    assert(empty:first() == nil and empty:exists() == false and empty:count() == 0)
 end
 )
