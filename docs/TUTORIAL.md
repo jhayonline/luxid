@@ -389,3 +389,16 @@ Copy the `id` from the create response into `TODO_ID`, then use it in the remain
 ```sh
 export TODO_ID='PASTE_ID_HERE'
 ```
+
+```sh
+curl -i http://127.0.0.1:8080/todos \
+  -H "Authorization: Bearer $LUXID_TOKEN"
+curl -i "http://127.0.0.1:8080/todos/$TODO_ID" \
+  -H "Authorization: Bearer $LUXID_TOKEN"
+curl -i -X PATCH "http://127.0.0.1:8080/todos/$TODO_ID" \
+  -H "Authorization: Bearer $LUXID_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"completed":true}'
+curl -i -X DELETE "http://127.0.0.1:8080/todos/$TODO_ID" \
+  -H "Authorization: Bearer $LUXID_TOKEN"
+```
