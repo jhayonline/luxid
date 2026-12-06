@@ -132,5 +132,19 @@ function Model.define(name, fields)
             return record.hydrate(assert(Database.query(lookup, id)[1], "created record could not be loaded"))
         end
         local sql = "INSERT INTO " .. table_name .. " " .. insert .. " RETURNING " .. projection
+        return record.hydrate(Database.query(sql, unpack(parameters))[1])
+    end
+
+    function model:update(values)
+        assert(getmetatable(self) == record and self.id, "update requires a loaded record")
+        local names, _, parameters = assignments(values, false)
+        if #names == 0 then return self end
+        parameters[#parameters + 1] = self.id
+        local sql = "UPDATE " .. table_name .. " SET " .. table.concat(names, ", ")
+            .. " WHERE " .. Database.identifier("id") .. " = $" .. #parameters
+        if not Database.mysql then sql = sql .. " RETURNING " .. projection end
+        local row
+        if Database.mysql then
+end
 end
 end
