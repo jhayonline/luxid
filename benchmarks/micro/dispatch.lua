@@ -19,5 +19,10 @@ local function sample(handler, count)
     for index = 1, count do
         -- Keep recent responses observable so the JIT materializes the tables.
         responses[index % 256 + 1] = handler()
-end
+    end
+    local elapsed = os.clock() - start
+    for _, response in ipairs(responses) do
+        assert(response.status == 200 and response.body.id == 1 and response.body.title == "First issue")
+    end
+    return elapsed * 1e9 / count
 end
