@@ -54,3 +54,11 @@ luxid> models.issues:find(1)
   title = "A sample issue"
 }
 ```
+
+Use `print(...)` when you want output from a statement or want to format a result yourself. Assignments at the top level persist between input lines:
+
+```lua
+luxid> issue = models.issues:find(1)
+luxid> issue.title
+"A sample issue"
+```
