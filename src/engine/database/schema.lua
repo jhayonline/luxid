@@ -142,3 +142,11 @@ function Schema:add_column(table_name, define)
     end
     self.execute(sql)
 end
+
+function Schema:drop_column(table_name, column, options)
+    if Database.mysql and options and options.references then
+        self.execute("ALTER TABLE " .. identifier(table_name) .. " DROP FOREIGN KEY "
+            .. identifier(foreign_key_name(table_name, column)))
+    end
+    self.execute("ALTER TABLE " .. identifier(table_name) .. " DROP COLUMN " .. identifier(column))
+end
