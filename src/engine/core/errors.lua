@@ -17,5 +17,15 @@ local function explanation(message)
         or lower:find("can't connect", 1, true) or lower:find("cannot connect", 1, true) then
         return "Luxid could not reach the database server.",
             "Start the database server and check the configured host and port. For local SQLite apps, check the database path instead."
+    end
+    if lower:find("role ", 1, true) and lower:find("does not exist", 1, true)
+        or lower:find("unknown user", 1, true) or lower:find("access denied", 1, true)
+        or lower:find("authentication failed", 1, true) or lower:find("password authentication failed", 1, true) then
+        return "The database rejected Luxid's login details.",
+            "Check the database user and password settings. PostgreSQL uses PGUSER and PGPASSWORD; MySQL uses MYSQLUSER and MYSQLPASSWORD."
+    end
+    if lower:find("database ", 1, true) and (lower:find("does not exist", 1, true) or lower:find("unknown database", 1, true)) then
+        return "The configured database does not exist.",
+            "Create the database or correct its name. PostgreSQL uses PGDATABASE; MySQL uses MYSQLDATABASE."
 end
 end
