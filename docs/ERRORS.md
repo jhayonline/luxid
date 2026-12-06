@@ -138,3 +138,11 @@ These explanations are best-effort matches against driver text. If a message doe
 | `drop_index requires a table name` | MySQL needs the table name to remove an index. | Pass the table name when dropping the index. |
 
 ## Authentication, password, and token errors
+
+| Error text | Meaning | What to do |
+| --- | --- | --- |
+| `expected a nonblank UTF-8 password of at most 1024 bytes` | A password is blank, invalid UTF-8, not a string, or longer than 1024 bytes. | Supply a non-blank UTF-8 password within 1024 bytes. The account provisioner does not enforce a minimum length. |
+| `expected an email address` | The email is not a string matching the accepted address shape, is invalid UTF-8, or exceeds 254 characters. | Submit an email address of at most 254 characters with one non-space `@` separator. |
+| `expected a user name of at most 255 characters` | The supplied name is blank or too long. | Supply a non-blank name of at most 255 characters. |
+| `no account for this email` | A CLI account operation could not find that account. | Check the spelling and confirm the user exists in the configured database. |
+| `token revocation requires authentication` | Token revocation was called without the authenticated user's current token. | Run it through an authenticated route and use `context.user`/`context.current_token` as intended. |
