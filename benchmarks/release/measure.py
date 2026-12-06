@@ -130,3 +130,12 @@ def measure(args, directory, env, binary):
             rate = statistics.median(s["requests_per_second"] for _,s in samples)
             latency = statistics.median(s["p99_ms"] for _,s in samples)
             medians[key] = (rate,latency)
+            emit("median",framework=key[0],workload=key[1],connections=key[2],requests_per_second=rate,p99_ms=latency)
+    for framework in args.frameworks:
+        for workload in ("public", "writes"):
+            levels = [(rate, level, latency) for (name, work, level), (rate, latency) in medians.items()
+                      if (name, work) == (framework, workload)]
+            if levels:
+                rate, level, latency = max(levels)
+                emit("highest_valid_tested", framework=framework, workload=workload, connections=level,
+                     requests_per_second=rate, p99_ms=latency)
