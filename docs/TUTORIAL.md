@@ -348,3 +348,11 @@ Apply the app's migrations, then run the server:
 luxid migrate
 luxid dev
 ```
+
+Keep the server running. In a second terminal, move to the application directory before running the account command:
+
+```sh
+cd /path/to/todo-api
+```
+
+Create a user. Luxid prompts for a password without echoing it:
