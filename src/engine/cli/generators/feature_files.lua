@@ -39,3 +39,18 @@ assert(response.status == 200, "GET /FEATURE: expected 200, got " .. tostring(re
 assert(response.is_array and type(response.body) == "table" and next(response.body) == nil,
     "GET /FEATURE: expected an empty array")
 ]]
+
+local migration = [[local migration = {}
+
+function migration.up(schema)
+    schema:create_table("FEATURE", function(columns)
+        columns:id()
+    end)
+end
+
+function migration.down(schema)
+    schema:drop_table("FEATURE")
+end
+
+return migration
+]]
