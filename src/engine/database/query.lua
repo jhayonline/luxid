@@ -112,6 +112,12 @@ local function compile(self, sql, ordering, maximum)
         local conditions = {}
         for index, filter in ipairs(self.filters) do
             local condition = filter.sql
-end
+            if filter.value ~= nil then
+                parameters[#parameters + 1] = filter.value
+                condition = condition .. " $" .. #parameters
+            end
+            conditions[index] = condition
+        end
+        sql = sql .. " WHERE " .. table.concat(conditions, " AND ")
 end
 end
