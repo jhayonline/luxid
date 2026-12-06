@@ -139,3 +139,17 @@ return {
 ```
 
 Luxid pairs this policy with `src/models/todos.lua` when the app loads because both files are named `todos.lua`.
+
+The authorization rule is intentionally small: a user may act on a todo only when its `user_id` matches their ID. Controllers call `context:authorize`; Luxid returns `403 Forbidden` when the policy denies the action.
+
+## 5. List and create todos
+
+Run `luxid gen request create_todo` and replace `src/requests/create_todo.lua` with:
+
+```lua
+local Validation = require("engine.validation.validation")
+
+return Validation.define({
+    title = { type = "string", required = true, max = 200 },
+})
+```
