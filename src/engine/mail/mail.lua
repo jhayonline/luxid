@@ -170,5 +170,14 @@ local function send(options)
         host = os.getenv("MAIL_HOST")
         if not host or host == "" then return nil, "set MAIL_HOST to your SMTP server" end
         if host:find("[%s\r\n%z]") then return nil, "MAIL_HOST cannot contain whitespace or line breaks" end
-end
+        local from_error
+        from, from_error = address(os.getenv("MAIL_FROM"), "MAIL_FROM")
+        if not from then return nil, from_error .. "; set MAIL_FROM in .env" end
+    end
+    local to, to_error = recipients(options.to)
+    if not to then return nil, to_error end
+    local valid, content_error = validate_content(options)
+    if not valid then return nil, content_error end
+    if fake then return fake.send(options, to) end
+    local content = message(options, from, to)
 end
