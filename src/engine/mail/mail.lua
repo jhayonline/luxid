@@ -60,3 +60,14 @@ local function recipients(value)
     end
     return result
 end
+
+local function encode_subject(value)
+    if not value:find("[^\1-\127]") and #value <= 60 then return value end
+    local words = {}
+    local index = 1
+    while index <= #value do
+        local finish = math.min(index + 29, #value)
+        while finish > index and finish < #value and value:byte(finish + 1) >= 128 and value:byte(finish + 1) <= 191 do
+end
+end
+end
