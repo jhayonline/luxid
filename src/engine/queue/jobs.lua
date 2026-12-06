@@ -51,3 +51,16 @@ function Jobs.register(name, handler)
     assert(not Jobs.handlers[name], "job handler already registered: " .. name)
     Jobs.handlers[name] = handler
 end
+
+function Jobs.handler(name)
+    if Jobs.handlers[name] then return Jobs.handlers[name] end
+    local path = file_for(name)
+    if not path then return nil, "no handler registered for job " .. tostring(name) end
+    local chunk, load_error = loadfile(path)
+    if not chunk then return nil, "could not load job handler from " .. path .. ": " .. load_error end
+    local ok, handler = xpcall(chunk, debug.traceback)
+    if not ok then return nil, "could not load job handler from " .. path .. ": " .. handler end
+    if type(handler) ~= "function" then return nil, path .. " must return a job handler function" end
+    Jobs.handlers[name] = handler
+    return handler
+end
