@@ -217,3 +217,12 @@ The context is currently created in `src/engine/core/app.lua`. It exposes:
 | `context.query` | Lazily parsed query argument table. |
 | `context.user` | Set by successful authentication middleware. |
 | `context:validate(rules, options)` | Reads JSON once and returns validated fields or rejects with 400, 415, or 422. |
+| `context:authorize(action, record)` | Applies the registered policy for the record's model or rejects with 403. |
+| `context:upload(name, options)` | Reads a named multipart file and enforces an optional per-file byte limit. |
+| `context:download(data, filename)` | Returns a binary attachment with a server chosen download name. |
+| `context:json(body, status)` | JSON response, default status 200. |
+| `context:json_array(items, status)` | JSON array response, including the empty array case. |
+| `context:json_page(page, items)` | Cursor page response. |
+| `context:no_content()` | 204 response with no body. |
+
+## 6. Active Record and query flow
