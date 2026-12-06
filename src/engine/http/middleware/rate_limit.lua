@@ -50,3 +50,12 @@ local function client_ip(context)
     if ngx and ngx.var then return ngx.var.remote_addr end
     return context.request and context.request.client_ip or "127.0.0.1"
 end
+
+function RateLimit.new(options)
+    assert(type(options) == "table", "expected rate limit options")
+    local name, limit, window = options.name, options.limit, options.window
+    assert(type(name) == "string" and #name <= 64 and name:match("^[a-z][a-z0-9_.-]*$"),
+        "expected a lowercase rate limiter name")
+    assert(positive_integer(limit, 1000000000), "rate limit must be a positive integer up to 1000000000")
+    assert(positive_integer(window, 31536000), "rate limit window must be a whole number of seconds from 1 to 31536000")
+end
