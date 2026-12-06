@@ -105,5 +105,17 @@ function Model.define(name, fields)
     end
 
     function model:find(id)
+        return find(id, lookup)
+    end
+
+    function model:factory()
+        if not factory then factory = require("engine.database.seeding.factory").load(model, plural) end
+        return factory
+    end
+
+    function model:with_locked(id, work)
+        return Database.transaction(function()
+            return work(find(id, Database.sqlite and lookup or lookup .. " FOR UPDATE"))
+        end)
 end
 end
