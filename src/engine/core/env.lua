@@ -108,5 +108,13 @@ function Env.write_nginx_http_directives(output)
             error("LUA_DNS_RESOLVER must contain DNS server IP addresses separated by spaces", 0)
         end
         output:write("resolver ", resolver, ";\n")
+    end
+    local certificate = os.getenv("LUA_SSL_TRUSTED_CERTIFICATE")
+    if not certificate or certificate == "" then return end
+    if certificate:find("[%s;{}\"'\\$\r\n%z]") then
+        error("LUA_SSL_TRUSTED_CERTIFICATE must be a path without whitespace or Nginx syntax characters", 0)
+    end
+    output:write('lua_ssl_trusted_certificate "', certificate, '";\nlua_ssl_verify_depth 5;\n')
 end
-end
+
+return Env
