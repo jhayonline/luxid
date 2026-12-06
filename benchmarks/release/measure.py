@@ -34,3 +34,9 @@ def versions(frameworks, env):
               "luajit":output(["luajit","-v"]), "openresty":output(["openresty","-v"], stderr=subprocess.STDOUT)}
     result["file_descriptor_limits"] = resource.getrlimit(resource.RLIMIT_NOFILE)
     result["address_space_limits"] = resource.getrlimit(resource.RLIMIT_AS)
+    if platform.system() == "Darwin":
+        cpu = subprocess.run(["sysctl","-n","machdep.cpu.brand_string"], capture_output=True, text=True)
+        result["cpu_model"] = cpu.stdout.strip() or "unavailable"
+    elif Path("/proc/cpuinfo").exists():
+        result["cpu_model"] = next((line.split(":",1)[-1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
+                                    if line.startswith("model name")), platform.processor())
