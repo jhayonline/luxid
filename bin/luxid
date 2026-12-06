@@ -38,3 +38,8 @@ Generators:
   luxid gen queue-migration
   luxid gen schedule
 ]]
+
+local generators = {
+    auth = true, controller = true, request = true, migration = true, factory = true,
+    seeder = true, job = true, ["queue-migration"] = true, schedule = true,
+}
