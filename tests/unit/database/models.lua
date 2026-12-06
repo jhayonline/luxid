@@ -229,3 +229,11 @@ local author_lookup = 'SELECT "id", "name" FROM "users" WHERE "id" = ANY($1::int
 local open = Issue:where("status", "open")
 local included = open:with("author"):with("author"):limit(20)
 local issue_rows = {}
+for id = 1, 20 do
+    issue_rows[id] = { id = id, title = title, status = "open", author_id = id % 2 + 1 }
+end
+issue_rows[20].author_id = nil
+local count_before = connections
+expect(selection .. ' WHERE "status" = $1 LIMIT $2', { "open", 20 }, issue_rows)
+expect(author_lookup, { "{2,1}" }, { { id = 1, name = "Sam" }, { id = 2, name = "Lee" } })
+local with_authors = included:all()
