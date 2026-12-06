@@ -168,6 +168,13 @@ local function main()
         if not port then
             io.stderr:write("Usage: luxid dev [--port <1-65535>]\n")
             return 2
-end
+        end
+        load_app_environment()
+        local project = require("engine.core.project")
+        local entry = assert(io.open(project.application_path(), "r"), "run luxid dev from the application root")
+        entry:close()
+        local app = project.load()
+        assert(app.environment == "development", "luxid dev requires the development environment")
+        local queues = dev_queues(app)
 end
 end
