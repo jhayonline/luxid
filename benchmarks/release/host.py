@@ -92,3 +92,13 @@ def server(command, cwd, env, directory, port, ready_path):
             except subprocess.TimeoutExpired:
                 os.killpg(proc.pid, signal.SIGKILL)
                 proc.wait()
+
+
+def nginx(directory, source, port, workers=1, init=None, handler=None):
+    prefix = directory / ("nginx-" + uuid.uuid4().hex)
+    prefix.mkdir()
+    (prefix / "source").symlink_to(source, target_is_directory=True)
+    (prefix / "logs").mkdir()
+    config = (ROOT / "config/openresty/serve.conf").read_text().replace("@PORT@", str(port))
+    config = config.replace("@DOTENV_DIRECTIVES@", "").replace("@DOTENV_HTTP_DIRECTIVES@", "")
+    config = config.replace("access_log /dev/stderr;", "access_log off;")
