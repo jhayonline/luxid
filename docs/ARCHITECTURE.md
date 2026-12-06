@@ -294,3 +294,11 @@ When the application loads, Luxid pairs `src/policies/<name>.lua` with `src/mode
 | `luxid dev [--port PORT]` | Starts the watch server and one worker per queue listed in `App.new({ dev = { queues = ... } })`. |
 | `luxid user create` | Provisions an account from terminal input. |
 | `luxid upgrade APP` | Stages an engine release and switches the app's active release link. |
+
+`luxid test` discovers `src/tests/*.lua`. `Test.client()` loads the current app in the test process. A test can pass its own app with `Test.client(app)`. In this source checkout, engine tests are kept under `tests/` and are run using the commands in [README.md](../README.md).
+
+## 11. Implemented boundaries
+
+Luxid serves JSON APIs with authentication, authorization, validation, migrations, PostgreSQL/MySQL/SQLite access, controller generation, caching, SMTP email, and database backed jobs. The cache is shared across OpenResty workers on one server instance. Standalone workers can send SMTP mail through libcurl. An external timer such as cron invokes the scheduler, and the job workers process the resulting jobs.
+
+For the hands-on app workflow, continue with [TUTORIAL.md](TUTORIAL.md). For existing endpoints and commands, see [README.md](../README.md).
