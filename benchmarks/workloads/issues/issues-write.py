@@ -51,3 +51,9 @@ def sample(connections, requests):
           f"201s {successes} | new rows {rows} | HTTP errors {http_errors} | "
           f"transport errors {transport_errors} | missing reports {missing}", flush=True)
     return run.returncode == 0 and successes == requests and missing == 0 and rows == successes
+
+
+def dispatch_sample(workers, requests):
+    before = sql("SELECT count(*) FROM issues")
+    timings = []
+    starts, finishes = [], []
