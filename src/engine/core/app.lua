@@ -8,3 +8,15 @@ local App = {}
 App.__index = App
 
 local Context = {}
+function Context:__index(key)
+    if key ~= "query" then return Context[key] end
+    local request = rawget(self, "request")
+    local query = request and request.query
+    if not query and request and request.read_query then
+        local err
+        query, err = request.read_query()
+        if err then Rejection.raise(400, { error = "Invalid or truncated query parameters" }) end
+    end
+    self.query = query or {}
+    return self.query
+end
