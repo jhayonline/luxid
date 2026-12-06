@@ -17,3 +17,18 @@ function Query.new(table_name, projection, fields, record, relations)
         relations = relations,
     }, Query)
 end
+
+local function refine(query)
+    return setmetatable({
+        table_name = query.table_name,
+        select_sql = query.select_sql,
+        fields = query.fields,
+        record = query.record,
+        relations = query.relations,
+        includes = query.includes,
+        selected = query.selected,
+        filters = query.filters,
+        ordering = query.ordering,
+        maximum = query.maximum,
+    }, Query)
+end
