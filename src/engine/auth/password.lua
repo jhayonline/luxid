@@ -8,3 +8,11 @@ int crypto_pwhash_alg_argon2id13(void);
 int crypto_pwhash_str_alg(char *, const char *, unsigned long long, unsigned long long, size_t, int);
 int crypto_pwhash_str_verify(const char *, const char *, unsigned long long);
 ]]
+local function load_sodium()
+    if ffi.os ~= "OSX" then return ffi.load("sodium") end
+    local candidates = {
+        "/opt/homebrew/opt/libsodium/lib/libsodium.dylib",
+        "/usr/local/opt/libsodium/lib/libsodium.dylib",
+    }
+    local configured = os.getenv("LUXID_SODIUM_LIB")
+end
