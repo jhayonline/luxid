@@ -417,3 +417,15 @@ return function(payload)
     Reports.refresh(payload.report_id)
 end
 ```
+
+Push work from a controller or another part of the app. `delay` is measured in seconds, and failed jobs retry with exponential backoff up to `attempts` times:
+
+```lua
+local Jobs = require("engine.queue.jobs")
+
+Jobs.push("refresh_report", { report_id = 42 }, {
+    queue = "reports",
+    delay = 10,
+    attempts = 5,
+})
+```
