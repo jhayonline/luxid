@@ -16,3 +16,14 @@ function Column:nullable()
     self.optional = true
     return self
 end
+
+function Column:references(table_name, key, options)
+    self.reference = { table = table_name, key = key or "id" }
+    self.reference_sql = " REFERENCES " .. identifier(table_name) .. " (" .. identifier(key or "id") .. ")"
+    if options and options.on_delete then
+        assert(options.on_delete == "cascade", "expected cascade")
+        self.reference_sql = self.reference_sql .. " ON DELETE CASCADE"
+        self.reference.on_delete = "cascade"
+    end
+    return self
+end
