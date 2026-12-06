@@ -84,3 +84,7 @@ function Database.query(sql, ...)
         return query(connection, sql, unpack(values, 1, count))
     end)
 end
+
+function Database.query_connection(connection, sql, ...)
+    return query(connection, sql, ...)
+end
