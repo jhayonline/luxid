@@ -109,6 +109,11 @@ function Migrations.run(modules, direction)
         local lock = execute("SELECT GET_LOCK($1, $2) AS acquired", "luxid:migrations", 10)[1]
         assert(tonumber(lock.acquired) == 1, "could not acquire the MySQL migration lock")
         local ok, result = xpcall(run, debug.traceback, execute)
+        local released, release_error = pcall(execute, "SELECT RELEASE_LOCK($1)", "luxid:migrations")
+        assert(released, release_error)
+        if not ok then error(result, 0) end
+        return result
+    end)
 end
-)
-end
+
+return Migrations
