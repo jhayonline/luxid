@@ -7,3 +7,34 @@ if home then
 end
 package.cpath = package.cpath
     .. ";/opt/homebrew/opt/openresty/lualib/?.so;/usr/local/opt/openresty/lualib/?.so;/usr/local/openresty/lualib/?.so"
+
+local usage = [[Usage:
+  luxid --version
+  luxid new <name>
+  luxid dev [--port <port>]
+  luxid test
+  luxid routes
+  luxid doctor
+  luxid repl
+  luxid migrate [rollback]
+  luxid seed [name]
+  luxid upgrade <app-directory>
+  luxid user create <email> <name>
+  luxid user reset-password <email>
+  luxid tokens prune
+  luxid jobs work [--once] [--queue <name>] [--sleep <seconds>]
+  luxid jobs failed [--limit <1-100>]
+  luxid jobs retry <id>
+  luxid schedule run
+
+Generators:
+  luxid gen auth
+  luxid gen controller <name>
+  luxid gen request <name>
+  luxid gen migration <name>
+  luxid gen factory <model-table>
+  luxid gen seeder <name>
+  luxid gen job <name>
+  luxid gen queue-migration
+  luxid gen schedule
+]]
