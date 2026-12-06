@@ -99,3 +99,14 @@ function Env.write_nginx_directives(path, output)
         end
     end
 end
+
+function Env.write_nginx_http_directives(output)
+    output = output or io.stdout
+    local resolver = os.getenv("LUA_DNS_RESOLVER")
+    if resolver and resolver ~= "" then
+        if resolver:find("[^%d%.:%s]") or resolver:find("[\r\n%z]") then
+            error("LUA_DNS_RESOLVER must contain DNS server IP addresses separated by spaces", 0)
+        end
+        output:write("resolver ", resolver, ";\n")
+end
+end
