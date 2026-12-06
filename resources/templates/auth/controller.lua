@@ -38,3 +38,14 @@ function Tokens.change_password(context)
     end
     return context:no_content()
 end
+
+function Tokens.route()
+    local routes = Router.new()
+    routes:post("/tokens", sign_in_limit(), Tokens.create)
+    routes:get("/me", auth.required, Tokens.me)
+    routes:patch("/me/password", auth.required, Tokens.change_password)
+    routes:delete("/tokens/current", auth.required, Tokens.revoke)
+    return routes
+end
+
+return Tokens
