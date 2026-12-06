@@ -1,0 +1,9 @@
+#!/usr/bin/env luajit
+
+local home = os.getenv("HOME")
+if home then
+    package.path = home .. "/.luarocks/share/lua/5.1/?.lua;" .. home .. "/.luarocks/share/lua/5.1/?/init.lua;" .. package.path
+    package.cpath = home .. "/.luarocks/lib/lua/5.1/?.so;" .. package.cpath
+end
+package.cpath = package.cpath
+    .. ";/opt/homebrew/opt/openresty/lualib/?.so;/usr/local/opt/openresty/lualib/?.so;/usr/local/openresty/lualib/?.so"
