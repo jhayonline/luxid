@@ -145,6 +145,12 @@ function Model.define(name, fields)
         if not Database.mysql then sql = sql .. " RETURNING " .. projection end
         local row
         if Database.mysql then
-end
+            Database.query(sql, unpack(parameters))
+            row = Database.query(lookup, self.id)[1]
+        else
+            row = Database.query(sql, unpack(parameters))[1]
+        end
+        row = record.hydrate(assert(row, "record no longer exists"))
+        for key in pairs(fields) do self[key] = row[key] end
 end
 end
