@@ -109,3 +109,14 @@ local function dev_queues(app)
     assert(count == #queues, "dev.queues must be a list without gaps")
     return queues
 end
+
+local function main()
+    if arg[1] ~= "new" and arg[1] ~= "upgrade" then
+        local bundled = ".luxid/current/bin/luxid"
+        local file = io.open(bundled, "r")
+        if not file then
+            bundled = ".luxid/current/luxid"
+            file = io.open(bundled, "r")
+end
+end
+end
