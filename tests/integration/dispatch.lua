@@ -83,3 +83,12 @@ assert(app:dispatch("GET", "/projects/demo/issues/").status == 404)
 assert(app:dispatch("GET", "/projects/demo/issues/7/extra").status == 404)
 assert(app:dispatch("POST", "/projects/demo/issues/7").status == 405)
 assert(example:dispatch("GET", "/issues/2").body.error == "Issue not found")
+
+for _, path in ipairs({ "/:team/issues/:number", "/:id/:id", "/:bad-name", "/:" }) do
+    local invalid = Router.new()
+    invalid:get(path, echo)
+    invalid:get("/unmounted", echo)
+    assert(not pcall(app.mount, app, "/projects", invalid))
+    assert(app:dispatch("GET", "/projects/unmounted").status == 404)
+end
+local verbs = Router.new()
