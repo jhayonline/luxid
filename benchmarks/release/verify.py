@@ -98,3 +98,13 @@ def multiworker(port, env):
     assert int(sql(env, "SELECT count(*) FROM issues WHERE title LIKE 'rollback%'")) == 0
     print("Two worker PIDs shared one sign-in quota; 8 commits and 8 rollbacks verified", flush=True)
 
+
+def saturation(port, env):
+    barrier = threading.Barrier(48)
+    def hold(_):
+        with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=12)) as conn:
+            barrier.wait(timeout=10)
+            return request(conn, "GET", "/probe/hold")[0]
+    with ThreadPoolExecutor(48) as pool:
+        pending = [pool.submit(hold, i) for i in range(48)]
+        peak = 0
