@@ -29,5 +29,12 @@ local function pending_migrations(ordered)
     if Database.sqlite then
         local path = Database.sqlite_path
         if path == ":memory:" then return #ordered end
+        local file, err, code = io.open(path, "rb")
+        if code == 2 then return #ordered end
+        assert(file, err)
+        file:close()
+        local sqlite = require("engine.database.drivers.sqlite")
+        connect = function(work) return sqlite.read_only(path, work) end
+        history_table = "SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = 'luxid_migrations'"
 end
 end
