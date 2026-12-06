@@ -62,3 +62,15 @@ The design calls for long-lived workers that load controllers and assemble route
 Luxid will judge performance by sustained throughput and p99 latency on both a small JSON route and an authenticated, database-backed endpoint. The goal is for ordinary application code to stay fast as developers put the built-in features to work.
 
 ## Creating an application
+
+See [LUXIDCOMMAND.md](docs/LUXIDCOMMAND.md) for the complete CLI reference.
+
+If you’re working on Luxid itself, start with the [repository navigation guide](docs/REPONAVIGATION.md).
+
+From the directory where you want to create your app, invoke the Luxid checkout’s `luxid` executable:
+
+```sh
+/path/to/luxid/bin/luxid new tracker
+cd tracker
+luxid gen controller projects
+```
