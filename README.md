@@ -407,3 +407,13 @@ Generate a job and apply the queue migration:
 luxid gen job refresh_report
 luxid migrate
 ```
+
+The first job generator creates the queue migration in the app's migrations directory. Later jobs reuse it. If your app uses an explicit migration list, include the migration that creates the jobs table in that list. Put the job logic in `src/jobs/refresh_report.lua` and return a function that accepts the JSON-compatible payload. For example, an app with a reports service could use:
+
+```lua
+local Reports = require("src.services.reports")
+
+return function(payload)
+    Reports.refresh(payload.report_id)
+end
+```
