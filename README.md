@@ -145,3 +145,14 @@ Password sign-in uses libsodium. The account commands prompt with terminal echo 
 | `GET /me` | Returns the authenticated user’s ID and name. |
 | `PATCH /me/password` | Send a bearer token, `current_password`, and the new `password`. Success returns 204 and revokes all of the user’s tokens. |
 | `DELETE /tokens/current` | Revokes the bearer token used for the request. |
+
+### Upgrade an app
+
+Run `luxid --version` in the app. To upgrade, stop the server and use the **target release’s CLI**:
+
+```sh
+/path/to/new/luxid/bin/luxid upgrade /path/to/tracker
+cd /path/to/tracker
+luxid --version
+luxid test
+```
