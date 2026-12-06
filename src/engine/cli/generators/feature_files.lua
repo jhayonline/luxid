@@ -104,6 +104,17 @@ local function publish(paths, migrations_dir, files, migration_name, contents, p
         local line = string.format("app:mount(%q, require(%q).route())", prefix, module)
         local updated = original:sub(1, spot - 2) .. line .. newline .. original:sub(spot - 1)
         assert(loadstring(updated, "@" .. application))
+
+        for kind, source in pairs(files) do
+            local target = paths[kind]
+            assert(os.execute("mkdir -p " .. target:match("^(.+)/")) == 0, "cannot create directory for " .. target)
+            local file = assert(io.open(target, "w"))
+            created[#created + 1] = target
+            local written, err = file:write(source)
+            local closed, close_err = file:close()
+            assert(written and closed, err or close_err)
+        end
+        project.load():mount(prefix, require(module).route())
 end
 )
 end
