@@ -675,3 +675,15 @@ Unexpected request failures return HTTP 500. In development (the default), the J
 Run `./tests/generated-backend.sh` for the fresh-app auth, typed record, and upgrade workflow on a disposable SQLite database.
 
 From the checkout root, run `. scripts/lua_path.sh` before invoking LuaJIT directly. Run `luajit tests/integration/dispatch.lua` for routing and `PGDATABASE=luxid_test luajit tests/unit/database/models.lua` for database driver-contract tests. The latter uses a test double and checks SQL, parameter values, transactions, and migration history. With pgmoon and a reachable development database, run `luajit tests/integration/postgres.lua` to exercise the migration and controller against PostgreSQL inside a temporary schema.
+
+Run `./tests/serve.sh` to generate and migrate a projects feature in a disposable database and check its HTTP response through `luxid dev`. It uses port 18082 by default.
+
+For a full HTTP smoke test, run `./tests/issues-http.sh` with pgmoon, OpenResty, Python 3, and a reachable PostgreSQL development server. The script creates and removes its own database and uses port 18081. It verifies migration replay, persistence across connections, and the detail and list responses.
+
+To benchmark the HTTP path, install OpenResty, wrk, curl, and Python 3 and run `./benchmarks/run.sh` on macOS or Linux with port 18080 free. The script starts one local OpenResty worker, checks that both endpoints serve the same JSON data, and compares a bare Lua handler with a database-free benchmark controller. Each endpoint gets a five-second warm-up and a thirty-second sample at 32 connections. The output includes requests per second, p99 latency, any errors reported by wrk, and worker RSS after each sample. Both samples share the same worker. Record the machine and runtime versions alongside any results.
+
+### Authenticated write benchmark
+
+Run `./benchmarks/issues-write.sh` for authenticated HTTP writes against a disposable SQLite file in WAL mode. The benchmark uses one OpenResty worker, LuaJIT with the SQLite 3.35+ and OpenSSL crypto shared libraries, Python 3, and curl 7.75+ with parallel transfers. Port 18083 must be free. For the PostgreSQL workload, pass `--postgres` and configure pgmoon and PostgreSQL client tools for a role that can create databases.
+
+Each concurrency level (1, 8, 32) starts with an empty issues table, 256 warm-up writes, then 4,096 measured writes. Writes per second counts successful 201 responses over elapsed wall time. P99 is the 99th percentile duration of a successful request. Each batch independently checks the change in row count against the number of successful responses and the number of requests sent.
