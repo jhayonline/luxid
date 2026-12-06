@@ -93,3 +93,12 @@ local function rows_from_cursor(cursor)
     assert(cursor:close())
     return rows
 end
+
+function Mysql.query(connection, null, sql, ...)
+    local statement = interpolate(connection, null, sql, { ... })
+    if connection.resty then
+        local result, err = connection.raw:query(statement)
+        assert(result, err)
+        return result
+end
+end
