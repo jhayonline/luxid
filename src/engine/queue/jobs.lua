@@ -87,4 +87,10 @@ function Jobs.push(name, payload, options)
     if fake then return fake.push(name, json.decode(encoded), queue, attempts, delay) end
     local now = os.time()
     local sql = "INSERT INTO luxid_jobs (queue, name, payload, attempts, max_attempts, available_at, created_at) "
+        .. "VALUES ($1, $2, $3, 0, $4, $5, $6)"
+    if not Database.mysql then sql = sql .. " RETURNING id" end
+    local result = Database.query(sql, queue, name, encoded, attempts, now + delay, now)
+    local id = Database.mysql and tonumber(result.insert_id) or result[1] and result[1].id
+    assert(id, "database did not return a job ID")
+    return id
 end
