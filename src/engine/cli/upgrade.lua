@@ -66,7 +66,11 @@ local function upgrade()
         if not modern then
             link("bin/luxid", stage .. "/luxid")
             link("src/engine", stage .. "/engine")
+        end
+        run("(cd " .. quote(stage) .. " && ./bin/luxid --version)")
+    end)
+    if not staged then
+        run("rm -rf " .. stage)
+        error(err, 0)
 end
-end
-)
 end
