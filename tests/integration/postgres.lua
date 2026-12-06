@@ -25,5 +25,14 @@ Database.transaction(function(execute)
     local response = app:dispatch("GET", "/issues/" .. issue.id)
     assert(response.status == 200 and response.body.status == "closed")
     assert(app:dispatch("GET", "/issues/0").status == 404)
+
+    assert(Issue:find(issue.id).status == "closed")
+    assert(#app:dispatch("GET", "/issues").body.data == 0)
+    for index = 1, 21 do
+        Issue:create({ title = "Open " .. index, author_id = user.id })
+    end
+    local first = app:dispatch("GET", "/issues").body
+    local items = first.data
+    assert(#items == 20 and items[1].title == "Open 21" and items[20].title == "Open 2")
 end
 )
