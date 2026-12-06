@@ -170,4 +170,11 @@ function Files.auth(migrations_dir)
         return source
     end
     local paths = Files.paths("auth")
+    return publish(paths, migrations_dir, {
+        model = read("model"),
+        controller = (read("controller"):gsub("AUTH_MODEL_MODULE", Files.module(paths.model))),
+        test = read("test"),
+    }, "create_auth", read("migration"), "/")
 end
+
+return Files
