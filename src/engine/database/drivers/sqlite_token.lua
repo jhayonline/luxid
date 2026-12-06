@@ -28,3 +28,9 @@ local function hex(buffer)
         return string.format("%02x", byte:byte())
     end))
 end
+
+function Token.new()
+    local buffer = ffi.new("unsigned char[32]")
+    assert(crypto.RAND_bytes(buffer, 32) == 1, "cannot generate token")
+    return hex(buffer)
+end
