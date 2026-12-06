@@ -30,3 +30,14 @@ This guide explains the errors Luxid currently creates and the usual way to reso
 | `500 Internal server error` | An unexpected error happened while handling a request. | In development, read `message`, `detail`, `hint`, and `traceback` in the response and the matching server log. In production, use the server log; internal details are intentionally hidden. |
 
 Luxid returns `500` for an unexpected handler error and logs the method, path, and traceback. Development is the default. Set `LUXID_ENV=production` to prevent internal diagnostics from appearing in HTTP responses. Expected validation and authorization rejections keep their intended status codes.
+
+## Development error explanations
+
+Development-mode `500` responses keep `error: "Internal server error"` and add:
+
+| Field | Meaning |
+| --- | --- |
+| `message` | A short explanation of the likely problem. |
+| `detail` | The original first-line error from Lua or a dependency. |
+| `hint` | A suggested next action. |
+| `traceback` | The Lua call stack showing where the failure passed through. |
