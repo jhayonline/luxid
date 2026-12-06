@@ -87,3 +87,9 @@ local function temporary_name()
     if not bytes or #bytes ~= 12 then return nil, "cannot generate storage temporary name" end
     return ".upload-" .. bytes:gsub(".", function(byte) return ("%02x"):format(byte:byte()) end)
 end
+
+local function fake_disk(disk)
+    local scope = package.loaded["engine.testing.test_scope"]
+    local storage = scope and scope.get("storage")
+    return storage and storage:disk(disk)
+end
