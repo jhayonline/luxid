@@ -71,3 +71,19 @@ def server(command, cwd, env, directory, port, ready_path):
     log = directory / "server.log"
     with log.open("w") as stream:
         proc = subprocess.Popen(command, cwd=cwd, env=env, stdout=stream, stderr=stream, start_new_session=True)
+    try:
+        for _ in range(100):
+            if proc.poll() is not None:
+                raise RuntimeError(log.read_text()[-4000:])
+            try:
+                with contextlib.closing(http.client.HTTPConnection("127.0.0.1", port, timeout=1)) as conn:
+                    request(conn, "GET", ready_path)
+                break
+            except OSError:
+                time.sleep(.1)
+        else:
+            raise RuntimeError("server did not become ready: " + log.read_text()[-4000:])
+        yield proc
+    finally:
+        if proc.poll() is None:
+            os.killpg(proc.pid, signal.SIGTERM)
