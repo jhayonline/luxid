@@ -68,26 +68,26 @@ end
 
 local function multiworker(port)
     with_clients(function(connect)
-        local peers, pids = {}, {}
-        for _ = 1, 128 do
+        local function peer()
             local connection = connect(port)
             Host.send(connection, "GET", "/missing")
             local _, _, headers = Host.receive(connection)
-            local pid = assert(headers["x-luxid-worker"])
-            if not pids[pid] then
-                pids[pid] = true
-                peers[#peers + 1] = { connection = connection, pid = pid }
-            end
-            if #peers == 2 then break end
+            return { connection = connection, pid = assert(tonumber(headers["x-luxid-worker"])) }
         end
-        assert(#peers == 2, "could not pin keep-alive clients to two distinct workers")
+        local first = peer()
+        Support.run({ "kill", "-STOP", first.pid })
+        local second = Support.scope(peer, function()
+            Support.run({ "kill", "-CONT", first.pid })
+        end)
+        assert(first.pid ~= second.pid, "could not pin keep-alive clients to two distinct workers")
+        local peers = { first, second }
         for index = 1, 11 do
             local peer = peers[(index - 1) % 2 + 1]
             Host.send(peer.connection, "POST", "/tokens", {
                 email = "sam@example.test", password = index <= 2 and "test password" or "wrong",
             })
             local status, body, headers = Host.receive(peer.connection)
-            assert(headers["x-luxid-worker"] == peer.pid)
+            assert(tonumber(headers["x-luxid-worker"]) == peer.pid)
             if index <= 2 then
                 assert(status == 201 and #body.token == 64)
             elseif index == 11 then
