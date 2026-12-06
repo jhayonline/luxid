@@ -286,6 +286,15 @@ local function main()
             require("engine.core.project").load()
             local options, index = { queue = "default", sleep = 1 }, first + 2
             while index <= #arg do
+                if arg[index] == "--once" and not options.once then
+                    options.once = true
+                    index = index + 1
+                elseif arg[index] == "--queue" and arg[index + 1] then
+                    options.queue = arg[index + 1]
+                    index = index + 2
+                elseif arg[index] == "--sleep" and arg[index + 1] then
+                    options.sleep = tonumber(arg[index + 1])
+end
 end
 end
 end
