@@ -79,3 +79,12 @@ end
 local function normalize_body(value)
     return (value:gsub("\r\n", "\n"):gsub("\r", "\n"))
 end
+
+local function validate_content(options)
+    local subject, subject_error = safe_header(options.subject, "subject", true)
+    if not subject then return nil, subject_error end
+    if options.text ~= nil and type(options.text) ~= "string" then return nil, "text must be a string" end
+    if options.html ~= nil and type(options.html) ~= "string" then return nil, "html must be a string" end
+    if options.text == nil and options.html == nil then return nil, "provide a text body, an HTML body, or both" end
+    return true
+end
