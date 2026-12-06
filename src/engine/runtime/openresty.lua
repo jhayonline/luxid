@@ -70,6 +70,18 @@ function OpenResty.serve(app)
         if method == "OPTIONS" then
             request.cors_method = ngx.var.http_access_control_request_method
             request.cors_headers = ngx.var.http_access_control_request_headers
+        end
+    end
+    local response = app:dispatch(method, path, request)
+    local payload
+    if response.status ~= 204 then
+        local ok
+        ok, payload = xpcall(encode, Errors.trace, response)
+        if not ok then
+            local headers = response.headers
+            response = Errors.internal(method, path, payload, app.environment)
+            response.headers = headers
+            payload = json.encode(response.body)
 end
 end
 end
