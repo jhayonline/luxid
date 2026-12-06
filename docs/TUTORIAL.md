@@ -275,3 +275,16 @@ function Todos.remove(context)
     return context:no_content()
 end
 ```
+
+Register the routes in `Todos.route()`:
+
+```lua
+routes:get("/:id", auth.required, Todos.show)
+routes:patch("/:id", auth.required, Todos.edit)
+routes:delete("/:id", auth.required, Todos.remove)
+```
+
+**Checkpoint:** What response do you expect for (1) an anonymous request, (2) an invalid `completed` value, (3) a missing ID, and (4) another user's todo?
+
+<details>
+<summary>Expected responses</summary>
