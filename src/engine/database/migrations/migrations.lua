@@ -60,3 +60,16 @@ local function warn_pending(app)
             count, noun))
     end
 end
+
+function Migrations.check_on_start(app)
+    local scheduled, err = ngx.timer.at(0, function(premature)
+        if premature then return end
+        local ok, failure = pcall(warn_pending, app)
+        if not ok then
+            io.stderr:write("Luxid could not check migration status: ", tostring(failure):match("^[^\r\n]*"), "\n")
+        end
+    end)
+    if not scheduled then
+        io.stderr:write("Luxid could not schedule the migration check: ", tostring(err), "\n")
+    end
+end
