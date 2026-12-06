@@ -29,5 +29,12 @@ local function upgrade()
             "unexpected framework storage path: " .. dir)
     end
     if exists(".luxid/current") then
+        assert(os.execute("test -L .luxid/current") == 0, "expected a framework release link")
+    end
+    local modern = exists("src/application.lua")
+    local cli = exists("luxid") and "luxid" or "gen"
+    local legacy_paths = modern and {} or { "engine", cli }
+    for _, path in ipairs(legacy_paths) do
+        assert(exists(path) or exists(".luxid/legacy/" .. path), "missing app " .. path)
 end
 end
