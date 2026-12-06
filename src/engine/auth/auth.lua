@@ -155,3 +155,15 @@ function Auth.required(context)
     end
     return { status = 401, challenge = "Bearer", body = { error = "Authentication required" } }
 end
+
+function Auth.prune()
+    local cutoff = os.time()
+    local sql = "DELETE FROM luxid_api_tokens WHERE expires_at <= $1"
+    if Database.sqlite then
+        return Database.transaction(function(execute)
+            execute(sql, cutoff)
+            return execute("SELECT changes() AS count")[1].count
+        end)
+    end
+    return Database.query(sql, cutoff).affected_rows
+end
