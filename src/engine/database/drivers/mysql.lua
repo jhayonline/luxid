@@ -38,6 +38,14 @@ local function interpolate(connection, null, sql, values)
             elseif char == "$" then
                 local digits = sql:sub(index + 1):match("^(%d+)")
                 if digits then
+                    local slot = tonumber(digits)
+                    assert(slot >= 1 and slot <= #values, "missing SQL parameter: " .. slot)
+                    output[#output + 1] = quote(null, values[slot])
+                    used[slot] = true
+                    index = index + #digits + 1
+                else
+                    output[#output + 1] = char
+                    index = index + 1
 end
 end
 end
