@@ -26,3 +26,17 @@ A second OpenResty instance runs two workers. Keep-alive clients pin requests to
 ```sh
 python3 benchmarks/release/measure.py > luxid-http.jsonl
 ```
+
+The default run measures bare OpenResty and Luxid on the public JSON read, and Luxid on authenticated SQLite writes in WAL mode. Each application uses one server worker on port 18085. The driver starts 1, 8, 32, 128, then 256 persistent HTTP/1.1 connections. Each level gets a three-second warm-up and ten-second sample, repeated three times with rotating framework order. Each batch drains outstanding requests and uses wall-clock time through completion. Each measured write batch starts with an empty issues table. The driver validates response payloads before timing, tracks every completed status and transport error, and reconciles every write batch with the database.
+
+The JSON Lines report includes runtime and machine information, successful requests per second, successful-request p99 in milliseconds, response statuses, transport-error samples, server-process RSS after each batch, and load-generator CPU use in cores. The runner raises its soft file descriptor limit to 4096 when permitted, so the 256-connection case has room for client and server sockets. It reports the median rate and median p99 across valid samples at each level. The bare comparison gives the throughput ratio against 0.90 and both p99 values. The highest observed rate is specific to the tested levels. If the rate is still rising at the last level, extend `--connections`. For sustained samples use `--seconds 60`. Inspect client CPU and memory pressure when interpreting a plateau on a shared host.
+
+## 10. Database behavior
+
+The verification commands above check the 50-issue/five-author case. The PostgreSQL run also sends 48 simultaneous requests to a single worker whose connections are held for 750 ms. An independent database connection samples active queries. The check requires the pool to reach its configured ten active connections, observes successful and rejected requests, confirms the OpenResty backlog-overflow diagnostic, and verifies recovery. Its output reports the actual HTTP status counts. This probe uses a disposable database.
+
+```sh
+./benchmarks/workloads/issues/issues-write.sh --sqlite-dispatch
+```
+
+The [local SQLite samples](../baselines/sqlite-dispatch.json) cover three runs of 4,096 authenticated writes at each level. The median rates were 29,163, 6,921, and 7,277 writes/s for 1, 8, and 32 Lua processes. Median p99 values were 0.07, 11.45, and 30.78 ms. All 36,864 measured requests returned 201 and persisted one row each. These samples time the in-process request client and SQLite. HTTP throughput requires the live benchmark above.
