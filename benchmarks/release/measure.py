@@ -40,3 +40,10 @@ def versions(frameworks, env):
     elif Path("/proc/cpuinfo").exists():
         result["cpu_model"] = next((line.split(":",1)[-1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
                                     if line.startswith("model name")), platform.processor())
+    if "fastify" in frameworks:
+        result["node"] = output(["node","--version"])
+        for pkg in ["fastify","pg"]:
+            result[pkg] = output(["node","-p",f"require('{pkg}/package.json').version"], cwd=HERE, env=env)
+    if "lapis" in frameworks:
+        result["lapis"] = output(["luarocks","--lua-version=5.1","show","lapis","--mversion"], env=env)
+    return result
