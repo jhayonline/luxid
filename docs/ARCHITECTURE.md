@@ -150,3 +150,32 @@ Running `luxid dev` follows this sequence:
 The global CLI delegates app commands to `.luxid/current/bin/luxid`. Upgrades switch the active release inside `.luxid/`. Luxid resolves older, flat `engine.*` imports when it loads an existing app.
 
 ## 4. HTTP request lifecycle
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant N as OpenResty
+    participant O as engine.runtime.openresty
+    participant A as engine.core.app
+    participant R as Router index
+    participant H as Middleware / handler
+    participant D as engine.database.database
+
+    C->>N: HTTP request
+    N->>O: serve(application)
+    O->>A: dispatch(method, path, request)
+    A->>R: exact lookup, then dynamic trie lookup
+    R-->>A: matched handlers and path parameters
+    A->>A: create a fresh context
+    loop Handlers in declared order
+        A->>H: handler(context)
+        opt Handler accesses a model
+            H->>D: query or transaction
+            D-->>H: rows or error
+        end
+        H-->>A: response or nil to continue
+    end
+    A-->>O: response table
+    O->>O: encode JSON, set status and headers
+    O-->>C: HTTP response
+```
