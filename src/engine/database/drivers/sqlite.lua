@@ -71,9 +71,13 @@ function SQLite.query(db, null, sql, ...)
                         row[key] = number
                     end
                 elseif kind ~= 5 then
-end
-end
-end
+                    row[key] = ffi.string(lib.sqlite3_column_text(stmt, i), lib.sqlite3_column_bytes(stmt, i))
+                end
+            end
+            rows[#rows + 1] = row
+            rc = lib.sqlite3_step(stmt)
+        end
+        if rc ~= 101 then check(db, rc) end
 end
 )
 end
