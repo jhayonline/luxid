@@ -1,0 +1,11 @@
+local Database = require("engine.database.database")
+local Model = require("engine.database.orm.model")
+local Test = require("engine.testing.test")
+local schema = require("engine.database.schema").new(Database.query)
+local router = require("engine.http.router").new()
+local app = require("engine.core.app").new()
+
+schema:create_table("boards", function(columns)
+    columns:id()
+    columns:string("name"):unique()
+end)
