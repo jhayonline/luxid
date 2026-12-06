@@ -56,3 +56,15 @@ Luxid recognizes several common database messages:
 These explanations are best-effort matches against driver text. If a message does not match, the original `detail` and `traceback` remain available in development.
 
 ## App setup and configuration errors
+
+| Error text or symptom | Meaning | What to do |
+| --- | --- | --- |
+| `run this command from the app root containing src/application.lua` | An app command was run outside a Luxid app root. | `cd` into the app root containing `src/` and retry. |
+| `src/application.lua must return an app` | The application file returned something other than the app table. | Return the result of `App.new(...)` after registering routes and migrations. |
+| `.env:N: expected KEY=value` | A nonblank, non-comment line in `.env` does not use the supported assignment syntax. | Use `NAME=value` with a valid environment variable name; do not prefix it with `export`. |
+| `.env:N: unclosed or trailing text after quoted value` | A quoted value is missing its closing quote or has text after it. | Close the value with the same quote and put any comment on a separate line. |
+| `.env:N: duplicate environment variable NAME` | The same key appears more than once in `.env`. | Keep one assignment per variable. |
+| `.env:N: environment values cannot contain a NUL byte` | The value contains a byte that operating system environment variables cannot represent. | Remove the NUL byte from the value. |
+| `could not read .env: ...` | Luxid could not read the app's environment file. | Check that `.env` is a readable regular file and that the app directory permissions allow access. |
+| Error while loading `application.lua` | Lua could not parse or execute app configuration, or one of its `require` calls failed. | Read the first Lua error and file/line. Fix that syntax error, missing module, or configuration issue. Run `luxid doctor` for runtime and database checks. |
+| `expected database driver sqlite, postgres, or mysql` | The selected database driver value is unsupported. | Set `database.driver` or `LUXID_DATABASE` to `sqlite`, `postgres`, or `mysql`. |
