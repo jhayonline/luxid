@@ -10,3 +10,8 @@ end
 function Test.with_fakes(options, work)
     return require("engine.testing.test_fakes").run(options, work)
 end
+
+function Client:bearer(token)
+    assert(type(token) == "string" and token ~= "", "expected a bearer token")
+    return setmetatable({ app = self.app, client_ip = self.client_ip, authorization = "Bearer " .. token }, Client)
+end
