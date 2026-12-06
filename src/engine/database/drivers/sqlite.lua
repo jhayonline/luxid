@@ -32,3 +32,11 @@ local idle
 local function check(db, rc)
     if rc ~= 0 then error(ffi.string(lib.sqlite3_errmsg(db)), 0) end
 end
+
+function SQLite.query(db, null, sql, ...)
+    local out = ffi.new("sqlite3_stmt *[1]")
+    local tail = ffi.new("const char *[1]")
+    check(db, lib.sqlite3_prepare_v2(db, sql, #sql, out, tail))
+    local stmt = out[0]
+    assert(stmt ~= nil, "expected an SQL statement")
+end
