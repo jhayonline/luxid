@@ -22,8 +22,12 @@ db.transaction(function(execute)
         for i, issue in ipairs(records) do
             assert(issue.author.name == "Author " .. (i % 5 + 1))
             body[i] = { id = issue.id, author = issue.author.name }
-end
-end
-)
-end
-)
+        end
+        assert(#json.decode(json.encode(body)) == 50 and queries == 2, "serialization performed a query")
+    end)
+    db.query = query
+    assert(ok, err)
+    execute("DROP TABLE issues")
+    execute("DROP TABLE users")
+end)
+print("50 issues, 5 authors, 2 fetch queries, 0 serialization queries")
