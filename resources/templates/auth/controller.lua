@@ -17,3 +17,8 @@ function Tokens.create(context)
     if not token then return context:json({ error = "Invalid email or password" }, 401) end
     return context:json({ token = token, expires_at = expires_at }, 201)
 end
+
+function Tokens.revoke(context)
+    auth.revoke_current(context)
+    return context:no_content()
+end
