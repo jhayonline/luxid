@@ -167,3 +167,15 @@ local function run(handlers, context, method, path)
     end
     error(method .. " " .. path .. " finished without a response")
 end
+
+local function dispatch(self, method, path, request)
+    local route, params = lookup(self.methods[method], path)
+    if not route then
+        local allowed = {}
+        for _, verb in ipairs(verbs) do
+            if verb ~= method and lookup(self.methods[verb], path) then allowed[#allowed + 1] = verb end
+        end
+        if #allowed > 0 then
+end
+end
+end
