@@ -39,3 +39,18 @@ For example, `src/models/issues.lua` is available as `models.issues`. A model th
 ## Enter Lua
 
 Enter one statement or expression per line. When a line is an expression, Luxid displays its returned value:
+
+```lua
+luxid> 1 + 2
+3
+luxid> models.issues:count()
+42
+luxid> models.issues:find(1)
+{
+  author_id = 2,
+  description = "A sample issue",
+  id = 1,
+  status = "open",
+  title = "A sample issue"
+}
+```
