@@ -102,3 +102,14 @@ function SQLite.connected(path, work)
     if not ok then error(result, 0) end
     return result
 end
+
+function SQLite.read_only(path, work)
+    local out = ffi.new("sqlite3 *[1]")
+    local rc = lib.sqlite3_open_v2(path, out, 1, nil)
+    local db = assert(out[0] ~= nil and out[0], "cannot allocate SQLite connection")
+    local ok, result = pcall(function()
+        check(db, rc)
+        check(db, lib.sqlite3_busy_timeout(db, 5000))
+end
+)
+end
