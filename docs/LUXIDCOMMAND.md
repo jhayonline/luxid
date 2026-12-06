@@ -134,3 +134,16 @@ Applies pending migrations to the database selected by the app's configuration a
 ### `luxid migrate rollback`
 
 Runs the `down(schema)` function of the most recently applied migration and removes that entry from migration history. It handles one migration per invocation. Read the `down` function before rolling back, since dropping tables or columns can delete data.
+
+### `luxid seed [name]`
+
+Runs the seed function in `src/seeders/<name>.lua` against the configured database. Without a name it uses `src/seeders/database.lua`. Apply migrations first. The seed function runs on every invocation, so add duplicate checks when a seeder should be safe to repeat.
+
+```sh
+luxid seed
+luxid seed demo
+```
+
+## Accounts and tokens
+
+### `luxid user create <email> <name>`
