@@ -63,3 +63,17 @@ flowchart TD
 | `src/engine/auth/password.lua` | Loads libsodium and provides password hashing and verification. |
 | `src/engine/cache/cache.lua` | Provides get/put/delete/remember/clear over an OpenResty shared dictionary or bounded process-local memory. |
 | `src/engine/mail/mail.lua` | Composes SMTP messages and uses OpenResty cosockets in HTTP or the worker transport in the CLI. |
+| `src/engine/mail/mail_worker.lua` | Sends SMTP from standalone workers through libcurl with TLS and host verification. |
+| `src/engine/storage/storage.lua` | Stores binary data on a private local disk. Resolves relative keys without following symlink entries and publishes writes by rename. |
+| `src/engine/storage/upload.lua` | Parses multipart request bodies and extracts named files with their metadata and bytes. |
+| `src/engine/queue/jobs.lua` | Generates and loads job handlers by filename, serializes payloads, enqueues durable jobs, claims work with database locks, retries failures, and lists or requeues failed jobs. |
+| `src/engine/queue/worker.lua` | Runs registered handlers, completes or retries claimed jobs, and polls the selected queue. |
+| `src/engine/scheduling/schedule.lua` | Reads scheduled jobs, computes UTC time slots, and records each slot in the same transaction that queues its job. |
+| `src/engine/database/database.lua` | Chooses a database adapter, binds parameters, checks out connections, and provides coroutine-scoped transactions. |
+| `src/engine/cli/doctor.lua` | Checks the application configuration, runtime dependencies, and configured database without creating a new SQLite file. |
+| `src/engine/core/env.lua` | Reads app-root `.env` key/value settings without overriding variables already exported by the shell, and emits OpenResty environment, resolver, and TLS trust directives. |
+| `src/engine/cli/repl.lua` | Opens a line-oriented Lua prompt with the loaded app, configured database module, and discoverable feature/example models. |
+| `src/engine/core/errors.lua` | Builds tracebacks, logs unexpected failures, gives development responses a plain-language explanation and next step, and hides internals in production. |
+| `src/engine/cli/generators/feature_files.lua` | Generates feature model, controller, request test, and create-table migration files; also copies auth templates. |
+| `src/engine/storage/data_files.lua` | Publishes factory and seeder scaffolds and loads their Lua functions. |
+| `src/engine/database/seeding/factory.lua` | Loads model defaults, applies attribute overrides, and creates records through the model. |
