@@ -77,3 +77,11 @@ local function read_file(path)
     assert(file:close())
     return source
 end
+
+local function publish(paths, migrations_dir, files, migration_name, contents, prefix)
+    local ffi = require("ffi")
+    ffi.cdef[[int open(const char *, int, ...); int flock(int, int); int close(int); int mkstemp(char *);]]
+    local lock = ffi.C.open(".", 0)
+    assert(lock >= 0, "cannot open the application directory")
+    local created = {}
+end
