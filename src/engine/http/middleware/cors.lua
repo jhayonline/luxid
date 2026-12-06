@@ -63,3 +63,17 @@ local function allowed_origin(config, origin)
     if config.origins["*"] then return valid_origin(origin) and "*" or nil end
     if config.origins[origin] then return origin end
 end
+
+local function merge_vary(current, additions)
+    local values, seen = {}, {}
+    if current then
+        for part in current:gmatch("[^,]+") do
+            local name = part:match("^%s*(.-)%s*$")
+            if name == "*" then return "*" end
+            local key = name:lower()
+            if name ~= "" and not seen[key] then
+                values[#values + 1], seen[key] = name, true
+end
+end
+end
+end
