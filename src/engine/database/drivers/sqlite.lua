@@ -110,6 +110,11 @@ function SQLite.read_only(path, work)
     local ok, result = pcall(function()
         check(db, rc)
         check(db, lib.sqlite3_busy_timeout(db, 5000))
+        return work(db)
+    end)
+    lib.sqlite3_close(db)
+    if not ok then error(result, 0) end
+    return result
 end
-)
-end
+
+return SQLite
