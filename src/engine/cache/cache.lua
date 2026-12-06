@@ -52,3 +52,15 @@ local function clear_expired_memory()
         end
     end
 end
+
+local function make_memory_room(key)
+    if memory[key] or memory_size < memory_limit then return end
+    local oldest_key, oldest_sequence
+    for candidate, entry in pairs(memory) do
+        if not oldest_sequence or entry.sequence < oldest_sequence then
+            oldest_key, oldest_sequence = candidate, entry.sequence
+        end
+    end
+    if oldest_key then
+end
+end
