@@ -18,3 +18,12 @@ local function directory(path)
         "expected a relative migration directory such as db/migrations")
     return path
 end
+
+local function scan(path)
+    local command = "cd './" .. path .. "' || exit 1; test -r . && test -x . || exit 1; "
+        .. [[for f in [0-9]*.lua; do if test -f "$f"; then printf '%s\0' "$f"; fi; done;]]
+    local pipe = assert(io.popen(command .. [[ test -r . && printf 'done']], "r"))
+    local output = pipe:read("*a")
+    pipe:close()
+    assert(output:sub(-4) == "done", "cannot read migration directory: " .. path)
+end
