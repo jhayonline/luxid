@@ -68,6 +68,13 @@ local function read(path)
             end
             seen[name] = true
             local value = value_from(raw, path, line_number)
-end
-end
+            if value:find("%z") then
+                file:close()
+                error(string.format("%s:%d: environment values cannot contain a NUL byte", path, line_number), 0)
+            end
+            variables[#variables + 1] = { name = name, value = value }
+        end
+    end
+    file:close()
+    return variables
 end
