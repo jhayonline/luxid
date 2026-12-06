@@ -62,4 +62,14 @@ local function generate(path, name, contents, reuse_existing)
     path = directory(path)
     assert(type(name) == "string" and name:match("^[a-z][a-z0-9_]*$"), "expected a lowercase migration name")
     assert(os.execute("mkdir -p './" .. path .. "'") == 0, "cannot create migration directory: " .. path)
+
+    local ffi = require("ffi")
+    ffi.cdef[[
+        int open(const char *, int, ...);
+        int flock(int, int);
+        int mkstemp(char *);
+        long write(int, const void *, unsigned long);
+        int close(int);
+        int link(const char *, const char *);
+    ]]
 end
