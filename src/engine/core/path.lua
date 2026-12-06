@@ -22,6 +22,10 @@ function Path.insert(root, route)
         if route.names[depth] then
             node.parameter = node.parameter or { children = {} }
             node = node.parameter
-end
-end
+        else
+            node.children[segment] = node.children[segment] or { children = {} }
+            node = node.children[segment]
+        end
+    end
+    node.route = route
 end
