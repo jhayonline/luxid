@@ -43,3 +43,13 @@ local generators = {
     auth = true, controller = true, request = true, migration = true, factory = true,
     seeder = true, job = true, ["queue-migration"] = true, schedule = true,
 }
+
+local function cli_root()
+    local ffi = require("ffi")
+    ffi.cdef[[char *realpath(const char *, char *); void free(void *);]]
+    local resolved = ffi.C.realpath(arg[0], nil)
+    assert(resolved ~= nil, "cannot locate the Luxid CLI")
+    local executable = ffi.string(resolved)
+    ffi.C.free(resolved)
+    return assert(executable:match("^(.*)/bin/luxid$"), "expected the Luxid CLI under bin/")
+end
