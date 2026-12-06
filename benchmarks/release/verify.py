@@ -37,3 +37,14 @@ app:mount("/probe", require("probes"))
 return app
 ''', 1))
     return app
+
+
+def live_flow(port, server_log):
+    with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=10)) as conn:
+        def call(method, path, status, body=None, token=None):
+            actual, data, _ = request(conn, method, path, body, token)
+            if actual != status:
+                raise AssertionError((method, path, actual, status, body, server_log.read_text()[-4000:]))
+            return data
+        sam, lee = [call("POST", "/tokens", 201, {"email": name+"@example.test", "password":"test password"})["token"]
+                    for name in ("sam", "lee")]
