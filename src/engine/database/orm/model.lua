@@ -84,6 +84,12 @@ function Model.define(name, fields)
                 assert(type(value) == "string", "expected string: " .. key)
             end
             keys[#keys + 1] = key
+        end
+        table.sort(keys)
+        local names, placeholders, parameters = {}, {}, {}
+        for i, key in ipairs(keys) do
+            local placeholder = "$" .. i
+            names[i] = Database.identifier(key)
 end
 end
 end
