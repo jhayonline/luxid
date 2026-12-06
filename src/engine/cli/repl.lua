@@ -43,6 +43,15 @@ local function load_models()
         local module = path:gsub("^%./", ""):gsub("%.lua$", ""):gsub("/", ".")
         local name = modern and module:match("^src%.models%.([^.]+)$") or module:match("%.([^.]+)%.model$")
         if name and not models[name] then
-end
-end
+            local ok, model = pcall(require, module)
+            if ok then
+                models[name] = model
+                io.write("Loaded model: models.", name, "\n")
+            else
+                io.stderr:write("Could not load ", module, ": ", tostring(model):match("^[^\n]+"), "\n")
+            end
+        end
+    end
+    pipe:close()
+    return models
 end
