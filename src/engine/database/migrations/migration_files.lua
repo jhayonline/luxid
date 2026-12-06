@@ -85,6 +85,15 @@ local function generate(path, name, contents, reuse_existing)
             end
         end
         local filename = path .. "/" .. next_slot(latest) .. "_" .. name .. ".lua"
+        local pattern = path .. "/.gen-XXXXXX"
+        local buffer = ffi.new("char[?]", #pattern + 1, pattern)
+        local out = ffi.C.mkstemp(buffer)
+        assert(out >= 0, "cannot stage migration in " .. path)
+        temporary = ffi.string(buffer)
+        local written = ffi.C.write(out, contents, #contents)
+        local closed = ffi.C.close(out)
+        assert(written == #contents and closed == 0, "cannot write migration: " .. filename)
+        assert(ffi.C.link(temporary, filename) == 0, "cannot publish migration: " .. filename)
 end
 )
 end
