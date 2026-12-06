@@ -68,6 +68,10 @@ Checks the app configuration, LuaJIT, OpenResty, Lua dependencies, and the selec
 
 Opens an interactive Lua prompt with `app`, `db`, and discovered models under `models`. For example, `models.todos:count()` queries the Todo table. The prompt uses the configured database, and commands can write to it. Type `help` for examples and `exit` to leave. See the [REPL guide](REPL.md) for more.
 
+### `luxid agent`
+
+Run `luxid agent install` to create `AGENTS.md` in an existing project. Run `luxid agent docs` to list the bundled guides or `luxid agent docs routing` to read one. Configure an MCP client to launch `luxid agent mcp [app-directory]` for local app inspection. See the [coding agent guide](AGENT.md).
+
 ### `luxid upgrade <app-directory>`
 
 Installs the engine and CLI from the Luxid release you're invoking into an existing app. It stages the files under `.luxid/releases/` and switches the active release after checking the staged CLI. Application source and database migrations stay in place. Stop the dev server and workers first, then invoke the updated Luxid CLI.

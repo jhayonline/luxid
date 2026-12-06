@@ -71,6 +71,9 @@ flowchart TD
 | `src/engine/scheduling/schedule.lua` | Reads scheduled jobs, computes UTC time slots, and records each slot in the same transaction that queues its job. |
 | `src/engine/database/database.lua` | Chooses a database adapter, binds parameters, checks out connections, and provides coroutine-scoped transactions. |
 | `src/engine/cli/doctor.lua` | Checks the application configuration, runtime dependencies, and configured database without creating a new SQLite file. |
+| `src/engine/cli/agent.lua` | Provides the bundled agent guides and read-only project inspection commands. |
+| `src/engine/cli/agent_mcp.lua` | Serves the local MCP protocol over standard input and output. |
+| `src/engine/cli/agent_inspect.lua` | Loads current app state in a separate process for each MCP inspection. |
 | `src/engine/cli/output.lua` | Formats CLI results, help, and errors with terminal-aware styling. |
 | `src/engine/core/env.lua` | Reads app-root `.env` key/value settings without overriding variables already exported by the shell, and emits OpenResty environment, resolver, and TLS trust directives. |
 | `src/engine/cli/repl.lua` | Opens a line-oriented Lua prompt with the loaded app, configured database module, and discoverable feature/example models. |

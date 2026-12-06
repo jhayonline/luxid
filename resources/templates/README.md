@@ -35,3 +35,7 @@ You should see `[]`. Open `src/controllers/todos.lua` to find the handler for th
 | `storage/` | Local files, including `development.sqlite3` |
 
 Keep local settings in `.env` and commit changes to the shared defaults in `.env.example`. For the full command list, run `luxid --help`.
+
+## Working with a coding agent
+
+`AGENTS.md` describes this app's conventions. Run `luxid agent docs` for reference guides shipped with the app's Luxid version. To connect an MCP client, configure it to launch `luxid agent mcp /absolute/path/to/this-app` over stdio.
