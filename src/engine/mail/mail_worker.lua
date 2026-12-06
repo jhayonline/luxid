@@ -84,4 +84,10 @@ function Transport.send(settings, content)
         check(status)
     end)
     curl.curl_easy_cleanup(handle)
+    if recipients ~= nil then curl.curl_slist_free_all(recipients) end
+    if file ~= nil then ffi.C.fclose(file) end
+    if not ok then return nil, "SMTP delivery failed: " .. tostring(err) end
+    return true
 end
+
+return Transport
