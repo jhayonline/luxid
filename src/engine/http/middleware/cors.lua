@@ -40,3 +40,16 @@ local function list(values, label, valid, normalize)
     end
     return set, ordered
 end
+
+function Cors.new(options)
+    assert(type(options) == "table", "cors must be a configuration table")
+    local origins, origin_list = list(options.origins, "CORS origins", function(origin)
+        return origin == "*" or valid_origin(origin)
+    end)
+    assert(#origin_list > 0, "CORS origins must include at least one origin")
+    assert(options.credentials == nil or type(options.credentials) == "boolean", "CORS credentials must be a boolean")
+    assert(not origins["*"] or (not options.credentials and #origin_list == 1),
+        "CORS wildcard origin cannot be combined with credentials or other origins")
+    local allowed = list(options.allow_headers or { "Content-Type", "Authorization" }, "CORS allow_headers", configured_header, true)
+    local _, exposed = list(options.expose_headers or {}, "CORS expose_headers", configured_header, true)
+end
