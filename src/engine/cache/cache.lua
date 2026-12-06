@@ -79,5 +79,14 @@ function Cache.get(key)
         local value, err = json_codec().decode(encoded)
         assert(value ~= nil, "could not decode cached value: " .. tostring(err))
         return value
-end
+    end
+
+    local entry = memory[key]
+    if not entry then return nil end
+    if entry.expires_at and entry.expires_at <= now() then
+        memory[key] = nil
+        memory_size = memory_size - 1
+        return nil
+    end
+    return entry.value
 end
