@@ -169,3 +169,9 @@ if __name__ == "__main__":
     prepare_file_descriptors()
     with tempfile.TemporaryDirectory() as temp:
         directory = Path(temp)
+        binary = directory/"load"
+        run(["go","build","-o",binary,HERE/"load.go"], env={**os.environ,"GOCACHE":os.getenv("GOCACHE",str(directory/"go-cache"))})
+        context = nullcontext(os.environ.copy()) if args.workload=="public" else database(args.database,directory)
+        with context as env:
+            emit("environment",settings=vars(args),**versions(args.frameworks,env))
+            measure(args,directory,env,binary)
