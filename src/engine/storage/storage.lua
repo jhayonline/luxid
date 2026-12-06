@@ -68,7 +68,13 @@ local function parent(root, parts, create_dirs)
                 local err = detail("cannot create storage directory")
                 C.close(fd)
                 return nil, err
-end
-end
-end
+            end
+            child = C.openat(fd, part, directory_flags)
+            code = ffi.errno()
+        end
+        C.close(fd)
+        if child < 0 then return nil, detail("cannot open storage directory", code), code end
+        fd = child
+    end
+    return fd, parts[#parts]
 end
