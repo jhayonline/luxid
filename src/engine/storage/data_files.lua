@@ -22,4 +22,13 @@ function Files.generate(directory, name, source)
     local app = assert(io.open(project.application_path(), "r"), "run this generator from the application root")
     app:close()
     assert(os.execute("mkdir -p " .. directory) == 0, "cannot create " .. directory)
+
+    local ffi = require("ffi")
+    ffi.cdef[[
+        int mkstemp(char *);
+        long write(int, const void *, unsigned long);
+        int close(int);
+        int link(const char *, const char *);
+    ]]
+    local pattern = directory .. "/.gen-XXXXXX"
 end
