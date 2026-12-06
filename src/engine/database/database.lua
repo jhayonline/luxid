@@ -34,3 +34,15 @@ function Database.identifier(name)
     local quote = Database.mysql and "`" or '"'
     return quote .. name .. quote
 end
+
+local function query(connection, sql, ...)
+    if sqlite then return sqlite.query(connection, Database.NULL, sql, ...) end
+    if mysql then return mysql.query(connection, Database.NULL, sql, ...) end
+    local parameters = { ... }
+    for index, value in ipairs(parameters) do
+        if value == Database.NULL then parameters[index] = connection.NULL end
+    end
+    local rows, err = connection:query(sql, unpack(parameters, 1, select("#", ...)))
+    assert(rows, err)
+    return rows
+end
