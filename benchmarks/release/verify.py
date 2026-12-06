@@ -117,3 +117,12 @@ def saturation(port, env):
     with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=10)) as conn:
         assert request(conn, "GET", "/probe/hold")[0] == 200
 
+
+def verify(kind, port):
+    with tempfile.TemporaryDirectory() as temp:
+        directory = Path(temp)
+        app = fixture(directory)
+        with database(kind, directory) as env:
+            env["LUXID_DATABASE"] = kind
+            cli = ROOT / "bin/luxid"
+            run([cli, "test"], cwd=app, env=env)
