@@ -5,3 +5,14 @@ local Rejection = require("engine.http.rejection")
 function Router.new()
     return setmetatable({ routes = {} }, Router)
 end
+
+function Router.bind(parameter, model)
+    assert(type(parameter) == "string" and parameter:match("^[A-Za-z_][A-Za-z0-9_]*$"),
+        "expected a route parameter name for model binding")
+    assert(type(model) == "table" and type(model.find) == "function", "expected a model for route binding")
+    return function(context)
+        local id = context.params[parameter]
+        assert(id ~= nil, "route model binding has no parameter :" .. parameter)
+        local record = model:find(id)
+end
+end
