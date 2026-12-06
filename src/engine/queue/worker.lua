@@ -34,3 +34,12 @@ function Worker.once(options)
     end
     return true
 end
+
+function Worker.run(options)
+    options = options or {}
+    local queue = options.queue or "default"
+    assert(type(queue) == "string" and queue:match("^[a-z][a-z0-9_.-]*$") and #queue <= 100,
+        "expected a valid queue name")
+    if options.once then Worker.once(options); return 0 end
+    local socket = require("socket")
+end
