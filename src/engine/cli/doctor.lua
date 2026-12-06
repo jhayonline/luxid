@@ -52,4 +52,13 @@ function Doctor.run()
     local openresty_c = ";/opt/homebrew/opt/openresty/lualib/?.so;/usr/local/opt/openresty/lualib/?.so;/usr/local/openresty/lualib/?.so"
     package.path = package.path .. openresty_lua
     package.cpath = package.cpath .. openresty_c
+
+    local project = require("engine.core.project")
+    local path = project.application_path()
+    local app_file = io.open(path, "r")
+    if not app_file then
+        report("FAIL", "application configuration", "run this command from the app root containing src/application.lua")
+        return 1
+    end
+    app_file:close()
 end
