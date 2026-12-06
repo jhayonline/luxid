@@ -46,8 +46,18 @@ local function interpolate(connection, null, sql, values)
                 else
                     output[#output + 1] = char
                     index = index + 1
-end
-end
+                end
+            else
+                output[#output + 1] = char
+                index = index + 1
+            end
+        elseif state == "line" then
+            output[#output + 1] = char
+            index = index + 1
+            if char == "\n" then state = "plain" end
+        elseif state == "block" then
+            output[#output + 1] = char
+            index = index + 1
 end
 end
 end
