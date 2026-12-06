@@ -271,3 +271,11 @@ luxid> db.query("SELECT name FROM users ORDER BY id")
 {}
 luxid> exit
 ```
+
+The prompt exposes `app`, `db`, and a `models` table keyed by feature directory, such as `models.issues`. It accepts one Lua statement or expression per line and prints returned values as readable tables. Global assignments persist between lines. Database writes are allowed, so treat `db.query` and model write methods like normal application code.
+
+See [REPL.md](docs/REPL.md) for the complete command guide, supported model and SQL operations, and prompt limitations.
+
+### Reuse request validation
+
+Run `luxid gen request create_todo` and put the rules in `src/requests/create_todo.lua`:
