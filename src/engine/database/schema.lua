@@ -11,3 +11,8 @@ Column.__index = Column
 function Schema.new(execute)
     return setmetatable({ execute = execute }, Schema)
 end
+
+function Column:nullable()
+    self.optional = true
+    return self
+end
