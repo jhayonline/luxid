@@ -46,6 +46,15 @@ local function match(node, path, start, depth)
         local route, params = match(literal, path, following, depth + 1)
         if route then
             return route, params
-end
-end
+        end
+    end
+
+    local parameter = node.parameter
+    if parameter and segment ~= "" then
+        local route, params = match(parameter, path, following, depth + 1)
+        if route then
+            params[route.names[depth]] = segment
+            return route, params
+        end
+    end
 end
