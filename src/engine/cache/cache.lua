@@ -42,3 +42,13 @@ local function json_codec()
     assert(ok, "shared cache requires OpenResty's cjson.safe module")
     return codec
 end
+
+local function clear_expired_memory()
+    local current = now()
+    for key, entry in pairs(memory) do
+        if entry.expires_at and entry.expires_at <= current then
+            memory[key] = nil
+            memory_size = memory_size - 1
+        end
+    end
+end
