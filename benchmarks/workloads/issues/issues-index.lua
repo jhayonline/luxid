@@ -18,6 +18,11 @@ local function measure(execute, stage)
             local plan = execute("EXPLAIN (ANALYZE, BUFFERS) " .. page.sql, unpack(page.args))
             local lines = {}
             for i, row in ipairs(plan) do lines[i] = row["QUERY PLAN"] end
-end
-end
+            local text = table.concat(lines, "\n")
+            samples[sample] = { text = text, ms = assert(tonumber(text:match("Execution Time: ([%d.]+) ms"))) }
+        end
+        table.sort(samples, function(a, b) return a.ms < b.ms end)
+        print(stage .. " / " .. page.name .. " (median of 5)")
+        print(samples[3].text)
+    end
 end
