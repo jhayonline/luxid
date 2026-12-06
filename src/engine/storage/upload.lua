@@ -99,7 +99,14 @@ function Upload.parse(body, boundary)
             if files[name] ~= nil then
                 files[name] = false
             else
-end
-end
+                files[name] = {
+                    filename = filename,
+                    content_type = headers["content-type"] or "application/octet-stream",
+                    size = boundary_start - start,
+                    data = body:sub(start, boundary_start - 1),
+                }
+            end
+        end
+        position = boundary_end + 1
 end
 end
