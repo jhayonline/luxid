@@ -79,5 +79,13 @@ local function upgrade()
         assert(os.rename(next_link, ".luxid/current"))
         print("Upgraded Luxid")
         return
+    end
+    if not exists(".luxid/current") then
+        run("mkdir -p .luxid/legacy")
+        link("legacy", ".luxid/current")
+    end
+    if cli == "gen" then
+        if managed("gen") then
+end
 end
 end
