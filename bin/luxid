@@ -81,3 +81,11 @@ local function run_script(command, ...)
     assert(ffi.C.setenv("LUA_PATH", path, 1) == 0, "cannot set Lua module path")
     return exec({ "sh", root .. "/scripts/" .. command .. ".sh", ... })
 end
+
+local function dev_port()
+    if #arg == 1 then return "8080" end
+    if #arg ~= 3 or arg[2] ~= "--port" or not arg[3]:match("^%d+$") then return nil end
+    local port = tonumber(arg[3])
+    if port < 1 or port > 65535 then return nil end
+    return tostring(port)
+end
