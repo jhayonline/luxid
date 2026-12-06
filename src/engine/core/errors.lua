@@ -54,5 +54,13 @@ function Errors.internal(method, path, trace, environment)
     local response = { status = 500, body = { error = "Internal server error" } }
     if environment == "development" then
         local detail = trace:match("^[^\n]+") or tostring(trace)
+        local summary, hint = explanation(detail)
+        response.body.message = summary
+        response.body.detail = detail
+        response.body.hint = hint
+        response.body.traceback = trace
+    end
+    return response
 end
-end
+
+return Errors
