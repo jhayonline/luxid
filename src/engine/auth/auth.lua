@@ -49,3 +49,10 @@ local function hash_password(password)
         and text_length(password), "expected a nonblank UTF-8 password of at most 1024 bytes")
     return password_work("hash", password)
 end
+
+local function login_email(email)
+    email = normalized_email(email)
+    assert(#email <= 254 and email:match("^[^%s@%c]+@[^%s@%c]+$")
+        and text_length(email), "expected an email address")
+    return email
+end
