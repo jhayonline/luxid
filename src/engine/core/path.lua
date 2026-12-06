@@ -39,4 +39,13 @@ local function match(node, path, start, depth)
     end
 
     local slash = path:find("/", start, true)
+    local segment = path:sub(start, slash and slash - 1)
+    local following = slash and slash + 1
+    local literal = node.children[segment]
+    if literal then
+        local route, params = match(literal, path, following, depth + 1)
+        if route then
+            return route, params
+end
+end
 end
