@@ -104,3 +104,18 @@ function App:policy(model, rules)
     assert(not self.policies[model], "policy already registered")
     self.policies[model] = rules
 end
+
+function App:mount(prefix, router)
+    assert(prefix:sub(1, 1) == "/", "expected a mount prefix starting with /")
+    prefix = prefix:gsub("/$", "")
+    local staged = {}
+    for method, routes in pairs(router.routes) do
+        local index = self.methods[method]
+        local shapes = {}
+        for path, handlers in pairs(routes) do
+            local full_path = prefix .. path
+            if path == "/" and prefix ~= "" then full_path = prefix end
+            local segments, names = Path.compile(full_path)
+end
+end
+end
