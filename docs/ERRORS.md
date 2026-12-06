@@ -109,3 +109,18 @@ These explanations are best-effort matches against driver text. If a message doe
 | `select id to paginate` | A projection omitted `id`, which cursor pagination requires. | Include `id` or remove the projection. |
 | `paginate supplies its own ordering and limit` | A query already has an order or limit that conflicts with cursor pagination. | Remove `:order_by` and `:limit`; pass the page size to `:paginate(size)`. |
 | `expected an integer pagination size` | The page size is fractional, zero/negative, or too large. | Pass a positive whole number below `2147483647`. |
+
+## Migrations and schema definitions
+
+| Error text | Meaning | What to do |
+| --- | --- | --- |
+| `configure app.migrations_dir to generate discoverable migrations` | The app uses an explicit migration list that does not support automatic migration-file generation. | Configure `app.migrations_dir` and use the app's migration directory, or manage the explicit list directly. |
+| `expected up or down` | The migration runner received an unsupported direction. | Use the CLI's normal migrate command or rollback command. |
+| `migration history differs at ...` | The recorded database migration order no longer matches the migration files. | Restore the missing/renamed migration or reconcile the database's migration history deliberately; do not casually edit migrations already applied to shared databases. |
+| `Luxid found ... unapplied migration(s)` | Development startup found migrations that are absent from the database's history. | Run `luxid migrate` from the app root to apply them. |
+| `Luxid could not check migration status` | Development startup could not read the database or validate its migration history. | Read the detail after the message and use `luxid doctor` to check the database connection if needed. |
+| `could not acquire the MySQL migration lock` | Another process holds the migration lock or the database refused the lock. | Wait for the other migration to finish, check for a stuck migration session, and retry. |
+| `expected a migration directory` / `invalid migration directory` | The configured path is missing or contains unsupported path characters. | Set a relative app path such as `migrations` or `examples/issues/migrations`; use letters, numbers, `_`, `-`, and `/`. |
+| `cannot read migration directory: ...` | Luxid cannot access the configured migration directory. | Create it and check permissions; ensure the command is run from the app root. |
+| `invalid migration filename: ...` / `duplicate migration number: ...` | Migration files do not use unique numeric prefixes in the expected format. | Use a unique 11-digit numeric prefix, underscore, lowercase name, and `.lua`, for example `000000001_add_labels.lua`. |
+| `expected a lowercase migration name` | The name passed to `luxid gen migration` is invalid. | Use lowercase letters, digits, and underscores, starting with a letter. |
