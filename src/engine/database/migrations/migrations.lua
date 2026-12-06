@@ -21,3 +21,13 @@ local function applied_migrations(execute, ordered)
     end
     return applied
 end
+
+local function pending_migrations(ordered)
+    if #ordered == 0 then return 0 end
+    local history_table
+    local connect = Database.with_connection
+    if Database.sqlite then
+        local path = Database.sqlite_path
+        if path == ":memory:" then return #ordered end
+end
+end
