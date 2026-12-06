@@ -224,6 +224,17 @@ local function send(options)
         if security == "starttls" then
             if not capabilities:upper():find("STARTTLS", 1, true) then
                 error("SMTP server does not advertise STARTTLS; configure a TLS-enabled SMTP server", 0)
+            end
+            command(connection, "STARTTLS", 220, "STARTTLS")
+            tls(connection, host)
+            capabilities = command(connection, "EHLO luxid.local", 250, "EHLO after STARTTLS")
+        end
+
+        if username and username ~= "" then
+            local upper = capabilities:upper()
+            if upper:find("AUTH PLAIN", 1, true) or upper:find("AUTH=PLAIN", 1, true) then
+                local encoded = base64("\0" .. username .. "\0" .. password)
+                local sent, send_error = connection:send("AUTH PLAIN " .. encoded .. "\r\n")
 end
 end
 end
