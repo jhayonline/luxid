@@ -37,3 +37,14 @@ local function safe_header(value, name, required)
     if value:find("[\r\n%z]") then return nil, name .. " cannot contain a line break or NUL byte" end
     return value
 end
+
+local function address(value, name)
+    if type(value) ~= "string" or value == "" or value:find("[%s<>\r\n%z]") then
+        return nil, name .. " must be a plain email address without a display name"
+    end
+    local at = value:find("@", 1, true)
+    if not at or at == 1 or at == #value or value:find("@", at + 1, true) then
+        return nil, name .. " must be a valid email address"
+    end
+    return value
+end
