@@ -7,3 +7,10 @@ assert(issue.status == 200 and issue.body.id == 1 and issue.body.title == "First
 assert(example:dispatch("GET", "/missing").status == 404)
 local rejected = example:dispatch("POST", "/issues/1")
 assert(rejected.status == 405 and rejected.allow == "GET")
+
+local routes = Router.new()
+routes:get("/private", function(context)
+    return context:json({ error = "Sign in" }, 401)
+end, function()
+    error("guard did not stop dispatch")
+end)
