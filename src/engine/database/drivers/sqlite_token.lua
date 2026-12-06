@@ -19,3 +19,12 @@ local function load_crypto()
     end
     error("cannot load a versioned OpenSSL 3 libcrypto; set LUXID_OPENSSL_LIB")
 end
+
+local crypto = load_crypto()
+local Token = {}
+
+local function hex(buffer)
+    return (ffi.string(buffer, 32):gsub(".", function(byte)
+        return string.format("%02x", byte:byte())
+    end))
+end
