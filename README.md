@@ -374,3 +374,15 @@ The window is measured in seconds and starts at the first request for each key. 
 ### Bind route parameters to models
 
 Use `Router.bind` in a route's handler list to resolve an ID to a record. Put authentication first on private routes.
+
+```lua
+routes:get("/:todo", auth.required, Router.bind("todo", Todo), function(context)
+    local todo = context.models.todo
+    context:authorize("view", todo)
+    return context:json(todo)
+end)
+```
+
+A missing or invalid ID returns `404`. In the action, `context.models.todo` holds the record and `context.params.todo` still holds the URL value. The binding runs where you place it in the handler list, so earlier middleware can reject the request before the database lookup.
+
+### Authorize actions on a record
