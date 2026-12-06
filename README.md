@@ -291,3 +291,15 @@ return Validation.define({
 In the controller, load the definition with `local CreateTodo = require("src.requests.create_todo")` and call `context:validate(CreateTodo)`. For a PATCH definition, pass `{ partial = true }` as the second argument to `Validation.define`. Missing fields are then optional and unknown fields are rejected. Small actions can keep passing inline rule tables to `context:validate`.
 
 ### Factories and seeders
+
+Run `luxid gen factory todos` and define defaults in `src/factories/todos.lua`. Luxid finds the factory by the model's table name. Each call increments the sequence for that model within the current process.
+
+```lua
+return function(sequence)
+    return { title = "Todo " .. sequence, completed = false }
+end
+```
+
+In tests, use `Todo:factory():make({ completed = true })` to build a table of attributes, or `Todo:factory():create({ completed = true })` to insert a record through the model. Overrides replace the defaults for that call.
+
+Run `luxid gen seeder demo` to create `src/seeders/demo.lua`. Return a function that prepares the data your app needs. For example, assuming the Todo model has a `title` and a `completed` field:
