@@ -26,3 +26,15 @@ end
 function Tokens.me(context)
     return context:json(context.user)
 end
+
+function Tokens.change_password(context)
+    local input = context:validate({
+        current_password = credentials.password,
+        password = credentials.password,
+    })
+    if #input.password > 1024 then return context:json({ error = "Password exceeds 1024 bytes" }, 422) end
+    if not auth.change_password(context.user.id, input.current_password, input.password) then
+        return context:json({ error = "Invalid current password" }, 401)
+    end
+    return context:no_content()
+end
