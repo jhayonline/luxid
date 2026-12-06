@@ -646,3 +646,9 @@ assert(lee:patch(path, { title = "Changed by Lee" }).status == 403)
 assert(client:get(path).body.title == "Original title")
 assert(sam:patch(path, { title = "Changed by Sam" }).status == 200)
 ```
+
+Pass request bodies as Lua objects and use `Test.NULL` for an explicit JSON null. Pass query parameters separately, for example `client:get("/issues", { after = cursor })`. Responses expose the dispatcher’s status and Lua body. Use a migrated test database for persistence tests. The HTTP smoke test also runs `tests/integration/issues-client.lua` inside its disposable database.
+
+### Fake mail, jobs, and storage
+
+Wrap an in-process request in `Test.with_fakes` to capture its side effects. For example, if `POST /orders` sends a confirmation, queues a receipt, and saves a file:
