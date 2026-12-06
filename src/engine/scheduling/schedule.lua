@@ -26,4 +26,12 @@ function Schedule.install(app)
     path, created = require("engine.database.migrations.migration_files").ensure(app.migrations_dir, "create_luxid_schedule_runs", migration)
     if created then files[#files + 1] = path end
     local file, err, code = io.open("src/schedule.lua", "r")
+    if file then
+        file:close()
+    elseif code == 2 then
+        files[#files + 1] = require("engine.storage.data_files").generate("src", "schedule", "return {}\n")
+    else
+        error(err, 0)
+    end
+    return files
 end
