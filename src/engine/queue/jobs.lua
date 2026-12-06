@@ -94,3 +94,6 @@ function Jobs.push(name, payload, options)
     assert(id, "database did not return a job ID")
     return id
 end
+
+function Jobs.install(migrations_dir)
+end
