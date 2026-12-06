@@ -154,3 +154,13 @@ These explanations are best-effort matches against driver text. If a message doe
 | `a new password is required on stdin` | The CLI did not receive a password line from standard input. | Run the account command interactively or pipe a password securely to stdin. |
 
 ## Database errors and dependencies
+
+| Error or symptom | Meaning | What to do |
+| --- | --- | --- |
+| `module 'pgmoon' not found` | PostgreSQL support is selected, but pgmoon is not in Lua's module path. | Install pgmoon for the LuaJIT/OpenResty Lua 5.1 environment and check `LUA_PATH`/`LUA_CPATH`. |
+| `module 'luasql.mysql' not found` | A CLI migration/test needs the LuaSQL MySQL driver. | Install the LuaSQL MySQL rock for the same LuaJIT environment used by `luxid`. |
+| `module 'resty.mysql' not found` | MySQL requests need the OpenResty MySQL driver. | Install/configure `lua-resty-mysql` and ensure its Lua files are on OpenResty's Lua path. |
+| `module 'cjson' not found` | The OpenResty JSON module is unavailable. | Install/use OpenResty and verify its Lua modules are discoverable from the serving runtime. |
+| `FATAL: role ... does not exist` | PostgreSQL has no role matching the configured user. | Create the role or set `PGUSER` to an existing local role. |
+| `FATAL: database ... does not exist` | PostgreSQL cannot find the selected database. | Create it or set `PGDATABASE` to an existing database. |
+| `password authentication failed` | PostgreSQL/MySQL rejected credentials. | Check the database's authentication configuration and the relevant user/password environment variables. |
