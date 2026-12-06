@@ -249,3 +249,10 @@ assert(with_authors[1].author == with_authors[3].author)
 assert(connections == count_before + 2)
 expect(selection .. ' WHERE "author_id" = $1 AND "status" = $2', { 2, "open" }, {})
 assert(#with_authors[1].author:issues():where("status", "open"):all() == 0)
+
+expect(selection .. ' WHERE "status" = $1', { "open" }, { { id = 1, author_id = 2 } })
+local unloaded = open:all()[1]
+local ok_read, read_error = pcall(function() return unloaded.author end)
+assert(not ok_read and read_error:find(':with("author")', 1, true))
+expect('UPDATE "issues" SET "author_id" = $1 WHERE "id" = $2 RETURNING ' .. projection,
+    { 1, 1 }, { { id = 1, author_id = 1 } })
