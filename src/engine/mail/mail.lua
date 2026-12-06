@@ -48,3 +48,15 @@ local function address(value, name)
     end
     return value
 end
+
+local function recipients(value)
+    if type(value) == "string" then value = { value } end
+    if type(value) ~= "table" or #value == 0 then return nil, "to must be an email address or a non-empty list of addresses" end
+    local result = {}
+    for index, item in ipairs(value) do
+        local valid, err = address(item, "to[" .. index .. "]")
+        if not valid then return nil, err end
+        result[index] = valid
+    end
+    return result
+end
