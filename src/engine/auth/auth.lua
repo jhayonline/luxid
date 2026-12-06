@@ -146,6 +146,12 @@ function Auth.required(context)
                 JOIN luxid_api_tokens t ON t.user_id = u.id
                 WHERE t.digest = ]] .. digest_sql .. " AND t.expires_at > $2",
                 tokens and tokens.digest(token) or token, os.time())[1]
-end
-end
+            if context.user then
+                context.user.id = tonumber(context.user.id)
+                context.current_token = token
+                return
+            end
+        end
+    end
+    return { status = 401, challenge = "Bearer", body = { error = "Authentication required" } }
 end
