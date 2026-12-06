@@ -70,7 +70,15 @@ local function interpolate(connection, null, sql, values)
                 output[#output + 1] = sql:sub(index, index)
                 index = index + 1
             elseif char == state then
-end
-end
-end
+                if sql:sub(index, index) == state then
+                    output[#output + 1] = state
+                    index = index + 1
+                else
+                    state = "plain"
+                end
+            end
+        end
+    end
+    for slot = 1, #values do assert(used[slot], "unused SQL parameter: " .. slot) end
+    return table.concat(output)
 end
