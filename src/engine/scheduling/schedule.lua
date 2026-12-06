@@ -46,5 +46,14 @@ local function slot_for(task, now)
         local hour, minute
         if type(task.daily_at) == "string" then hour, minute = task.daily_at:match("^(%d%d):(%d%d)$") end
         hour, minute = tonumber(hour), tonumber(minute)
-end
+        assert(hour and hour < 24 and minute < 60, "daily_at must be a UTC time in HH:MM for " .. task.name)
+        local seconds = hour * 3600 + minute * 60
+        local today = now - now % 86400
+        if now >= today + seconds then return today + seconds end
+        return nil
+    end
+    local every = task.every
+    assert(type(every) == "number" and every >= 1 and every <= 31536000 and every == math.floor(every),
+        "every must be a whole number of seconds from 1 to 31536000 for " .. task.name)
+    return now - now % every
 end
