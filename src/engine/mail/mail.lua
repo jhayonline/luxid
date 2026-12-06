@@ -139,3 +139,12 @@ local function read_reply(connection)
     end
     error("SMTP response contained too many lines", 0)
 end
+
+local function expect(connection, expected, action)
+    local code, response = read_reply(connection)
+    if type(expected) == "number" then expected = { [expected] = true } end
+    if not expected[code] then
+        error(string.format("SMTP %s failed with code %d: %s", action, code, response), 0)
+    end
+    return response
+end
