@@ -135,3 +135,17 @@ function Auth.sign_in(email, password)
     end)
     if issued then return unpack(issued) end
 end
+
+function Auth.required(context)
+    local header = context.request and context.request.authorization
+    if type(header) == "string" then
+        local scheme, token = header:match("^([%a]+) +([0-9a-f]+)$")
+        if token and #token == 64 and scheme:lower() == "bearer" then
+            context.user = Database.query([[
+                SELECT u.id, u.name FROM users u
+                JOIN luxid_api_tokens t ON t.user_id = u.id
+                WHERE t.digest = ]] .. digest_sql .. " AND t.expires_at > $2",
+                tokens and tokens.digest(token) or token, os.time())[1]
+end
+end
+end
