@@ -83,3 +83,16 @@ function Auth.provision(name, email, password)
         return id
     end)
 end
+
+function Auth.reset_password(email, password)
+    email = login_email(email)
+    local hash = hash_password(password)
+    return Database.transaction(function(execute)
+        local row
+        if Database.mysql then
+            execute("UPDATE luxid_credentials SET password_hash = $1 WHERE email = $2", hash, email)
+            row = execute("SELECT user_id FROM luxid_credentials WHERE email = $1", email)[1]
+end
+end
+)
+end
