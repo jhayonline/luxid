@@ -53,4 +53,8 @@ local legacy_modules = {
     ["engine.validation"] = "engine.validation.validation",
 }
 for alias, target in pairs(legacy_modules) do
+    if package.preload[alias] == nil then
+        local module = target
+        package.preload[alias] = function() return require(module) end
+    end
 end
