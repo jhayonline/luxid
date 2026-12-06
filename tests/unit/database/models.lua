@@ -281,3 +281,13 @@ for _, invalid in ipairs({ "", true, { "a", "b" }, "v2_80000002", "v1_8000000z",
     assert(app:dispatch("GET", "/issues", { query = { after = invalid } }).status == 400)
 end
 assert(app:dispatch("GET", "/issues", { read_query = function() return {}, "truncated" end }).status == 400)
+
+local scoped = with_authors[3].author:issues():where("status", "open"):order_by("id", "desc")
+local where = ' FROM "issues" WHERE "author_id" = $1 AND "status" = $2'
+local start = connections
+expect("SELECT " .. projection .. where .. ' ORDER BY "id" DESC LIMIT $3', { 2, "open", 1 },
+    { { id = 7, author_id = 2 } })
+local newest = scoped:first()
+assert(newest.id == 7 and newest.close == Issue.close)
+expect("SELECT 1" .. where .. " LIMIT $3", { 2, "open", 1 }, { {} })
+assert(scoped:with("author"):exists() == true)
