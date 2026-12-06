@@ -120,7 +120,11 @@ function Cors.preflight(config, request, route_exists)
         for part in (requested .. ","):gmatch("(.-),") do
             local name = part:match("^%s*(.-)%s*$")
             if not header_name(name) or not config.allowed[name:lower()] then
-end
-end
-end
+                return { status = 403, headers = headers, body = { error = "CORS request header is not allowed" } }
+            end
+            allowed[#allowed + 1] = name
+        end
+    end
+    headers["Access-Control-Allow-Origin"] = origin
+    headers["Access-Control-Allow-Methods"] = request.cors_method
 end
