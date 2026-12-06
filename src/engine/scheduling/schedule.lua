@@ -35,3 +35,16 @@ function Schedule.install(app)
     end
     return files
 end
+
+local function schedule_name(value)
+    return type(value) == "string" and #value <= 100 and value:match("^[a-z][a-z0-9_.-]*$")
+end
+
+local function slot_for(task, now)
+    if task.daily_at ~= nil then
+        assert(task.every == nil, "set either every or daily_at for " .. task.name)
+        local hour, minute
+        if type(task.daily_at) == "string" then hour, minute = task.daily_at:match("^(%d%d):(%d%d)$") end
+        hour, minute = tonumber(hour), tonumber(minute)
+end
+end
