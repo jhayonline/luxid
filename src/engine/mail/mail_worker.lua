@@ -29,5 +29,12 @@ function Transport.send(settings, content)
     if not available then return nil, "worker email requires libcurl with SMTP support" end
     local host = settings.host
     if host:find(":", 1, true) then
-end
+        if not host:match("^[0-9a-fA-F:%.]+$") then return nil, "MAIL_HOST must be a hostname or IP address" end
+        host = "[" .. host .. "]"
+    elseif not host:match("^[A-Za-z0-9%.%-]+$") then
+        return nil, "MAIL_HOST must be a hostname or IP address"
+    end
+    local scheme = settings.security == "implicit" and "smtps://" or "smtp://"
+    local handle = curl.curl_easy_init()
+    if handle == nil then return nil, "could not initialize SMTP transport" end
 end
