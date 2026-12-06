@@ -132,4 +132,12 @@ local function publish(paths, migrations_dir, files, migration_name, contents, p
         assert(os.rename(temporary, application))
         return migration
     end)
+    if temporary then os.remove(temporary) end
+    if not ok then
+        if migration then os.remove(migration) end
+        for _, target in ipairs(created) do os.remove(target) end
+    end
+    ffi.C.close(lock)
+    if not ok then error(result, 0) end
+    return result
 end
