@@ -124,3 +124,17 @@ These explanations are best-effort matches against driver text. If a message doe
 | `cannot read migration directory: ...` | Luxid cannot access the configured migration directory. | Create it and check permissions; ensure the command is run from the app root. |
 | `invalid migration filename: ...` / `duplicate migration number: ...` | Migration files do not use unique numeric prefixes in the expected format. | Use a unique 11-digit numeric prefix, underscore, lowercase name, and `.lua`, for example `000000001_add_labels.lua`. |
 | `expected a lowercase migration name` | The name passed to `luxid gen migration` is invalid. | Use lowercase letters, digits, and underscores, starting with a letter. |
+| `cannot create migration directory`, `cannot stage migration`, `cannot write migration`, `cannot publish migration` | The filesystem operation failed or another process raced to create the same file. | Check directory permissions and free space, then retry; if the migration already exists, choose a new name. |
+| `expected cascade` | A foreign-key deletion behavior other than the supported cascade option was requested. | Use `on_delete = "cascade"` or omit the option. |
+| `expected a text default` | A schema default is not a supported text value. | Use a string default without a NUL byte. |
+| `invalid string length` | A string column length is fractional, below 1, or above 10,485,760. | Use a whole number from 1 through 10,485,760. |
+| `invalid binary length` | A binary column length is fractional, below 1, or above 65,535. | Use a whole number from 1 through 65,535, or omit the length. |
+| `MySQL foreign key name exceeds 64 characters` | The generated or explicit MySQL constraint name exceeds the server limit. | Shorten the table/constraint name. |
+| `add_column requires one column` | `add_column` received zero or multiple column definitions. | Add one column per call. |
+| `add uniqueness with create_index after adding a column` | A unique constraint was requested as part of `add_column`, which is not supported. | Add the column, then create a unique index in a separate call. |
+| `expected at least one column` / `expected an ordered list of index columns` | An index has no columns or its columns argument is not a list. | Pass a non-empty ordered list of valid column names. |
+| `expected consecutive index columns` | Index column order/positions contain a gap or duplicate. | Supply columns as a normal dense Lua array. |
+| `expected an index name` | An index operation has no name in its options. | Provide `name = "..."` in the index options. |
+| `drop_index requires a table name` | MySQL needs the table name to remove an index. | Pass the table name when dropping the index. |
+
+## Authentication, password, and token errors
