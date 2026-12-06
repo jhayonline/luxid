@@ -1,0 +1,5 @@
+local App = require("engine.core.app")
+local Test = require("engine.testing.test")
+local auth = require("engine.auth.auth")
+local app = App.new()
+app:mount("/tokens", require("examples.tokens.controller").route())
