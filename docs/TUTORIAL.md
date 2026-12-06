@@ -71,3 +71,19 @@ The auth router provides `POST /tokens`. The generated todo controller currently
 ## 3. Give todos the fields they need
 
 The controller generator created a `Todo` model and a migration containing only an ID. Open `src/models/todos.lua` and define the fields:
+
+```lua
+local Model = require("engine.database.orm.model")
+local field = Model.field
+
+local Todo = Model.define("Todo", {
+    id = field.integer(),
+    user_id = field.integer(),
+    title = field.string(),
+    completed = field.boolean(),
+})
+
+return Todo
+```
+
+Model names determine table names: `Todo` maps to `todos`. The fields describe which values a loaded record contains and which values Luxid permits writes to.
