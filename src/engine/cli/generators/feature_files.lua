@@ -115,6 +115,14 @@ local function publish(paths, migrations_dir, files, migration_name, contents, p
             assert(written and closed, err or close_err)
         end
         project.load():mount(prefix, require(module).route())
+
+        local pattern = application .. ".gen-XXXXXX"
+        local buffer = ffi.new("char[?]", #pattern + 1, pattern)
+        local descriptor = ffi.C.mkstemp(buffer)
+        assert(descriptor >= 0, "cannot stage " .. application)
+        temporary = ffi.string(buffer)
+        assert(ffi.C.close(descriptor) == 0, "cannot close " .. temporary)
+        assert(os.execute("cp -p " .. application .. " " .. temporary) == 0, "cannot preserve " .. application)
 end
 )
 end
