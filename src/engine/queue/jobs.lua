@@ -140,6 +140,12 @@ function Jobs.claim(queue, lease_seconds)
         )
         local row = rows[1]
         if not row then return nil end
-end
-)
+        local token = string.format("%x-%08x-%s", now, math.random(0, 2147483647), tostring({}):match("0x(%x+)") or "worker")
+        execute("UPDATE luxid_jobs SET reserved_at = $1, reservation_token = $2, attempts = attempts + 1 WHERE id = $3",
+            now, token, row.id)
+        row.attempts = tonumber(row.attempts) + 1
+        row.max_attempts = tonumber(row.max_attempts)
+        row.reservation_token = token
+        return row
+    end)
 end
