@@ -19,3 +19,7 @@ function Factory:make(overrides)
     for key, value in pairs(overrides) do attributes[key] = value end
     return attributes
 end
+
+function Factory:create(overrides)
+    return self.model:create(self:make(overrides))
+end
