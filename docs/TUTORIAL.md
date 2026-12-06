@@ -25,3 +25,14 @@ Run `luxid new` from the directory where you keep projects. Replace `/path/to/lu
 /path/to/luxid/bin/luxid new todo-api
 cd todo-api
 ```
+
+The generated app starts in `src/application.lua` and uses SQLite by default. The `luxid` command on your PATH runs the framework version bundled in the app’s hidden `.luxid/` directory.
+
+**Check your understanding:** Which file will hold the database? Do you need to start PostgreSQL before running the app?
+
+<details>
+<summary>Answer</summary>
+
+The database file is `storage/development.sqlite3`. Luxid creates it when the first database operation runs. You do not need PostgreSQL for this tutorial.
+
+</details>
