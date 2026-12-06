@@ -33,3 +33,9 @@ If you have not created the database schema yet, leave the prompt with `exit`, r
 | `models` | Model modules discovered under `src/models/*.lua`, keyed by filename. Legacy apps and the engine checkout use their original discovery paths. |
 | `require` | Lua's normal `require` function, so you can load other app or engine modules. |
 | Standard globals | Lua standard libraries and globals are available through the normal Lua environment, including `print`, `pairs`, `ipairs`, `string`, `table`, `math`, `os`, `io`, and `debug`. |
+
+For example, `src/models/issues.lua` is available as `models.issues`. A model that fails to load is reported on stderr and omitted from `models`.
+
+## Enter Lua
+
+Enter one statement or expression per line. When a line is an expression, Luxid displays its returned value:
