@@ -84,4 +84,14 @@ function Repl.run()
     }
     values._G = values
     setmetatable(values, { __index = _G })
+
+    io.write("Luxid REPL (", tostring(values.db.driver), "). Type help for examples; Ctrl-D or exit to leave.\n")
+    while true do
+        io.write("luxid> ")
+        io.flush()
+        local source = io.read("*l")
+        if source == nil or source == "exit" or source == "quit" then
+            io.write("Goodbye.\n")
+end
+end
 end
