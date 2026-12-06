@@ -16,3 +16,15 @@ local function mail()
         end,
     }
 end
+
+local function jobs()
+    local pushed = {}
+    return {
+        pushed = pushed,
+        push = function(name, payload, queue, attempts, delay)
+            local id = #pushed + 1
+            pushed[id] = { id = id, name = name, payload = payload, queue = queue, attempts = attempts, delay = delay }
+            return id
+        end,
+    }
+end
