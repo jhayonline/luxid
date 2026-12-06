@@ -14,3 +14,10 @@ local unknown = client:post("/tokens", { email = "missing@example.test", passwor
 assert(wrong.status == 401 and unknown.status == 401 and wrong.body.error == unknown.body.error)
 assert(client:post("/tokens", { email = "sam@example.test" }).status == 422)
 local system_time = os.time
+local issued_at = system_time()
+os.time = function() return issued_at end
+local login = client:post("/tokens", { email = "SAM@example.test", password = password })
+assert(login.status == 201 and #login.body.token == 64)
+assert(login.body.expires_at == issued_at + 2592000)
+local as_sam = client:bearer(login.body.token)
+local as_lee = client:bearer(auth.issue(lee.id))
