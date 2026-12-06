@@ -43,3 +43,16 @@ function Errors.trace(err)
     if message:find("\nstack traceback:", 1, true) then return message end
     return debug.traceback(message, 2)
 end
+
+function Errors.internal(method, path, trace, environment)
+    local message = method .. " " .. path .. ": " .. trace
+    if ngx and ngx.log then
+        ngx.log(ngx.ERR, message)
+    else
+        io.stderr:write(message, "\n")
+    end
+    local response = { status = 500, body = { error = "Internal server error" } }
+    if environment == "development" then
+        local detail = trace:match("^[^\n]+") or tostring(trace)
+end
+end
