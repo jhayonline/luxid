@@ -22,3 +22,14 @@ end
 local function configured_header(value)
     return value ~= "*" and header_name(value)
 end
+
+local function list(values, label, valid, normalize)
+    assert(type(values) == "table", label .. " must be a list")
+    local set, ordered, count = {}, {}, 0
+    for index in pairs(values) do
+        assert(type(index) == "number" and index >= 1 and index <= #values and index == math.floor(index),
+            label .. " must be a list")
+        count = count + 1
+    end
+    assert(count == #values, label .. " must be a list without gaps")
+end
