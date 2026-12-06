@@ -84,4 +84,13 @@ local function publish(paths, migrations_dir, files, migration_name, contents, p
     local lock = ffi.C.open(".", 0)
     assert(lock >= 0, "cannot open the application directory")
     local created = {}
+    local temporary, migration
+    local ok, result = pcall(function()
+        assert(ffi.C.flock(lock, 2) == 0, "cannot lock the application directory")
+        for _, target in pairs(paths) do
+            assert(os.execute("test ! -e " .. target .. " && test ! -L " .. target) == 0,
+                "file already exists: " .. target)
+end
+end
+)
 end
