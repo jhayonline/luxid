@@ -55,5 +55,15 @@ function Context:upload(name, options)
         local read = self.request and self.request.read_uploads
         if not read then Rejection.raise(415, { error = "Expected multipart/form-data" }) end
         local status, message
-end
+        files, status, message = read()
+        if not files then Rejection.raise(status, { error = message }) end
+        self.uploads = files
+    end
+    local file = files[name]
+    if file == nil then Rejection.raise(400, { error = "Missing upload field: " .. name }) end
+    if file == false then Rejection.raise(400, { error = "Expected one upload for field: " .. name }) end
+    if max_bytes and file.size > max_bytes then
+        Rejection.raise(413, { error = "Uploaded file exceeds " .. max_bytes .. " bytes" })
+    end
+    return file
 end
