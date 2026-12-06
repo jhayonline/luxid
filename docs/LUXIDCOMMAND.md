@@ -106,3 +106,17 @@ Creates a reusable validation definition in `src/requests/`. For example, `luxid
 Creates the next numbered migration with empty `up(schema)` and `down(schema)` functions in the app's configured migrations directory. Use a lowercase name such as `add_due_date_to_todos`. Define the schema change in `up` and its reversal in `down`, then run `luxid migrate`.
 
 ### `luxid gen factory <model-table>`
+
+Creates a factory in `src/factories/`, named after the model's table. For example, `luxid gen factory todos` creates `src/factories/todos.lua`. Fill in the function's default attributes. Use `Todo:factory():make(overrides)` for a table of attributes and `Todo:factory():create(overrides)` to insert a record through the model.
+
+### `luxid gen seeder <name>`
+
+Creates a seed function in `src/seeders/`. For example, `luxid gen seeder demo` creates `src/seeders/demo.lua`. Add the records the seeder should create, then run `luxid seed demo` after applying the schema.
+
+### `luxid gen job <name>`
+
+Creates a job handler in `src/jobs/`. For example, `luxid gen job send_receipt` creates `src/jobs/send_receipt.lua`. Put the job's work in the returned function, which receives the queued payload. The first job generator also creates the queue migration for apps that discover migrations from a directory. Run `luxid migrate` before pushing or processing jobs.
+
+### `luxid gen queue-migration`
+
+Creates the queue migration for an app with job handlers written by hand. It reuses an existing standard queue migration. Use `luxid migrate` to create the table, then `luxid jobs work` to process jobs.
