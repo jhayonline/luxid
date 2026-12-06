@@ -257,6 +257,14 @@ local function send(options)
         local sent, send_error = connection:send(wire_message .. "\r\n.\r\n")
         if not sent then error("could not send SMTP message body: " .. tostring(send_error), 0) end
         expect(connection, 250, "message delivery")
+        pcall(function() command(connection, "QUIT", 221, "QUIT") end)
+        return true
+    end)
+    pcall(connection.close, connection)
+    if not succeeded then return nil, tostring(result) end
+    return result
 end
-)
-end
+
+Mail.send = send
+
+return Mail
