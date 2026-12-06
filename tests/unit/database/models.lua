@@ -135,3 +135,11 @@ assert(close_result.status == 200 and close_result.body.status == "closed")
 lock_issue({ closed_issue })
 expect("COMMIT")
 assert(close_issue().status == 200)
+
+local function edit_issue(input)
+    return app:dispatch("PATCH", "/issues/12", {
+        authorization = "Bearer " .. token,
+        read_json = function() return input end,
+        json_null = null,
+    })
+end
