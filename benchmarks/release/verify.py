@@ -126,3 +126,11 @@ def verify(kind, port):
             env["LUXID_DATABASE"] = kind
             cli = ROOT / "bin/luxid"
             run([cli, "test"], cwd=app, env=env)
+            run([cli, "migrate"], cwd=app, env=env)
+            for name in ("sam", "lee"):
+                run([cli, "user", "create", name+"@example.test", name], input="test password\n", cwd=app, env=env)
+            with server([cli, "dev", "--port", str(port)], app, env, directory, port, "/missing"):
+                live_flow(port, directory / "server.log")
+                assert int(sql(env, "SELECT count(*) FROM issues")) == 1
+                if kind == "postgres":
+                    saturation(port, env)
