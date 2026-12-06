@@ -90,3 +90,16 @@ function Cache.get(key)
     end
     return entry.value
 end
+
+function Cache.put(key, value, ttl)
+    validate_key(key)
+    validate_ttl(ttl)
+    assert(value ~= nil, "cache values cannot be nil; use delete to remove a key")
+
+    if mode() == "shared" then
+        local encoded, err = json_codec().encode(value)
+        assert(encoded, "could not encode cached value: " .. tostring(err))
+        local ok, set_error = shared_dictionary():set(key, encoded, ttl)
+        if not ok then error("could not store cache value: " .. tostring(set_error), 2) end
+end
+end
