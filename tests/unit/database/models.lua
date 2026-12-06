@@ -82,3 +82,14 @@ local function post(input, status, message)
 end
 expect(function(sql) return sql:find("INSERT INTO luxid_api_tokens", 1, true) end, { 17, now + 2592000 }, { { token = token } })
 assert(auth.issue(17) == token)
+local denied = app:dispatch("POST", "/issues", { read_json = function() error("unexpected body read") end })
+assert(denied.status == 401 and denied.challenge == "Bearer")
+expect(authenticates, { token, now }, {})
+assert(post({ title = "ignored" }).status == 401)
+for _, title_value in ipairs({ false, "", "  ", string.rep("é", 201), "a" .. string.char(0), string.char(255) }) do
+    authorize()
+    local invalid = post({ title = title_value })
+    assert(invalid.status == 422 and invalid.body.errors.title)
+end
+authorize()
+assert(post({}).body.errors.title == "Required")
