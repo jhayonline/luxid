@@ -674,23 +674,23 @@ Unexpected request failures return HTTP 500. In development (the default), the J
 
 ## Checks and benchmarks
 
-Run `./tests/generated-backend.sh` for the fresh-app auth, typed record, and upgrade workflow on a disposable SQLite database.
+Run `./tests/e2e/generated-backend.sh` for the fresh-app auth, typed record, and upgrade workflow on a disposable SQLite database.
 
 From the checkout root, run `. scripts/lua_path.sh` before invoking LuaJIT directly. Run `luajit tests/integration/dispatch.lua` for routing and `PGDATABASE=luxid_test luajit tests/unit/database/models.lua` for database driver-contract tests. The latter uses a test double and checks SQL, parameter values, transactions, and migration history. With pgmoon and a reachable development database, run `luajit tests/integration/postgres.lua` to exercise the migration and controller against PostgreSQL inside a temporary schema.
 
-Run `./tests/serve.sh` to generate and migrate a projects feature in a disposable database and check its HTTP response through `luxid dev`. It uses port 18082 by default.
+Run `./tests/e2e/serve.sh` to generate a projects controller, migrate a disposable database, and check its HTTP response through `luxid dev`. It uses port 18082 by default.
 
-For a full HTTP smoke test, run `./tests/issues-http.sh` with pgmoon, OpenResty, Python 3, and a reachable PostgreSQL development server. The script creates and removes its own database and uses port 18081. It verifies migration replay, persistence across connections, and the detail and list responses.
+For a full HTTP smoke test, run `./tests/e2e/issues-http.sh` with LuaJIT, LuaSocket, pgmoon, OpenResty, and a reachable PostgreSQL development server. The script creates and removes its own database and uses port 18081. It verifies migration replay, persistence across connections, and the detail and list responses. Run `luajit tests/e2e/agent-mcp.lua` to verify the agent tools and MCP protocol.
 
-To benchmark the HTTP path, install OpenResty, wrk, curl, and Python 3 and run `./benchmarks/run.sh` on macOS or Linux with port 18080 free. The script starts one local OpenResty worker, checks that both endpoints serve the same JSON data, and compares a bare Lua handler with a database-free benchmark controller. Each endpoint gets a five-second warm-up and a thirty-second sample at 32 connections. The output includes requests per second, p99 latency, any errors reported by wrk, and worker RSS after each sample. Both samples share the same worker. Record the machine and runtime versions alongside any results.
+To benchmark the HTTP path, run `./benchmarks/run.sh` on macOS or Linux with LuaJIT, LuaSocket, OpenResty, and Cargo. The Lua runner builds the Rust HTTP load generator and starts one OpenResty worker on a temporary port. It checks that a bare Lua handler and a database-free Luxid controller return the same JSON. Each endpoint gets a five-second warm-up and a thirty-second sample at 32 connections. The output includes requests per second, p99 latency, response status counts, transport errors, and worker RSS.
 
 ### Authenticated write benchmark
 
-Run `./benchmarks/issues-write.sh` for authenticated HTTP writes against a disposable SQLite file in WAL mode. The benchmark uses one OpenResty worker, LuaJIT with the SQLite 3.35+ and OpenSSL crypto shared libraries, Python 3, and curl 7.75+ with parallel transfers. Port 18083 must be free. For the PostgreSQL workload, pass `--postgres` and configure pgmoon and PostgreSQL client tools for a role that can create databases.
+Run `./benchmarks/workloads/issues/issues-write.sh` for authenticated HTTP writes against a disposable SQLite file in WAL mode. The benchmark uses one OpenResty worker, LuaJIT with the SQLite 3.35+ and OpenSSL crypto shared libraries, LuaSocket, and Cargo to build the HTTP load generator. Port 18083 must be free. For PostgreSQL, pass `--postgres` and configure pgmoon and PostgreSQL client tools for a role that can create databases.
 
-Each concurrency level (1, 8, 32) starts with an empty issues table, 256 warm-up writes, then 4,096 measured writes. Writes per second counts successful 201 responses over elapsed wall time. P99 is the 99th percentile duration of a successful request. Each batch independently checks the change in row count against the number of successful responses and the number of requests sent.
+SQLite runs at 1, 8, and 32 connections. PostgreSQL runs at 1, 8, and 30 connections to fit its ten pooled connections and twenty waiting slots. Each level starts with an empty issues table, 256 warm-up writes, then 4,096 measured writes. Writes per second counts successful 201 responses over elapsed wall time. P99 is the 99th percentile duration of a successful request. Each batch checks the change in row count against successful responses and requests sent.
 
-For a socket-free SQLite measurement, run `./benchmarks/issues-write.sh --sqlite-dispatch`. Independent LuaJIT processes share the same database file and call the mounted issues controller through the Luxid test client. This measures dispatch, bearer authentication, validation, Active Record, and SQLite writes. HTTP transport and JSON encoding are outside the timed path. Warm-up and measured batches start separate processes.
+For an in-process SQLite measurement, run `./benchmarks/workloads/issues/issues-write.sh --sqlite-dispatch`. Independent LuaJIT processes share the same database file and call the mounted issues controller through the Luxid test client. This measures dispatch, bearer authentication, validation, Active Record, and SQLite writes. HTTP transport and JSON encoding are outside the timed path. Warm-up and measured batches start separate processes.
 
 One local macOS arm64 dispatch run recorded the following baseline. Every measured batch returned 4,096 successful responses and added 4,096 rows.
 
@@ -700,4 +700,4 @@ One local macOS arm64 dispatch run recorded the following baseline. Every measur
 | 8 | 4,564 | 13.79 ms |
 | 32 | 3,742 | 52.64 ms |
 
-The [release verification guide](benchmarks/release/README.md) covers fresh-app HTTP tests, two-worker isolation, PostgreSQL pool saturation, throughput at increasing concurrency, and equivalent Lapis and Fastify workloads. It includes the measured SQLite dispatch results and commands for producing a live HTTP report.
+The release verification guide covers fresh-app HTTP tests, two-worker isolation, PostgreSQL pool saturation, and matched workloads for Luxid and Lapis. It includes the SQLite dispatch baseline and commands for producing a live HTTP report. [Release verification guide](benchmarks/release/README.md)

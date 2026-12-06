@@ -12,7 +12,7 @@ Start with [`src/application.lua`](../src/application.lua) to see what this chec
 | [`resources/templates/auth/`](../resources/templates/auth/) | The model, controller, migration, and test copied into an app by `luxid gen auth`. |
 | [`examples/`](../examples/) | The Issues API, its migrations and policy, the token controller, and the user model. |
 | [`tests/`](../tests/) | Focused checks under `unit/`, checks across engine components under `integration/`, and CLI and HTTP workflows under `e2e/`. |
-| [`benchmarks/`](../benchmarks/) | In-process measurements under `micro/`, database workloads under `workloads/`, and HTTP measurement and release verification under `release/`. |
+| [`benchmarks/`](../benchmarks/) | Lua benchmark and verification runners under `micro/`, `workloads/`, and `release/`. The Rust HTTP load generator lives under `http-load/`. |
 | [`docs/`](./) | The architecture guide, CLI reference, tutorials, and other project documentation. |
 
 In an app created with `luxid new`, look under its `src/` for application files such as `controllers/`, `models/`, `migrations/`, and `tests/`. The generated app’s active copy of the framework lives under `.luxid/current/`. When editing Luxid itself, use the source checkout’s `src/luxid/`.
