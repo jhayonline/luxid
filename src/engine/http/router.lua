@@ -23,3 +23,9 @@ function Router.bind(parameter, model)
         records[parameter] = record
     end
 end
+
+local function add(self, method, path, ...)
+    assert(type(path) == "string" and path:sub(1, 1) == "/", "expected a route starting with /")
+    local routes = self.routes[method] or {}
+    assert(not routes[path], "duplicate " .. method .. " route: " .. path)
+end
