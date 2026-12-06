@@ -78,6 +78,9 @@ function SQLite.query(db, null, sql, ...)
             rc = lib.sqlite3_step(stmt)
         end
         if rc ~= 101 then check(db, rc) end
-end
-)
+        return rows
+    end, ...)
+    lib.sqlite3_finalize(stmt)
+    if not ok then error(result, 0) end
+    return result
 end
