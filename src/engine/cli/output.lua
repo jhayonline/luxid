@@ -28,9 +28,26 @@ function Output.line(text, tone, stream)
     (stream or io.stdout):write(Output.style(text, tone, stream), "\n")
 end
 
-function Output.error(text, prefix)
-    if prefix == "" then return Output.line(text, "error", io.stderr) end
-    io.stderr:write(Output.style(prefix or "Error: ", "error", io.stderr), text, "\n")
+function Output.error(text, prefix, hint)
+    if not Output.interactive(io.stderr) then
+        io.stderr:write(prefix or "Error: ", text, "\n")
+        if hint then io.stderr:write(hint, "\n") end
+        return
+    end
+
+    local heading = prefix and prefix:gsub(":?%s*$", "")
+    if not heading or heading == "" or heading == "luxid" then heading = "Error" end
+    local location, detail = text:match("^([^\n]+%.lua:%d+): (.+)$")
+    if not location then location, detail = text:match("^([^\n]*/bin/luxid:%d+): (.+)$") end
+    detail = (detail or text):gsub("\n+$", ""):gsub("\n", "\n  ")
+    Output.line(heading, "error", io.stderr)
+    io.stderr:write("  ", detail, "\n")
+    if location then io.stderr:write("  ", Output.style(location, "command", io.stderr), "\n") end
+    if hint then
+        io.stderr:write("\n")
+        Output.line("Next step", "heading", io.stderr)
+        io.stderr:write("  ", hint, "\n")
+    end
 end
 
 function Output.status(label, detail, tone, width, stream, separator)

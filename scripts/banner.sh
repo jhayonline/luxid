@@ -15,6 +15,20 @@ luxid_heading() {
     printf '\n'
 }
 
+luxid_error() {
+    if luxid_terminal; then
+        luxid_style '1;31' Error
+        printf '\n  %s\n' "$1"
+        if [ "$#" -gt 1 ]; then
+            printf '\n'
+            luxid_heading 'Next step'
+            printf '  %s\n' "$2"
+        fi
+    else
+        printf '%s\n' "$@"
+    fi
+} >&2
+
 luxid_row() {
     printf '  '
     luxid_style '36' "$2"

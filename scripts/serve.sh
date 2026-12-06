@@ -6,8 +6,14 @@ root=$(cd "$(dirname "$0")/.." && pwd -P)
 
 port=$1
 export PGUSER=${PGUSER:-${USER:-$(id -un)}}
-command -v openresty >/dev/null || { echo "luxid dev requires OpenResty on PATH" >&2; exit 1; }
-test -f src/application.lua || test -f application.lua || { echo "Run luxid dev from the app root containing src/application.lua" >&2; exit 1; }
+command -v openresty >/dev/null || {
+    luxid_error 'Luxid could not find OpenResty on PATH.' 'Install OpenResty, add its bin directory to PATH, and run luxid doctor.'
+    exit 1
+}
+test -f src/application.lua || test -f application.lua || {
+    luxid_error 'Luxid could not find an application entry point.' 'Run luxid dev from the directory containing src/application.lua.'
+    exit 1
+}
 
 runtime=$(mktemp -d)
 server=
@@ -78,7 +84,7 @@ while sleep 0.5; do
             if [ "$status" -eq 0 ]; then status=1; fi
             exit "$status"
         fi
-        echo "Luxid reload failed. Waiting for the next code change." >&2
+        luxid_error 'Luxid could not restart the server.' 'Check the server output above. Saving a fix will trigger another reload.'
     fi
     current=$(fingerprint)
     if [ "$current" != "$previous" ]; then

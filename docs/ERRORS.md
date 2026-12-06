@@ -2,6 +2,8 @@
 
 This guide explains the errors Luxid currently creates and the usual way to resolve them. It covers framework and bundled feature messages in this source tree. Lua, OpenResty, the operating system, and database drivers can produce additional wording that depends on their versions; those messages are included where they are common, but no framework can list every possible external error.
 
+In an interactive terminal, CLI errors show a heading, the reason the command failed, and a **Next step** when Luxid can give a specific fix. Errors go to standard error. Set `NO_COLOR=1` to keep the layout without color.
+
 ## HTTP responses
 
 | Response | Meaning | What to do |

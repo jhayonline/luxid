@@ -110,6 +110,12 @@ end
 
 local Output
 
+local function usage_error(message, example)
+    Output.error(message, "", example and ("Try " .. example) or "Run luxid --help to see the available commands.")
+    if not example and not Output.interactive(io.stderr) then Output.usage(usage, io.stderr) end
+    return 2
+end
+
 local function main()
     package.path = cli_root() .. "/src/?.lua;./?.lua;./?/init.lua;" .. package.path
     Output = require("engine.cli.output")
@@ -149,8 +155,7 @@ local function main()
     local command, action = arg[first], arg[first + 1]
     local count = #arg - first + 1
     if (generating and not generators[command]) or (not generating and generators[command] and command ~= "schedule") then
-        Output.usage(usage, io.stderr)
-        return 2
+        return usage_error("Unknown command or invalid arguments.")
     end
 
     if command == "upgrade" and count == 2 then
@@ -161,19 +166,22 @@ local function main()
         return run_script("account", action, arg[first + 2])
     elseif command == "new" and count == 2 then
         if not action:match("^[a-zA-Z0-9][a-zA-Z0-9_-]*$") then
-            Output.error("Expected an application directory name such as tracker or issue-tracker", "")
-            return 2
+            return usage_error("Start the project name with a letter or number. Use only letters, numbers, hyphens, and underscores.", "luxid new todo-api")
         end
         return run_script("new_app", action)
     elseif command == "dev" then
         local port = dev_port()
         if not port then
-            Output.line("Usage: luxid dev [--port <1-65535>]", "heading", io.stderr)
-            return 2
+            return usage_error("The port must be a whole number from 1 to 65535.", "luxid dev --port 8080")
         end
         load_app_environment()
         local project = require("engine.core.project")
-        local entry = assert(io.open(project.application_path(), "r"), "run luxid dev from the application root")
+        local entry = io.open(project.application_path(), "r")
+        if not entry then
+            Output.error("Luxid could not open the application entry point.", "",
+                "Run luxid dev from the directory containing src/application.lua.")
+            return 1
+        end
         entry:close()
         local app = project.load()
         assert(app.environment == "development", "luxid dev requires the development environment")
@@ -262,12 +270,10 @@ local function main()
             if count == 4 and arg[first + 2] == "--limit" and arg[first + 3] and arg[first + 3]:match("^%d+$") then
                 limit = tonumber(arg[first + 3])
             elseif count ~= 2 then
-                Output.line("Usage: luxid jobs failed [--limit <1-100>]", "heading", io.stderr)
-                return 2
+                return usage_error("Expected --limit followed by a whole number.", "luxid jobs failed --limit 20")
             end
             if limit < 1 or limit > 100 then
-                Output.error("--limit must be from 1 to 100", "")
-                return 2
+                return usage_error("--limit must be from 1 to 100.", "luxid jobs failed --limit 20")
             end
             load_app_environment()
             require("engine.core.project").load()
@@ -289,7 +295,8 @@ local function main()
                 Output.line("Job queued for retry", "success")
                 return 0
             end
-            Output.error("No failed job found with id #" .. arg[first + 2], "")
+            Output.error("No failed job found with id #" .. arg[first + 2] .. ".", "",
+                "Run luxid jobs failed to see jobs available for retry.")
             return 1
         elseif action == "work" then
             load_app_environment()
@@ -305,13 +312,12 @@ local function main()
                 elseif arg[index] == "--sleep" and arg[index + 1] then
                     options.sleep = tonumber(arg[index + 1])
                     if not options.sleep or options.sleep < 0.1 or options.sleep > 60 then
-                        Output.error("--sleep must be between 0.1 and 60 seconds", "")
-                        return 2
+                        return usage_error("--sleep must be between 0.1 and 60 seconds.", "luxid jobs work --sleep 1")
                     end
                     index = index + 2
                 else
-                    Output.line("Usage: luxid jobs work [--once] [--queue <name>] [--sleep <seconds>]", "heading", io.stderr)
-                    return 2
+                    return usage_error("An option for luxid jobs work is unknown or missing its value.",
+                        "luxid jobs work --queue default --sleep 1")
                 end
             end
             return require("engine.queue.worker").run(options)
@@ -325,8 +331,7 @@ local function main()
     local auth = command == "auth" and count == 1
     local controller = command == "controller" and count == 2
     if not list and not migrate and not generate and not controller and not prune and not auth then
-        Output.usage(usage, io.stderr)
-        return 2
+        return usage_error("Unknown command or invalid arguments.")
     end
 
     load_app_environment()

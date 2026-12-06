@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+. "$(dirname "$0")/banner.sh"
 
 cli=$1
 port=$2
@@ -32,9 +33,9 @@ while [ -z "$stop_status" ]; do
             wait "$child" || status=$?
             if [ -n "$stop_status" ]; then exit "$stop_status"; fi
             if [ "$child" = "$server" ]; then
-                printf '%s\n' "Luxid development server stopped. See the server output above." >&2
+                luxid_error 'The Luxid development server stopped.' 'Check the server output above for the cause.'
             else
-                printf '%s\n' "A Luxid development worker stopped. See the worker output above." >&2
+                luxid_error 'A Luxid development worker stopped.' 'Check the worker output above for the cause.'
             fi
             if [ "$status" -eq 0 ]; then status=1; fi
             exit "$status"

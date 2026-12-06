@@ -6,10 +6,20 @@ root=$(cd "$(dirname "$0")/.." && pwd -P)
 engine="$root/src/engine"
 . "$root/scripts/banner.sh"
 case "$(pwd -P)/" in
-    "$engine/"*) echo "Create the application outside the engine directory" >&2; exit 1 ;;
+    "$engine/"*)
+        luxid_error 'Create the application outside the engine directory.' 'Change to the directory where you keep projects and run luxid new there.'
+        exit 1
+        ;;
 esac
 
-mkdir "./$name" || exit 1
+if ! failure=$(mkdir "./$name" 2>&1); then
+    if [ -e "./$name" ] || [ -L "./$name" ]; then
+        luxid_error "The path $name already exists." 'Choose a different project name or open the existing project.'
+    else
+        luxid_error "$failure" 'Check that you can create directories in the current location.'
+    fi
+    exit 1
+fi
 cd "./$name"
 cleanup() {
     rm -rf .luxid src
