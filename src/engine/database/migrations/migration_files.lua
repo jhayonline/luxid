@@ -56,3 +56,10 @@ local function next_slot(latest)
         day = tonumber(day:sub(7, 8)) + 1, hour = 12 })
     return os.date("%Y%m%d_001", tomorrow)
 end
+
+local function generate(path, name, contents, reuse_existing)
+    contents = contents or template
+    path = directory(path)
+    assert(type(name) == "string" and name:match("^[a-z][a-z0-9_]*$"), "expected a lowercase migration name")
+    assert(os.execute("mkdir -p './" .. path .. "'") == 0, "cannot create migration directory: " .. path)
+end
