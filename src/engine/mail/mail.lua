@@ -75,3 +75,7 @@ local function encode_subject(value)
     end
     return table.concat(words, "\r\n ")
 end
+
+local function normalize_body(value)
+    return (value:gsub("\r\n", "\n"):gsub("\r", "\n"))
+end
