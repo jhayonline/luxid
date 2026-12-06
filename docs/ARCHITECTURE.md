@@ -179,3 +179,14 @@ sequenceDiagram
     O->>O: encode JSON, set status and headers
     O-->>C: HTTP response
 ```
+
+The request path in more detail:
+
+1. OpenResty accepts the request and invokes `engine.openresty.serve`.
+2. `engine.runtime.openresty` captures the method, normalized URI, authorization header, and lazy readers for query arguments and JSON bodies.
+3. `App:dispatch` finds an exact route or walks the dynamic trie. If no method matches, it returns 404 or 405 without calling a controller.
+4. Luxid creates a new context with request-local `params`, lazy `query`, policies, and the HTTP request wrapper. Contexts are never shared between requests.
+5. The router's handler list runs in order. `auth.required` sets `context.user` and returns `nil` on success. A returned response stops the chain. For example, an unauthorized request returns 401 before the action reads JSON.
+6. The action can call `context:validate`, `context:authorize`, a model, and `context:json` or `context:no_content`.
+7. Expected rejections such as validation errors are returned with their intended status. Unexpected errors are logged with a traceback. Development responses include the original detail, a likely cause, and a next step; production responses contain only `{"error":"Internal server error"}`.
+8. The response goes back to OpenResty. The adapter encodes JSON, sets status and headers, and writes the body.
