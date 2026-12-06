@@ -44,6 +44,14 @@ local function storage()
                     return true
                 end,
                 get = function(_, key)
+                    local bytes = objects[key]
+                    if bytes == nil then return nil, "not found" end
+                    return bytes
+                end,
+                delete = function(_, key)
+                    if objects[key] == nil then return false end
+                    objects[key] = nil
+                    return true
 end
 }
 end
