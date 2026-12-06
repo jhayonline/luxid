@@ -44,3 +44,10 @@ local function valid_name(value, label)
         "expected " .. label .. " to be a lowercase job name")
     return value
 end
+
+function Jobs.register(name, handler)
+    valid_name(name, "job name")
+    assert(type(handler) == "function", "expected a job handler function")
+    assert(not Jobs.handlers[name], "job handler already registered: " .. name)
+    Jobs.handlers[name] = handler
+end
