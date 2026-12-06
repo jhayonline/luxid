@@ -102,3 +102,14 @@ local function generate(path, name, contents, reuse_existing)
     if not ok then error(result, 0) end
     return result, created == true
 end
+
+function Files.generate(path, name, contents)
+    local filename = generate(path, name, contents, false)
+    return filename
+end
+
+function Files.ensure(path, name, contents)
+    return generate(path, name, contents, true)
+end
+
+return Files
