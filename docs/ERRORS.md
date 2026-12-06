@@ -173,3 +173,11 @@ These explanations are best-effort matches against driver text. If a message doe
 | `invalid database identifier: ...` | A dynamic table or column identifier does not satisfy Luxid's safe identifier rules. | Use a lowercase identifier beginning with a letter or `_`, containing only lowercase letters, digits, and `_`. Values should be bound parameters, not identifiers. |
 | `nested transactions are unsupported` | A transaction was opened while another transaction is active in the same coroutine. | Use the transaction callback already in progress rather than opening a second transaction. |
 | `cannot allocate SQLite connection` | SQLite failed before a usable connection was created. | Check SQLite availability, database path, and process memory/resources. |
+
+Database connection details are selected from `LUXID_DATABASE` and the matching settings. SQLite uses `LUXID_SQLITE_PATH`; PostgreSQL uses `PGDATABASE`, `PGHOST`, `PGPORT`, `PGUSER`, and optional `PGPASSWORD`; MySQL uses `MYSQLDATABASE`, `MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, and optional `MYSQLPASSWORD`. Run `luxid doctor` for a summary of the active setup.
+
+## Cache errors
+
+| Error text | Meaning | What to do |
+| --- | --- | --- |
+| `LUXID_CACHE_DRIVER must be "memory" or "shared"` | An unsupported cache backend name was configured. | Set `LUXID_CACHE_DRIVER` to `memory` or `shared`, or omit it for automatic selection. |
