@@ -356,3 +356,17 @@ cd /path/to/todo-api
 ```
 
 Create a user. Luxid prompts for a password without echoing it:
+
+```sh
+luxid user create learner@example.test "Todo Learner"
+```
+
+Sign in:
+
+```sh
+curl -i http://127.0.0.1:8080/tokens \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"learner@example.test","password":"YOUR_PASSWORD"}'
+```
+
+Copy the `token` value from the response into a shell variable:
