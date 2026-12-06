@@ -687,3 +687,15 @@ To benchmark the HTTP path, install OpenResty, wrk, curl, and Python 3 and run `
 Run `./benchmarks/issues-write.sh` for authenticated HTTP writes against a disposable SQLite file in WAL mode. The benchmark uses one OpenResty worker, LuaJIT with the SQLite 3.35+ and OpenSSL crypto shared libraries, Python 3, and curl 7.75+ with parallel transfers. Port 18083 must be free. For the PostgreSQL workload, pass `--postgres` and configure pgmoon and PostgreSQL client tools for a role that can create databases.
 
 Each concurrency level (1, 8, 32) starts with an empty issues table, 256 warm-up writes, then 4,096 measured writes. Writes per second counts successful 201 responses over elapsed wall time. P99 is the 99th percentile duration of a successful request. Each batch independently checks the change in row count against the number of successful responses and the number of requests sent.
+
+For a socket-free SQLite measurement, run `./benchmarks/issues-write.sh --sqlite-dispatch`. Independent LuaJIT processes share the same database file and call the mounted issues controller through the Luxid test client. This measures dispatch, bearer authentication, validation, Active Record, and SQLite writes. HTTP transport and JSON encoding are outside the timed path. Warm-up and measured batches start separate processes.
+
+One local macOS arm64 dispatch run recorded the following baseline. Every measured batch returned 4,096 successful responses and added 4,096 rows.
+
+| Lua processes | Successful writes/s | Dispatch p99 |
+| ---: | ---: | ---: |
+| 1 | 16,160 | 0.11 ms |
+| 8 | 4,564 | 13.79 ms |
+| 32 | 3,742 | 52.64 ms |
+
+The [release verification guide](benchmarks/release/README.md) covers fresh-app HTTP tests, two-worker isolation, PostgreSQL pool saturation, throughput at increasing concurrency, and equivalent Lapis and Fastify workloads. It includes the measured SQLite dispatch results and commands for producing a live HTTP report.
