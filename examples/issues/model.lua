@@ -9,3 +9,12 @@ local Issue = Model.define("Issue", {
     description = field.string():nullable(),
     status = field.string(),
 })
+
+Issue:belongs_to("author", { model = "User", foreign_key = "author_id" })
+
+function Issue:close()
+    if self.status == "closed" then return self end
+    return self:update({ status = "closed" })
+end
+
+return Issue
