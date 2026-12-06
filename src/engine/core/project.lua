@@ -66,3 +66,13 @@ function Project.application_path()
     if file then file:close() end
     return application_path
 end
+
+local function register_policies(app)
+    local files = assert(io.popen([[for path in src/policies/*.lua; do
+        if [ -f "$path" ]; then printf '%s\0' "$path"; fi
+    done
+    printf done]], "r"), "cannot scan src/policies")
+    local output = assert(files:read("*a"))
+    files:close()
+    assert(output:sub(-4) == "done", "cannot scan src/policies")
+end
