@@ -6,6 +6,13 @@ local function mail()
     return {
         sent = sent,
         send = function(options, recipients)
-end
-}
+            sent[#sent + 1] = {
+                to = recipients,
+                subject = options.subject,
+                text = options.text,
+                html = options.html,
+            }
+            return true
+        end,
+    }
 end
