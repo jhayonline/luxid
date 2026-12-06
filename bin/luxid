@@ -63,3 +63,12 @@ local function load_app_environment()
         require("engine.core.env").load(".env")
     end
 end
+
+local function exec(args)
+    local ffi = require("ffi")
+    ffi.cdef("int execvp(const char *, char *const []);")
+    local argv = ffi.new("char *[?]", #args + 1)
+    for i, value in ipairs(args) do argv[i - 1] = ffi.cast("char *", value) end
+    ffi.C.execvp(args[1], argv)
+    error("could not launch " .. args[1])
+end
