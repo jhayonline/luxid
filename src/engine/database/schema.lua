@@ -87,3 +87,14 @@ end
 function Columns:bigint(name)
     return add(self, name, "bigint")
 end
+
+function Columns:binary(name, length)
+    if length ~= nil then assert(type(length) == "number" and length >= 1 and length <= 65535 and length == math.floor(length),
+        "invalid binary length") end
+    local kind = Database.sqlite and "blob" or Database.mysql and (length and "varbinary(" .. length .. ")" or "longblob") or "bytea"
+    return add(self, name, kind)
+end
+
+function Columns:boolean(name)
+    return add(self, name, "boolean")
+end
