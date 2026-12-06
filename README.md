@@ -134,3 +134,14 @@ For MySQL, set `LUXID_DATABASE=mysql` in `.env` and configure `MYSQLDATABASE`, `
 ```sh
 luarocks install luasql-mysql
 ```
+
+The MySQL user needs permission to create and drop databases if you use `luxid test`, which makes a disposable database for the suite. MySQL schema changes may commit individually because MySQL implicitly commits many DDL statements.
+
+Password sign-in uses libsodium. The account commands prompt with terminal echo disabled and also accept a single password line on stdin. Use `luxid user reset-password sam@example.test` for a trusted operator reset. Duplicate email addresses fail atomically, including when the email differs only in case.
+
+| Endpoint | Behavior |
+| --- | --- |
+| `POST /tokens` | Send `email` and `password` for a bearer token and its Unix expiry time. |
+| `GET /me` | Returns the authenticated user’s ID and name. |
+| `PATCH /me/password` | Send a bearer token, `current_password`, and the new `password`. Success returns 204 and revokes all of the user’s tokens. |
+| `DELETE /tokens/current` | Revokes the bearer token used for the request. |
