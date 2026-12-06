@@ -66,5 +66,13 @@ function Query:where(name, ...)
     local sql = column(self, name) .. " " .. operator
     if value == Database.NULL then
         assert(operator == "=" or operator == "<>" or operator == "!=", "invalid null comparison")
-end
+        sql = column(self, name) .. (operator == "=" and " IS NULL" or " IS NOT NULL")
+        value = nil
+    else
+        assert(type(value) == "string" or type(value) == "number" or type(value) == "boolean", "expected a scalar filter value")
+    end
+    local query = refine(self)
+    query.filters = { unpack(self.filters or {}) }
+    query.filters[#query.filters + 1] = { sql = sql, value = value }
+    return query
 end
