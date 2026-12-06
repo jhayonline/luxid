@@ -39,5 +39,10 @@ function Relations:register(name, model, query, owner_key)
         check_name(relation)
         options = options or {}
         local related = options.model or model_name((relation:gsub("s$", "")))
-end
+        local key = options.foreign_key or owner_key
+        model[relation] = function(record)
+            assert(getmetatable(record) == query.record, "relationship requires a loaded record")
+            return target(related):where(key, record.id)
+        end
+    end
 end
