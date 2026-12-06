@@ -72,4 +72,19 @@ local function generate(path, name, contents, reuse_existing)
         int close(int);
         int link(const char *, const char *);
     ]]
+    local fd = ffi.C.open(path, 0)
+    assert(fd >= 0, "cannot open migration directory: " .. path)
+    local temporary, created
+    local ok, result = pcall(function()
+        assert(ffi.C.flock(fd, 2) == 0, "cannot lock migration directory: " .. path)
+        local modules, latest = scan(path)
+        if reuse_existing then
+            for _, module in ipairs(modules) do
+                local filename = module:match("([^.]+)$")
+                if filename:match("^%d+_%d+_(.+)$") == name then return path .. "/" .. filename .. ".lua" end
+            end
+        end
+        local filename = path .. "/" .. next_slot(latest) .. "_" .. name .. ".lua"
+end
+)
 end
