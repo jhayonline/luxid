@@ -35,3 +35,9 @@ function Password.hash(value)
     assert(result == 0, "cannot hash password")
     return ffi.string(encoded)
 end
+
+function Password.verify(encoded, value)
+    return sodium.crypto_pwhash_str_verify(encoded, value, #value) == 0
+end
+
+return Password
