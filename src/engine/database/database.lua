@@ -46,3 +46,9 @@ local function query(connection, sql, ...)
     assert(rows, err)
     return rows
 end
+
+local function connected(work)
+    if sqlite then return sqlite.connected(Database.sqlite_path, work) end
+    if mysql then return mysql.connected(work) end
+    local driver = require("pgmoon")
+end
