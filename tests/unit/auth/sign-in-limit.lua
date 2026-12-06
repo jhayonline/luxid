@@ -12,3 +12,11 @@ auth.sign_in = function(_, password)
     checks = checks + 1
     if password == "correct" then return "issued" end
 end
+
+local function sign_in(client, password)
+    return client:post("/tokens", { email = "user@example.test", password = password })
+end
+
+for i = 1, 10 do assert(sign_in(first, "wrong").status == 401) end
+now = now + 12
+local limited = sign_in(first, "correct")
