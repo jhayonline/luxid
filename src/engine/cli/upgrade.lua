@@ -72,5 +72,12 @@ local function upgrade()
     if not staged then
         run("rm -rf " .. stage)
         error(err, 0)
+    end
+    local next_link = stage .. "/activate"
+    link(stage:sub(#".luxid/" + 1), next_link)
+    if modern then
+        assert(os.rename(next_link, ".luxid/current"))
+        print("Upgraded Luxid")
+        return
 end
 end
