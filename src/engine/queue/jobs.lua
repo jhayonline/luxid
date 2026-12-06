@@ -79,4 +79,12 @@ function Jobs.push(name, payload, options)
         "job attempts must be an integer from 1 to 100")
     assert(type(delay) == "number" and delay >= 0 and delay <= 31536000 and delay == math.floor(delay),
         "job delay must be a whole number from 0 to 31536000 seconds")
+    local json = require("cjson.safe")
+    local encoded, encode_error = json.encode(payload)
+    assert(encoded, "job payload must be JSON-compatible: " .. tostring(encode_error))
+    local scope = package.loaded["engine.testing.test_scope"]
+    local fake = scope and scope.get("jobs")
+    if fake then return fake.push(name, json.decode(encoded), queue, attempts, delay) end
+    local now = os.time()
+    local sql = "INSERT INTO luxid_jobs (queue, name, payload, attempts, max_attempts, available_at, created_at) "
 end
