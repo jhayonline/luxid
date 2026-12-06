@@ -132,3 +132,14 @@ local function fetch(self)
     local sql, parameters = compile(self, self.select_sql, self.ordering, self.maximum)
     return Database.query(sql, unpack(parameters))
 end
+
+local function hydrate(self, rows)
+    local records = {}
+    for index, row in ipairs(rows) do
+        records[index] = self.record.hydrate(row)
+    end
+    if self.includes then
+        for _, name in ipairs(self.includes) do self.relations:load(name, records) end
+    end
+    return records
+end
