@@ -319,3 +319,17 @@ Run `luxid migrate` before `luxid seed demo`. Running `luxid seed` without a nam
 ### Cache values
 
 Require `engine.cache.cache` where it is needed. The API is `get`, `put`, `remember`, `delete`, and `clear`:
+
+```lua
+local cache = require("engine.cache.cache")
+
+local issue = cache.remember("issues:42", 60, function()
+    local record = Issue:find(42)
+    if not record then return nil end
+    return { id = record.id, title = record.title, status = record.status }
+end)
+
+cache.put("app:banner", { text = "Maintenance at 22:00" }, 300)
+local banner = cache.get("app:banner")
+cache.delete("issues:42")
+```
