@@ -96,3 +96,14 @@ def measure(args, directory, env, binary):
         version = sql(env,"SELECT version()") if args.database == "postgres" else sql(env,"SELECT sqlite_version()")
         emit("database", backend=args.database, version=version)
     groups = defaultdict(list)
+    failed = False
+    for repeat in range(args.repeats):
+        order = args.frameworks[repeat % len(args.frameworks):] + args.frameworks[:repeat % len(args.frameworks)]
+        for framework in order:
+            if framework == "bare" and args.workload == "writes":
+                continue
+            with server(launch(framework,directory,args.port),ROOT,env,directory,args.port,"/issues/1") as proc:
+                for workload in ("public","writes"):
+                    if args.workload not in (workload,"both") or (framework == "bare" and workload == "writes"):
+                        continue
+                    preflight(args.port,workload,env)
