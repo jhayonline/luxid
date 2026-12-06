@@ -21,4 +21,16 @@ function Jobs.generate(name)
     local lock = ffi.C.open("src/jobs", 0)
     assert(lock >= 0, "cannot open src/jobs")
     local written_path
+    local ok, migration, created = pcall(function()
+        assert(ffi.C.flock(lock, 2) == 0, "cannot lock src/jobs")
+        assert(os.execute("test ! -e " .. path .. " && test ! -L " .. path) == 0, "file already exists: " .. path)
+        local file = assert(io.open(path, "w"))
+        written_path = path
+        local written, write_error = file:write("return function(payload)\nend\n")
+        local closed, close_error = file:close()
+        assert(written and closed, write_error or close_error)
+        if not app.migrations or #app.migrations == 0 then
+end
+end
+)
 end
