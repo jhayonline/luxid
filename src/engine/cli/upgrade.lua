@@ -52,5 +52,13 @@ local function upgrade()
         end
     end
     if unchanged then
+        print("Already running the supplied Luxid release")
+        return
+    end
+    local pipe = assert(io.popen("mktemp -d .luxid/releases/build.XXXXXX"))
+    local stage = assert(pipe:read("*l"), "cannot stage release")
+    pipe:close()
+    local staged, err = pcall(function()
 end
+)
 end
