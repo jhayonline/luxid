@@ -303,3 +303,13 @@ end
 In tests, use `Todo:factory():make({ completed = true })` to build a table of attributes, or `Todo:factory():create({ completed = true })` to insert a record through the model. Overrides replace the defaults for that call.
 
 Run `luxid gen seeder demo` to create `src/seeders/demo.lua`. Return a function that prepares the data your app needs. For example, assuming the Todo model has a `title` and a `completed` field:
+
+```lua
+local Todo = require("src.models.todos")
+
+return function()
+    if not Todo:where("title", "Welcome"):exists() then
+        Todo:factory():create({ title = "Welcome" })
+    end
+end
+```
