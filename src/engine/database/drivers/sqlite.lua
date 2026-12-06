@@ -52,7 +52,12 @@ function SQLite.query(db, null, sql, ...)
             elseif type(value) == "number" then
                 check(db, lib.sqlite3_bind_double(stmt, slot, value))
             else
-end
+                check(db, lib.sqlite3_bind_text(stmt, slot, value, #value, copy))
+            end
+        end
+        local rows = {}
+        local rc = lib.sqlite3_step(stmt)
+        while rc == 100 do
 end
 end
 )
