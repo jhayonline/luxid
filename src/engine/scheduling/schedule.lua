@@ -91,4 +91,13 @@ function Schedule.run(tasks, now)
         size = size + 1
     end
     assert(size == #tasks, "src/schedule.lua must return a list without gaps")
+    for _, task in ipairs(tasks) do
+        assert(type(task) == "table" and schedule_name(task.name), "expected a lowercase schedule name")
+        assert(not names[task.name], "schedule name already used: " .. task.name)
+        names[task.name] = true
+        assert(schedule_name(task.job), "expected a job name for schedule " .. task.name)
+        local slot = slot_for(task, now)
+        if slot then due[#due + 1] = { task = task, slot = slot } end
+    end
+    local count = 0
 end
