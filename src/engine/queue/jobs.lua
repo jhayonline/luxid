@@ -38,3 +38,9 @@ function Jobs.generate(name)
     if not ok then error(migration, 0) end
     return path, migration, created
 end
+
+local function valid_name(value, label)
+    assert(type(value) == "string" and #value <= 100 and value:match("^[a-z][a-z0-9_.-]*$"),
+        "expected " .. label .. " to be a lowercase job name")
+    return value
+end
