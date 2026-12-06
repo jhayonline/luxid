@@ -39,3 +39,11 @@ Lua imports translate directly to file paths. For example, `require("engine.http
 | Migrations or seed data | [Migration discovery and execution](../src/engine/database/migrations/), [schema operations](../src/engine/database/schema.lua), and [factories and seeders](../src/engine/database/seeding/). |
 | Login, bearer tokens, or policies | [Auth engine](../src/engine/auth/), [generated auth controller](../resources/templates/auth/controller.lua), and [example policy](../examples/issues/policy.lua). |
 | CLI commands and generated files | [Command dispatch](../bin/luxid), [controller generator](../src/engine/cli/generators/feature_files.lua), and [new-app scaffold](../scripts/new_app.sh). |
+| Local startup or configuration | [Environment loader](../src/engine/core/env.lua), [application loader](../src/engine/core/project.lua), and [server startup and reload](../scripts/serve.sh). |
+| Jobs, email, or schedules | [Queue and worker](../src/engine/queue/), [mail transports](../src/engine/mail/), and [scheduling](../src/engine/scheduling/). |
+| Cache, uploads, or file storage | [Cache](../src/engine/cache/cache.lua) and [upload parsing and storage](../src/engine/storage/). |
+| Test client or test doubles | [Testing helpers](../src/engine/testing/) and [the test runner](../scripts/run_tests.sh). |
+
+## Find the closest test
+
+From the checkout root, these commands list routes and run the in-process routing checks:
