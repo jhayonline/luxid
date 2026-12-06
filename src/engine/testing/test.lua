@@ -15,3 +15,10 @@ function Client:bearer(token)
     assert(type(token) == "string" and token ~= "", "expected a bearer token")
     return setmetatable({ app = self.app, client_ip = self.client_ip, authorization = "Bearer " .. token }, Client)
 end
+
+local function copy(value)
+    if type(value) ~= "table" or value == Test.NULL then return value end
+    local result = {}
+    for key, item in pairs(value) do result[key] = copy(item) end
+    return result
+end
