@@ -199,3 +199,10 @@ local sibling_result = app:dispatch("POST", "/issues", {
     read_json = function() return { title = title } end,
 })
 assert(sibling_result.status == 201 and sibling_result.body.id == 13)
+
+local selection = 'SELECT ' .. projection .. ' FROM "issues"'
+local listing = selection .. ' WHERE "status" = $1 ORDER BY "id" DESC LIMIT $2'
+local before = connections
+local base = Issue:where("status", "open")
+local filtered = base:where("id", ">=", 3):order_by("title"):order_by("id", "desc"):limit(5)
+assert(not pcall(Issue.where, Issue, "missing", "x"))
