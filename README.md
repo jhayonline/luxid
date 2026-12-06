@@ -63,7 +63,7 @@ Luxid will judge performance by sustained throughput and p99 latency on both a s
 
 ## Creating an application
 
-See [LUXIDCOMMAND.md](docs/LUXIDCOMMAND.md) for the complete CLI reference. To use Luxid with a coding agent, see the [coding agent guide](docs/AGENT.md).
+See [LUXIDCOMMAND.md](docs/LUXIDCOMMAND.md) for the complete CLI reference. The [LuaLS guide](docs/LUALS.md) covers editor completion and project-specific record fields. To use Luxid with a coding agent, see the [coding agent guide](docs/AGENT.md).
 
 If you’re working on Luxid itself, start with the [repository navigation guide](docs/REPONAVIGATION.md).
 
