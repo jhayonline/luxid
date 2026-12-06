@@ -439,3 +439,14 @@ luxid jobs work --queue reports
 Run one available job and exit with `--once`. Run multiple worker processes to process jobs concurrently. Workers claim jobs with database locks and a five-minute lease; if a worker stops before finishing, another worker can reclaim the job after the lease expires. Handlers should be safe to run more than once, since a worker can stop after performing an action but before recording completion. For long work, call `Jobs.heartbeat()` from the handler periodically to renew its lease.
 
 The worker loads a job file the first time it claims a job with that name and keeps the handler until the worker restarts. Existing handlers registered with `Jobs.register` still take precedence.
+
+Inspect permanently failed jobs with `luxid jobs failed`, and put one back on the queue with `luxid jobs retry <id>`. Job records, including the last error, remain available until manually retried or removed from the database.
+
+### Schedule recurring jobs
+
+```sh
+luxid gen schedule
+luxid migrate
+```
+
+Declare recurring jobs in `src/schedule.lua`. Each task has a unique name and a job name that matches its worker handler.
