@@ -136,4 +136,12 @@ function Disk:get(key)
     if fake then return fake:get(key) end
     local folder, name, code = parent(self.root, parts)
     if not folder then return nil, code == 2 and "not found" or name end
+    local fd = C.openat(folder, name, file_flags)
+    code = ffi.errno()
+    C.close(folder)
+    if fd < 0 then return nil, code == 2 and "not found" or detail("cannot open storage object", code) end
+    local buffer = ffi.new("char[?]", 65536)
+    local chunks, failure = {}, nil
+    while true do
+end
 end
