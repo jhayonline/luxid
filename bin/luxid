@@ -117,6 +117,16 @@ local function main()
         if not file then
             bundled = ".luxid/current/luxid"
             file = io.open(bundled, "r")
+        end
+        if file then
+            file:close()
+            local root = cli_root()
+            local ffi = require("ffi")
+            local resolved = ffi.C.realpath(bundled, nil)
+            if resolved ~= nil then
+                local executable = ffi.string(resolved)
+                ffi.C.free(resolved)
+end
 end
 end
 end
