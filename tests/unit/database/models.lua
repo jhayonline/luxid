@@ -46,3 +46,11 @@ expect('UPDATE "issues" SET "status" = $1 WHERE "id" = $2 RETURNING ' .. project
 expect('UPDATE "issues" SET "description" = $1 WHERE "id" = $2 RETURNING ' .. projection,
     { null, 7 }, { { id = 7, title = title, status = "closed" } })
 expect("COMMIT")
+Database.transaction(function()
+    local issue = Issue:create({ title = title })
+    assert(issue.description == nil and issue.status == "open")
+    assert(issue:close() == issue and issue.status == "closed")
+    issue:update({ description = Database.NULL })
+    assert(not pcall(issue.update, issue, { title = Database.NULL }))
+    assert(not pcall(issue.update, issue, { status = 42 }))
+end)
