@@ -41,3 +41,18 @@ Development-mode `500` responses keep `error: "Internal server error"` and add:
 | `detail` | The original first-line error from Lua or a dependency. |
 | `hint` | A suggested next action. |
 | `traceback` | The Lua call stack showing where the failure passed through. |
+
+Luxid recognizes several common database messages:
+
+| Detail commonly seen | Meaning and usual fix |
+| --- | --- |
+| `no such table`, `relation ... does not exist`, `table ... doesn't exist` | A migration has not created the table or the query uses the wrong table name. Run `luxid migrate` and compare the model's table name with the migration. |
+| `no such column`, `unknown column` | The query or model refers to a missing column. Add/fix a migration and run `luxid migrate`; check field and column names. |
+| `connection refused`, `could not connect`, `can't connect` | The database server is stopped or the host/port is wrong. Start it and check `PGHOST`/`PGPORT` or `MYSQLHOST`/`MYSQLPORT`. |
+| PostgreSQL `role ... does not exist`, `password authentication failed`; MySQL `access denied` | The database rejected the configured user or password. Check `PGUSER`/`PGPASSWORD` or `MYSQLUSER`/`MYSQLPASSWORD`. |
+| `database ... does not exist`, `unknown database` | The selected database was not created or its name is incorrect. Check `PGDATABASE` or `MYSQLDATABASE`, and create the database if needed. |
+| SQLite `unable to open database file` | The SQLite file's parent directory is missing or inaccessible. Create the directory and check file permissions and `LUXID_SQLITE_PATH`. |
+
+These explanations are best-effort matches against driver text. If a message does not match, the original `detail` and `traceback` remain available in development.
+
+## App setup and configuration errors
