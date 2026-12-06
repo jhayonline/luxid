@@ -34,3 +34,15 @@ package.loaded.pgmoon = {
         }
     end,
 }
+
+local projection = '"author_id", "description", "id", "status", "title"'
+local lookup = 'SELECT ' .. projection .. ' FROM "issues" WHERE "id" = $1'
+local title = "Sam's issue"
+expect("BEGIN")
+expect('INSERT INTO "issues" ("title") VALUES ($1) RETURNING ' .. projection,
+    { title }, { { id = 7, title = title, status = "open" } })
+expect('UPDATE "issues" SET "status" = $1 WHERE "id" = $2 RETURNING ' .. projection,
+    { "closed", 7 }, { { id = 7, title = title, status = "closed" } })
+expect('UPDATE "issues" SET "description" = $1 WHERE "id" = $2 RETURNING ' .. projection,
+    { null, 7 }, { { id = 7, title = title, status = "closed" } })
+expect("COMMIT")
