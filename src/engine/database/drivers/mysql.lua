@@ -21,6 +21,14 @@ local function interpolate(connection, null, sql, values)
         if state == "plain" then
             if char == "'" or char == '"' or char == "`" then
                 state = char
+                output[#output + 1] = char
+                index = index + 1
+            elseif char == "-" and next_char == "-" then
+                state = "line"
+                output[#output + 1] = "--"
+                index = index + 2
+            elseif char == "#" then
+                state = "line"
 end
 end
 end
