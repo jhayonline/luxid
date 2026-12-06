@@ -179,3 +179,13 @@ expect('UPDATE "issues" SET "description" = $1 WHERE "id" = $2 RETURNING ' .. pr
 expect("COMMIT")
 local cleared = edit_issue({ description = null })
 assert(cleared.status == 200 and cleared.body.title == title and cleared.body.description == nil)
+
+local sibling = string.rep("b", 64)
+assert(app:dispatch("GET", "/tokens/current").allow == "DELETE")
+assert(app:dispatch("DELETE", "/tokens/current").status == 401)
+authorize()
+expect(function(sql)
+    return sql:match("DELETE FROM luxid_api_tokens%s+WHERE digest = sha256%(convert_to%(%$1, 'UTF8'%)%) AND user_id = %$2")
+end, { token, 17 }, { affected_rows = 1 })
+local revoked = app:dispatch("DELETE", "/tokens/current", { authorization = "Bearer " .. token })
+assert(revoked.status == 204 and revoked.body == nil)
