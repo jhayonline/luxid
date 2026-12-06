@@ -126,3 +126,11 @@ luxid user create sam@example.test "Sam"
 luxid test
 luxid dev
 ```
+
+To use PostgreSQL instead, set `LUXID_DATABASE=postgres` in `.env` and configure `PGDATABASE`, `PGHOST`, `PGPORT`, and `PGUSER`. Set `PGPASSWORD` only if your server requires it.
+
+For MySQL, set `LUXID_DATABASE=mysql` in `.env` and configure `MYSQLDATABASE`, `MYSQLHOST`, `MYSQLPORT`, and `MYSQLUSER`. Set `MYSQLPASSWORD` when required. OpenResty provides the nonblocking request driver. Install `luasql-mysql` for command-line migrations and `luxid test`:
+
+```sh
+luarocks install luasql-mysql
+```
