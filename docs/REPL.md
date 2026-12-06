@@ -92,3 +92,13 @@ Supported query operations include:
 - `:paginate({ per_page = 20, after = cursor })` for cursor pagination.
 
 Use `db.NULL` or `require("engine.database.orm.model").NULL` to filter for SQL `NULL`:
+
+```lua
+models.issues:where("author_id", "=", db.NULL):all()
+```
+
+An unknown model key usually means the file is outside `src/models/` or failed to load. You can also load a module directly with `require("src.models.issues")`.
+
+## Create, update, and delete records
+
+The REPL allows writes. Use the same model methods as application code:
