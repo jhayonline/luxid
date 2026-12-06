@@ -116,3 +116,13 @@ local function lock_issue(rows)
     expect(lookup .. " FOR UPDATE", { 12 }, rows)
 end
 lock_issue({})
+expect("COMMIT")
+assert(close_issue().status == 404)
+for _, owner in ipairs({ 19, Database.NULL }) do
+    local row = { id = 12, title = title, status = "open" }
+    if owner ~= Database.NULL then row.author_id = owner end
+    lock_issue({ row })
+    expect("ROLLBACK")
+    assert(close_issue().status == 403)
+end
+local closed_issue = { id = 12, title = title, status = "closed", author_id = 17 }
