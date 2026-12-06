@@ -45,3 +45,14 @@ function Files.discover(path)
     local modules = scan(directory(path))
     return modules
 end
+
+local function next_slot(latest)
+    local day = os.date("%Y%m%d")
+    if latest == "" or latest:sub(1, 8) < day then return day .. "_001" end
+    day = latest:sub(1, 8)
+    local number = tonumber(latest:sub(10)) + 1
+    if number <= 999 then return string.format("%s_%03d", day, number) end
+    local tomorrow = os.time({ year = tonumber(day:sub(1, 4)), month = tonumber(day:sub(5, 6)),
+        day = tonumber(day:sub(7, 8)) + 1, hour = 12 })
+    return os.date("%Y%m%d_001", tomorrow)
+end
