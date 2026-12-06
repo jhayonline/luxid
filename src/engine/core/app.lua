@@ -67,3 +67,12 @@ function Context:upload(name, options)
     end
     return file
 end
+
+function Context:authorize(action, record)
+    local metadata = getmetatable(record)
+    local policy = metadata and self.policies[metadata.model]
+    local rule = policy and rawget(policy, action)
+    if not self.user or type(rule) ~= "function" or rule(self.user, record) ~= true then
+        Rejection.raise(403, { error = "Forbidden" })
+    end
+end
