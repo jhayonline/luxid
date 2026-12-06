@@ -72,3 +72,15 @@ local function connected(work)
     if not ok then error(result, 0) end
     return result
 end
+
+Database.with_connection = connected
+
+function Database.query(sql, ...)
+    local execute = transactions[coroutine.running() or main]
+    if execute then return execute(sql, ...) end
+    local values = { ... }
+    local count = select("#", ...)
+    return connected(function(connection)
+        return query(connection, sql, unpack(values, 1, count))
+    end)
+end
