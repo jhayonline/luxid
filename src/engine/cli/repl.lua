@@ -100,6 +100,16 @@ function Repl.run()
             if not chunk then chunk, compile_error = loadstring(source, "luxid repl") end
             if not chunk then
                 io.stderr:write("Syntax error: ", tostring(compile_error), "\n")
+            else
+                setfenv(chunk, values)
+                local result = pack(pcall(chunk))
+                if not result[1] then
+                    io.stderr:write("Error: ", tostring(result[2]), "\n")
+                else
+                    for index = 2, result.n do
+                        io.write(inspect(result[index], 0, {}), "\n")
+end
+end
 end
 end
 end
