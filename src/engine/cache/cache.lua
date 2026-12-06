@@ -70,3 +70,14 @@ end
 function Cache.driver()
     return mode()
 end
+
+function Cache.get(key)
+    validate_key(key)
+    if mode() == "shared" then
+        local encoded = shared_dictionary():get(key)
+        if encoded == nil then return nil end
+        local value, err = json_codec().decode(encoded)
+        assert(value ~= nil, "could not decode cached value: " .. tostring(err))
+        return value
+end
+end
