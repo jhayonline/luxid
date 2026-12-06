@@ -49,3 +49,13 @@ end
 function Client:post(path, body, query)
     return send(self, "POST", path, body, query)
 end
+
+function Client:patch(path, body, query)
+    return send(self, "PATCH", path, body, query)
+end
+
+function Client:delete(path, query)
+    return send(self, "DELETE", path, nil, query)
+end
+
+return Test
