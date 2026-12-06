@@ -42,3 +42,14 @@ function Issues.show(context)
 end
 
 local create_rules = { title = { type = "string", required = true, max = 200 } }
+
+local edit_rules = {
+  title = create_rules.title,
+  description = { type = "string", nullable = true },
+}
+
+function Issues.create(context)
+  local input = context:validate(create_rules)
+  local issue = Issue:create({ title = input.title, author_id = context.user.id })
+  return context:json(summary(issue), 201)
+end
