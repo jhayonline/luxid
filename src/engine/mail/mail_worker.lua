@@ -64,6 +64,20 @@ function Transport.send(settings, content)
         set("upload", 1)
         set("no_signal", 1)
         set("connect_timeout_ms", settings.timeout)
+        set("timeout_ms", settings.timeout)
+        set("mail_from", "<" .. settings.from .. ">")
+        set("recipients", recipients)
+        if settings.security ~= "none" then
+            set("use_ssl", 3)
+            set("verify_peer", 1)
+            set("verify_host", 2)
+            local ca = os.getenv("LUA_SSL_TRUSTED_CERTIFICATE")
+            if ca and ca ~= "" then set("ca_file", ca) end
+        end
+        if settings.username and settings.username ~= "" then
+            set("username", settings.username)
+            set("password", settings.password)
+end
 end
 )
 end
