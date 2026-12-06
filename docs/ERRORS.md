@@ -146,3 +146,11 @@ These explanations are best-effort matches against driver text. If a message doe
 | `expected a user name of at most 255 characters` | The supplied name is blank or too long. | Supply a non-blank name of at most 255 characters. |
 | `no account for this email` | A CLI account operation could not find that account. | Check the spelling and confirm the user exists in the configured database. |
 | `token revocation requires authentication` | Token revocation was called without the authenticated user's current token. | Run it through an authenticated route and use `context.user`/`context.current_token` as intended. |
+| `expected a bearer token` | A token verification helper received an empty or non-string token. | Pass the bearer token value, without the `Bearer ` prefix if calling the helper directly. |
+| `cannot load libsodium; set LUXID_SODIUM_LIB` | Password hashing cannot find libsodium. | Install libsodium or set `LUXID_SODIUM_LIB` to the library file path. Run `luxid doctor` to check it. |
+| `cannot initialize libsodium` / `cannot hash password` | The cryptographic library failed to initialize or hash a password. | Check the libsodium installation and architecture; reinstall a compatible library if needed. |
+| `cannot load a versioned OpenSSL 3 libcrypto; set LUXID_OPENSSL_LIB` | Token cryptography could not find a compatible OpenSSL 3 library. | Install OpenSSL 3 or set `LUXID_OPENSSL_LIB` to its `libcrypto` file. |
+| `cannot generate token` / `cannot hash token` | The cryptographic random/hash operation failed. | Check the OpenSSL library and system entropy; do not replace token generation with a weaker random source. |
+| `a new password is required on stdin` | The CLI did not receive a password line from standard input. | Run the account command interactively or pipe a password securely to stdin. |
+
+## Database errors and dependencies
