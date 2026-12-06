@@ -31,4 +31,12 @@ function Files.generate(directory, name, source)
         int link(const char *, const char *);
     ]]
     local pattern = directory .. "/.gen-XXXXXX"
+    local buffer = ffi.new("char[?]", #pattern + 1, pattern)
+    local descriptor = ffi.C.mkstemp(buffer)
+    assert(descriptor >= 0, "cannot stage " .. path)
+    local temporary = ffi.string(buffer)
+    local written = ffi.C.write(descriptor, source, #source)
+    local closed = ffi.C.close(descriptor)
+    local staged = written == #source and closed == 0
+    local published = staged and ffi.C.link(temporary, path) == 0
 end
