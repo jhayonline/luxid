@@ -105,3 +105,13 @@ function Query:with(name)
     query.includes[#query.includes + 1] = name
     return query
 end
+
+local function compile(self, sql, ordering, maximum)
+    local parameters = {}
+    if self.filters then
+        local conditions = {}
+        for index, filter in ipairs(self.filters) do
+            local condition = filter.sql
+end
+end
+end
