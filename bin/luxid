@@ -176,5 +176,14 @@ local function main()
         local app = project.load()
         assert(app.environment == "development", "luxid dev requires the development environment")
         local queues = dev_queues(app)
+        if #queues == 0 then return run_script("serve", port) end
+        return run_script("dev", cli_root() .. "/bin/luxid", port, unpack(queues))
+    elseif command == "test" and count == 1 then
+        load_app_environment()
+        return run_script("run_tests", cli_root() .. "/bin/luxid")
+    elseif command == "doctor" and count == 1 then
+        load_app_environment()
+        return require("engine.cli.doctor").run()
+    elseif command == "repl" and count == 1 then
 end
 end
