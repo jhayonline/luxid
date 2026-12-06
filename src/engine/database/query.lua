@@ -76,3 +76,12 @@ function Query:where(name, ...)
     query.filters[#query.filters + 1] = { sql = sql, value = value }
     return query
 end
+
+function Query:order_by(name, direction)
+    direction = direction or "asc"
+    assert(direction == "asc" or direction == "desc", "expected asc or desc")
+    local order = column(self, name) .. " " .. direction:upper()
+    local query = refine(self)
+    query.ordering = self.ordering and self.ordering .. ", " .. order or order
+    return query
+end
