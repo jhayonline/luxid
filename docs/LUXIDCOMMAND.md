@@ -188,3 +188,17 @@ Apply the queue migration before running a worker. A continuous worker runs unti
 With `--once`, check the worker output to see whether the job completed, will retry, or failed permanently. The flag controls how many jobs the worker claims in that invocation.
 
 ### `luxid jobs failed [--limit <1-100>]`
+
+Lists permanently failed jobs, newest failures first. The output includes the job ID, name, queue, attempt count, and last error. By default it shows up to 20 jobs. Pass a limit from 1 to 100 to change that.
+
+```sh
+luxid jobs failed --limit 10
+```
+
+### `luxid jobs retry <id>`
+
+Requeues a permanently failed job by its numeric ID and resets its attempt count. Fix the cause reported by `luxid jobs failed` first. The job becomes available on its original queue, where a worker can claim it.
+
+```sh
+luxid jobs retry 42
+```
