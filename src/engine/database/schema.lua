@@ -98,3 +98,7 @@ end
 function Columns:boolean(name)
     return add(self, name, "boolean")
 end
+
+function Columns:text(name)
+    return add(self, name, "text")
+end
