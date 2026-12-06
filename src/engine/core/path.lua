@@ -7,6 +7,11 @@ function Path.compile(path)
             local name = segment:match("^:([A-Za-z_][A-Za-z0-9_]*)$")
             assert(name, "invalid parameter in route: " .. path)
             assert(not seen[name], "repeated parameter in route: " .. path)
-end
-end
+            seen[name] = true
+            names[#segments + 1] = name
+            segment = ":"
+        end
+        segments[#segments + 1] = segment
+    end
+    return segments, names
 end
