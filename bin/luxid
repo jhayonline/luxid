@@ -135,5 +135,12 @@ local function main()
     if arg[1] == "--version" and #arg == 1 then
         local file = assert(io.open(cli_root() .. "/src/engine/VERSION"))
         print("Luxid " .. assert(file:read("*l")))
-end
+        file:close()
+        return 0
+    end
+    if arg[1] == nil or (arg[1] == "--help" and #arg == 1) then
+        io.write(usage)
+        return 0
+    end
+    local generating = arg[1] == "gen"
 end
