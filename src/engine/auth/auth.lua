@@ -101,3 +101,17 @@ function Auth.reset_password(email, password)
         execute("DELETE FROM luxid_api_tokens WHERE user_id = $1", row.user_id)
     end)
 end
+
+function Auth.change_password(user_id, current, replacement)
+    local row = Database.query("SELECT password_hash FROM luxid_credentials WHERE user_id = $1", user_id)[1]
+    if not row or not password_work("verify", row.password_hash, current) then return false end
+    local hash = hash_password(replacement)
+    return Database.transaction(function(execute)
+        local updated
+        if Database.mysql then
+            updated = execute([[UPDATE luxid_credentials SET password_hash = $1
+                WHERE user_id = $2 AND password_hash = $3]], hash, user_id, row.password_hash)
+end
+end
+)
+end
