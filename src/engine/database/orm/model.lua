@@ -53,8 +53,13 @@ function Model.define(name, fields)
                 if field.kind == "integer" and row[key] ~= nil then
                     row[key] = assert(tonumber(row[key]), "invalid integer column: " .. key)
                 elseif field.kind == "boolean" and row[key] ~= nil then
-end
-end
-end
-end
+                    row[key] = row[key] == true or row[key] == 1 or row[key] == "1"
+                end
+            end
+        end
+        return setmetatable(row, record)
+    end
+
+    local root = Query.new(table_name, projection, fields, record, relations)
+    local lookup = root.select_sql .. " WHERE " .. Database.identifier("id") .. " = $1"
 end
