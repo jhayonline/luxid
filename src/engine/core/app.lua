@@ -184,3 +184,13 @@ local function dispatch(self, method, path, request)
     local context = setmetatable({ params = params or {}, request = request, policies = self.policies }, Context)
     return run(route.handlers, context, method, path)
 end
+
+function App:dispatch(method, path, request)
+    local cors = self.cors
+    if cors and method == "OPTIONS" and request and request.cors_method then
+        return require("engine.http.middleware.cors").preflight(cors, request, function(requested_method)
+            return lookup(self.methods[requested_method], path) ~= nil
+        end)
+    end
+    local ok, response = xpcall(dispatch, Errors.trace, self, method, path, request)
+end
