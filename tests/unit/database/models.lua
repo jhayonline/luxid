@@ -276,3 +276,8 @@ expect(selection .. ' WHERE "status" = $1 AND "id" < $2 ORDER BY "id" DESC LIMIT
     { "open", 2, 21 }, { { id = 1, status = "open", title = title } })
 local second_page = app:dispatch("GET", "/issues", { query = { after = first_page.next_cursor } }).body
 assert(#second_page.data == 1 and second_page.data[1].id == 1 and second_page.next_cursor == nil)
+
+for _, invalid in ipairs({ "", true, { "a", "b" }, "v2_80000002", "v1_8000000z", "v1_123" }) do
+    assert(app:dispatch("GET", "/issues", { query = { after = invalid } }).status == 400)
+end
+assert(app:dispatch("GET", "/issues", { read_query = function() return {}, "truncated" end }).status == 400)
