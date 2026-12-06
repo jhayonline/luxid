@@ -80,3 +80,18 @@ These explanations are best-effort matches against driver text. If a message doe
 | `load the related model before querying: Author` | A relationship names a model that has not been registered with the relations system. | Require/register the related model before defining or using that relationship. |
 | `duplicate model: Issue` | The same model name was registered twice. | Keep one model definition for that model name and require that module consistently. |
 | `load the relationship with :with("author")` | Code read a relationship that was not eager-loaded. | Add `:with("author")` to the query before reading `record.author`. |
+
+## Models and queries
+
+| Error text | Meaning | What to do |
+| --- | --- | --- |
+| `expected a model name such as Issue` | The model name does not follow Luxid's model naming convention. | Use a name starting with an uppercase letter followed by letters or digits. |
+| `invalid model field: title` | The model field value is not a field created by `Model.field`. | Define each field with the appropriate constructor, such as `field.string()` or `field.integer()`. |
+| `expected an integer id` | A model has no required integer `id` field. | Include `id = field.integer()` in the model definition. |
+| `unknown or read-only field: ...` | A create/update payload includes an undeclared field or attempts to set `id`. | Declare the field or remove it from the write payload. IDs are assigned by the database. |
+| `required field: ...` | A required model field is missing or nil. | Supply a value, or mark the field optional in its definition if nil is allowed. |
+| `expected integer: ...`, `expected boolean: ...`, `expected string: ...` | A value has the wrong Lua type for its model field. | Pass a Lua number with no fractional part, boolean, or string as appropriate. |
+| `invalid integer column: ...` | A database row contains a value Luxid cannot convert to an integer. | Check the database column type and stored data; migrate or repair invalid rows. |
+| `update requires a loaded record` | `update` was called on a new, projected, or otherwise unloaded record. | Load the record first, or use the model query/update API intended for your operation. |
+| `record no longer exists` | A previously loaded record was removed before it could be updated. | Re-fetch the record and handle the missing-record case. |
+| `delete requires a loaded record with an id` | `delete` was called on a record without a persisted ID. | Load or create the record before deleting it. |
