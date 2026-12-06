@@ -313,3 +313,9 @@ return function()
     end
 end
 ```
+
+Run `luxid migrate` before `luxid seed demo`. Running `luxid seed` without a name invokes `src/seeders/database.lua`. Seeders write to the configured database each time you run them, so put any duplicate checks you need in the seed function.
+
+### Cache values
+
+Require `engine.cache.cache` where it is needed. The API is `get`, `put`, `remember`, `delete`, and `clear`:
