@@ -168,3 +168,12 @@ local function admin_connection()
     assert(connection, err)
     return environment, connection
 end
+
+function Mysql.create_database(name)
+    assert(type(name) == "string" and name:match("^luxid_test_[a-zA-Z0-9_]+$"), "invalid test database name")
+    local environment, connection = admin_connection()
+    local result, err = connection:execute("CREATE DATABASE `" .. name .. "` CHARACTER SET utf8mb4")
+    assert(result, err)
+    assert(connection:close())
+    assert(environment:close())
+end
