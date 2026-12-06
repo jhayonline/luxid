@@ -32,3 +32,12 @@ def database(kind, directory):
         yield env
     else:
         env.pop("LUXID_SQLITE_PATH", None)
+        env.setdefault("PGHOST", "127.0.0.1")
+        env.setdefault("PGUSER", getpass.getuser())
+        name = "luxid_release_" + uuid.uuid4().hex
+        env["PGDATABASE"] = name
+        run(["createdb", "--maintenance-db=postgres", name], env=env)
+        try:
+            yield env
+        finally:
+            run(["dropdb", "--maintenance-db=postgres", name], env=env)
