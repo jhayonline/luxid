@@ -5,3 +5,12 @@ Luxid is a Lua backend framework that runs on LuaJIT and OpenResty. This documen
 ## 1. Design at a glance
 
 Luxid combines a small request runtime with application-owned controllers, models, and migrations:
+
+- A controller owns the routes it handles and returns a `Router` from `route()`.
+- `src/application.lua` mounts routers under URL prefixes and registers model policies.
+- A handler and middleware both receive one `context` argument.
+- A handler returns a response table to finish the request. Returning `nil` passes control to the next handler.
+- Models are declared with typed fields and use the Active Record API for querying and persistence.
+- Migrations create or change the application's database schema.
+- Jobs are stored durably in the configured database and claimed by independent worker processes.
+- PostgreSQL and MySQL are server database options. SQLite is the default for new apps and is available for local development and tests.
