@@ -17,3 +17,13 @@ end
 
 return migration
 ]]
+
+function Schedule.install(app)
+    assert(not app.migrations or #app.migrations == 0, "configure app.migrations_dir to generate discoverable migrations")
+    local files = {}
+    local path, created = Jobs.install(app.migrations_dir)
+    if created then files[#files + 1] = path end
+    path, created = require("engine.database.migrations.migration_files").ensure(app.migrations_dir, "create_luxid_schedule_runs", migration)
+    if created then files[#files + 1] = path end
+    local file, err, code = io.open("src/schedule.lua", "r")
+end
