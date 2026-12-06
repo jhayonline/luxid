@@ -17,8 +17,15 @@ local function parameters(value)
                 local byte = tail:sub(index, index)
                 if byte == "\\" and index < #tail then
                     index = index + 1
-end
-end
+                    byte = tail:sub(index, index)
+                end
+                chunks[#chunks + 1] = byte
+                index = index + 1
+            end
+            if index > #tail then return nil end
+            parameter, tail = table.concat(chunks), tail:sub(index + 1)
+        else
+            local last
 end
 end
 end
