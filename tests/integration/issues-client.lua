@@ -21,3 +21,12 @@ assert(login.status == 201 and #login.body.token == 64)
 assert(login.body.expires_at == issued_at + 2592000)
 local as_sam = client:bearer(login.body.token)
 local as_lee = client:bearer(auth.issue(lee.id))
+
+local created = as_sam:post("/issues", { title = "Original title" })
+assert(created.status == 201)
+local id = created.body.id
+local path = "/issues/" .. id
+assert(Issue:find(id).author_id == sam.id)
+assert(client:patch(path, { title = "Anonymous edit" }).status == 401)
+assert(as_lee:patch(path, { title = "Changed by Lee" }).status == 403)
+assert(Issue:find(id).title == "Original title")
