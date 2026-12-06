@@ -33,3 +33,18 @@ function Validation.integer(value)
     return type(value) == "number" and value >= -2147483648 and value <= 2147483647
         and value == math.floor(value)
 end
+
+local function length(text)
+    local i, count = 1, 0
+    while i <= #text do
+        local lead = text:byte(i)
+        local size, low, high = 1, 128, 191
+        if lead == 0 then return nil
+        elseif lead < 128 then size = 1
+        elseif lead >= 194 and lead <= 223 then size = 2
+        elseif lead >= 224 and lead <= 239 then
+            size = 3
+            if lead == 224 then low = 160 elseif lead == 237 then high = 159 end
+end
+end
+end
