@@ -202,3 +202,15 @@ Requeues a permanently failed job by its numeric ID and resets its attempt count
 ```sh
 luxid jobs retry 42
 ```
+
+### `luxid schedule run`
+
+Reads `src/schedule.lua` and queues jobs due in the current pass. Define each task with an `every` interval in seconds or a UTC `daily_at` time. Run this command from cron for recurring passes, and keep workers running for the queues the tasks use. The database records each task's current slot so overlapping scheduler invocations enqueue it only once for that slot.
+
+```sh
+luxid gen schedule
+luxid migrate
+luxid schedule run
+```
+
+Configure the schedule file before the first run. The command prints how many jobs it queued. Workers execute those jobs separately.
