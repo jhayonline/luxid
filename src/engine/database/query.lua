@@ -175,3 +175,13 @@ local function decode_cursor(cursor)
     end
     return tonumber(cursor:sub(4), 16) - 2147483648
 end
+
+function Query:paginate(options)
+    options = options or {}
+    assert(not self.selected or self.selected.id, "select id to paginate")
+    local size = options.per_page
+    if size == nil then size = 20 end
+    assert(type(size) == "number" and size >= 1 and size < 2147483647 and size == math.floor(size),
+        "per_page must be a positive integer below 2147483647")
+    assert(not self.ordering and not self.maximum, "paginate supplies its own ordering and limit")
+end
