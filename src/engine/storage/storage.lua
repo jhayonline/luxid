@@ -78,3 +78,12 @@ local function parent(root, parts, create_dirs)
     end
     return fd, parts[#parts]
 end
+
+local function temporary_name()
+    local file, err = io.open("/dev/urandom", "rb")
+    if not file then return nil, err end
+    local bytes = file:read(12)
+    file:close()
+    if not bytes or #bytes ~= 12 then return nil, "cannot generate storage temporary name" end
+    return ".upload-" .. bytes:gsub(".", function(byte) return ("%02x"):format(byte:byte()) end)
+end
