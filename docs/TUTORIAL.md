@@ -264,3 +264,14 @@ function Todos.edit(context)
     return context:json(present(todo))
 end
 ```
+
+Add delete:
+
+```lua
+function Todos.remove(context)
+    local todo, response = find_authorized(context, "delete")
+    if response then return response end
+    todo:delete()
+    return context:no_content()
+end
+```
