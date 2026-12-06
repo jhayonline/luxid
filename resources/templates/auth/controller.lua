@@ -5,3 +5,8 @@ local auth = require("engine.auth.auth")
 require("AUTH_MODEL_MODULE")
 
 local Tokens = {}
+
+local credentials = {
+    email = { type = "string", required = true, max = 254 },
+    password = { type = "string", required = true, max = 1024 },
+}
