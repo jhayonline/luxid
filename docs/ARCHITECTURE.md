@@ -31,3 +31,9 @@ flowchart TD
     MW --> RESP[Response table]
     RESP --> JSON[engine.runtime.openresty encodes JSON]
 ```
+
+## 2. Repository layout
+
+`src/application.lua` is the app loaded by application commands run from this checkout. It points to `examples/issues`. New apps use `src/application.lua` alongside `src/controllers/`, `src/models/`, `src/policies/`, `src/migrations/`, `src/jobs/`, `src/tests/`, and `src/services/`. The checkout keeps the engine in `src/engine/`, the executable in `bin/luxid`, and shell helpers in `scripts/`. Generated apps bundle these framework files under `.luxid/current/`.
+
+### Application files
