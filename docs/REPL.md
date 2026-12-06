@@ -102,3 +102,15 @@ An unknown model key usually means the file is outside `src/models/` or failed t
 ## Create, update, and delete records
 
 The REPL allows writes. Use the same model methods as application code:
+
+```lua
+issue = models.issues:create({ title = "Check the import", status = "open" })
+issue:update({ status = "closed" })
+issue:delete()
+```
+
+Model writes validate declared fields and their Lua types. The database may enforce additional required fields, foreign keys, and unique constraints. For nullable fields, use `db.NULL` to write SQL `NULL` when needed. Do not use these examples against production unless you intentionally want to change production data.
+
+## Run SQL directly
+
+`db.query(sql, ...)` executes one SQL statement and binds values using `$1`, `$2`, and so on. Results are returned as a Lua table of rows:
