@@ -77,3 +77,10 @@ def preflight(port, workload, env):
         assert request(conn, "GET", "/issues/2")[0] == 404
         if workload == "writes":
             before = int(sql(env,"SELECT count(*) FROM issues"))
+            token = env["LUXID_WRITE_TOKEN"]
+            assert request(conn,"POST","/issues",{"title":"x"})[0] == 401
+            assert request(conn,"POST","/issues",{"title":" "},token)[0] == 422
+            status,body,_ = request(conn,"POST","/issues",{"title":"Benchmark issue"},token)
+            assert status == 201 and body == {"id":body["id"],"title":"Benchmark issue","status":"open"}
+            assert int(sql(env,"SELECT count(*) FROM issues")) == before+1
+
