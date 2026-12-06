@@ -341,3 +341,14 @@ Under OpenResty, Luxid uses the `luxid_cache` shared dictionary, which is shared
 ### Allow a frontend on another origin
 
 Set `cors` in the options passed to `App.new` in `src/application.lua`:
+
+```lua
+cors = {
+    origins = { "http://localhost:5173", "https://app.example.com" },
+    allow_headers = { "Content-Type", "Authorization" },
+    expose_headers = { "Retry-After" },
+    max_age = 600,
+},
+```
+
+Use exact origins with a scheme and an optional port. Add `credentials = true` for credentialed requests from listed origins. Use `origins = { "*" }` for a public API without credentialed CORS. Luxid answers `OPTIONS` preflights automatically for matching routes and allows only the configured request headers. It sends `Vary: Origin` so caches can distinguish responses for different origins. Ordinary requests from other origins receive no CORS permission header. Keep auth and policies on protected routes. [CORS behavior in browsers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
