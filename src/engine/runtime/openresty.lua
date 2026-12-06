@@ -51,5 +51,12 @@ local function encode(response)
     if response.download_name then return body end
     if response.is_array and #body == 0 then body = json.empty_array end
     if response.is_page then
+        body = {
+            data = #body.data == 0 and json.empty_array or body.data,
+            next_cursor = body.next_cursor or json.null,
+        }
+    end
+    return json.encode(body)
 end
-end
+
+local OpenResty = {}
