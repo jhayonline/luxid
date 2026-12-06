@@ -55,8 +55,6 @@ local function cli_root()
 end
 
 local function load_app_environment()
-    local root = cli_root()
-    package.path = root .. "/src/?.lua;./?.lua;./?/init.lua;" .. package.path
     local app = io.open(require("engine.core.project").application_path(), "r")
     if app then
         app:close()
@@ -110,7 +108,11 @@ local function dev_queues(app)
     return queues
 end
 
+local Output
+
 local function main()
+    package.path = cli_root() .. "/src/?.lua;./?.lua;./?/init.lua;" .. package.path
+    Output = require("engine.cli.output")
     if arg[1] ~= "new" and arg[1] ~= "upgrade" then
         local bundled = ".luxid/current/bin/luxid"
         local file = io.open(bundled, "r")
@@ -134,12 +136,12 @@ local function main()
     end
     if arg[1] == "--version" and #arg == 1 then
         local file = assert(io.open(cli_root() .. "/src/engine/VERSION"))
-        print("Luxid " .. assert(file:read("*l")))
+        Output.line("Luxid " .. assert(file:read("*l")), "heading")
         file:close()
         return 0
     end
     if arg[1] == nil or (arg[1] == "--help" and #arg == 1) then
-        io.write(usage)
+        Output.usage(usage)
         return 0
     end
     local generating = arg[1] == "gen"
@@ -147,7 +149,7 @@ local function main()
     local command, action = arg[first], arg[first + 1]
     local count = #arg - first + 1
     if (generating and not generators[command]) or (not generating and generators[command] and command ~= "schedule") then
-        io.stderr:write(usage)
+        Output.usage(usage, io.stderr)
         return 2
     end
 
@@ -159,14 +161,14 @@ local function main()
         return run_script("account", action, arg[first + 2])
     elseif command == "new" and count == 2 then
         if not action:match("^[a-zA-Z0-9][a-zA-Z0-9_-]*$") then
-            io.stderr:write("Expected an application directory name such as tracker or issue-tracker\n")
+            Output.error("Expected an application directory name such as tracker or issue-tracker", "")
             return 2
         end
         return run_script("new_app", action)
     elseif command == "dev" then
         local port = dev_port()
         if not port then
-            io.stderr:write("Usage: luxid dev [--port <1-65535>]\n")
+            Output.line("Usage: luxid dev [--port <1-65535>]", "heading", io.stderr)
             return 2
         end
         load_app_environment()
@@ -190,26 +192,26 @@ local function main()
     elseif command == "request" and count == 2 then
         load_app_environment()
         local path = require("engine.validation.validation").generate(action)
-        print("Created " .. path)
-        print(string.format('Add rules and pass require("src.requests.%s") to context:validate().', action))
+        Output.created({ path })
+        Output.line(string.format('Add rules and pass require("src.requests.%s") to context:validate().', action))
         return 0
     elseif command == "factory" and count == 2 then
         load_app_environment()
         local path = require("engine.database.seeding.factory").generate(action)
-        print("Created " .. path)
-        print("Add default attributes, then use Model:factory():make() or Model:factory():create().")
+        Output.created({ path })
+        Output.line("Add default attributes, then use Model:factory():make() or Model:factory():create().")
         return 0
     elseif command == "seeder" and count == 2 then
         load_app_environment()
         local path = require("engine.database.seeding.seeder").generate(action)
-        print("Created " .. path)
-        print("Add seed data, then run luxid migrate and luxid seed " .. action .. ".")
+        Output.created({ path })
+        Output.line("Add seed data, then run luxid migrate and luxid seed " .. action .. ".")
         return 0
     elseif command == "seed" and (count == 1 or count == 2) then
         load_app_environment()
         require("engine.core.project").load()
         require("engine.database.seeding.seeder").run(action)
-        print("Ran seeder " .. (action or "database"))
+        Output.line("Ran seeder " .. (action or "database"), "success")
         return 0
     end
 
@@ -219,24 +221,23 @@ local function main()
         local schedule = require("engine.scheduling.schedule")
         if generating then
             local files = schedule.install(app)
-            for _, path in ipairs(files) do print("Created " .. path) end
-            if #files == 0 then print("Schedule setup files already exist") end
-            print("Add jobs to src/schedule.lua, apply migrations with luxid migrate, then run luxid schedule run.")
+            if #files == 0 then Output.line("Schedule setup files already exist", "heading") else Output.created(files) end
+            Output.next_steps({ "Add jobs to src/schedule.lua.", "Apply migrations with luxid migrate.", "Run luxid schedule run." })
         else
             local queued = schedule.run()
-            print(string.format("%d scheduled %s queued", queued, queued == 1 and "job" or "jobs"))
+            Output.line(string.format("%d scheduled %s queued", queued, queued == 1 and "job" or "jobs"), "success")
         end
         return 0
     elseif command == "job" and count == 2 then
         load_app_environment()
         local path, migration, created = require("engine.queue.jobs").generate(action)
-        print("Created " .. path)
-        if created then print("Created " .. migration) end
-        print("1. Add the job's work to the function in " .. path .. ".")
-        if not migration then print("   Check that your explicit migration list creates the jobs table.") end
-        print("2. Apply pending migrations with luxid migrate.")
-        print(string.format('3. Queue it with require("engine.queue.jobs").push(%q, payload).', action))
-        print("4. Start a worker with luxid jobs work.")
+        Output.created(created and { path, migration } or { path })
+        local steps = { "Add the job's work to the function in " .. path .. "." }
+        if not migration then steps[#steps + 1] = "Check that your explicit migration list creates the jobs table." end
+        steps[#steps + 1] = "Apply pending migrations with luxid migrate."
+        steps[#steps + 1] = string.format('Queue it with require("engine.queue.jobs").push(%q, payload).', action)
+        steps[#steps + 1] = "Start a worker with luxid jobs work."
+        Output.next_steps(steps)
         return 0
     elseif command == "queue-migration" and count == 1 then
         load_app_environment()
@@ -244,11 +245,16 @@ local function main()
         assert(not app.migrations or #app.migrations == 0,
             "configure app.migrations_dir to generate discoverable migrations")
         local migration, created = require("engine.queue.jobs").install(app.migrations_dir)
-        print((created and "Created " or "Queue migration already exists: ") .. migration)
-        print("Next steps:")
-        print("1. Apply the queue table with luxid migrate.")
-        print("2. Create a job handler with luxid gen job <name>.")
-        print("3. Start a worker with luxid jobs work.")
+        if created then
+            Output.created({ migration })
+        else
+            Output.line("Queue migration already exists: " .. migration, "heading")
+        end
+        Output.next_steps({
+            "Apply the queue table with luxid migrate.",
+            "Create a job handler with luxid gen job <name>.",
+            "Start a worker with luxid jobs work.",
+        })
         return 0
     elseif command == "jobs" then
         if action == "failed" then
@@ -256,30 +262,34 @@ local function main()
             if count == 4 and arg[first + 2] == "--limit" and arg[first + 3] and arg[first + 3]:match("^%d+$") then
                 limit = tonumber(arg[first + 3])
             elseif count ~= 2 then
-                io.stderr:write("Usage: luxid jobs failed [--limit <1-100>]\n")
+                Output.line("Usage: luxid jobs failed [--limit <1-100>]", "heading", io.stderr)
                 return 2
             end
             if limit < 1 or limit > 100 then
-                io.stderr:write("--limit must be from 1 to 100\n")
+                Output.error("--limit must be from 1 to 100", "")
                 return 2
             end
             load_app_environment()
             require("engine.core.project").load()
             local jobs = require("engine.queue.jobs").failed(limit)
-            if #jobs == 0 then print("No failed jobs") end
+            if #jobs == 0 then
+                Output.line("No failed jobs", "success")
+            elseif Output.interactive() then
+                Output.line("Failed jobs", "heading")
+            end
             for _, job in ipairs(jobs) do
-                print(string.format("#%s  %s  queue=%s  attempts=%s  %s",
-                    tostring(job.id), job.name, job.queue, tostring(job.attempts), tostring(job.last_error or "")))
+                Output.status("#" .. job.id, string.format(" %s  queue=%s  attempts=%s  %s",
+                    job.name, job.queue, tostring(job.attempts), tostring(job.last_error or "")), "command")
             end
             return 0
         elseif action == "retry" and count == 3 and arg[first + 2] and arg[first + 2]:match("^%d+$") then
             load_app_environment()
             require("engine.core.project").load()
             if require("engine.queue.jobs").retry(tonumber(arg[first + 2])) then
-                print("Job queued for retry")
+                Output.line("Job queued for retry", "success")
                 return 0
             end
-            io.stderr:write("No failed job found with id #" .. arg[first + 2] .. "\n")
+            Output.error("No failed job found with id #" .. arg[first + 2], "")
             return 1
         elseif action == "work" then
             load_app_environment()
@@ -295,12 +305,12 @@ local function main()
                 elseif arg[index] == "--sleep" and arg[index + 1] then
                     options.sleep = tonumber(arg[index + 1])
                     if not options.sleep or options.sleep < 0.1 or options.sleep > 60 then
-                        io.stderr:write("--sleep must be between 0.1 and 60 seconds\n")
+                        Output.error("--sleep must be between 0.1 and 60 seconds", "")
                         return 2
                     end
                     index = index + 2
                 else
-                    io.stderr:write("Usage: luxid jobs work [--once] [--queue <name>] [--sleep <seconds>]\n")
+                    Output.line("Usage: luxid jobs work [--once] [--queue <name>] [--sleep <seconds>]", "heading", io.stderr)
                     return 2
                 end
             end
@@ -315,7 +325,7 @@ local function main()
     local auth = command == "auth" and count == 1
     local controller = command == "controller" and count == 2
     if not list and not migrate and not generate and not controller and not prune and not auth then
-        io.stderr:write(usage)
+        Output.usage(usage, io.stderr)
         return 2
     end
 
@@ -324,10 +334,14 @@ local function main()
     local registered = app.migrations and #app.migrations > 0 and app.migrations
     if prune then
         local count = require("engine.auth.auth").prune()
-        print(string.format("%d %s pruned", count, count == 1 and "token" or "tokens"))
+        Output.line(string.format("%d %s pruned", count, count == 1 and "token" or "tokens"), "success")
     elseif list then
-        for _, route in ipairs(app:routes()) do
-            print(string.format("%-6s %s", route.method, route.path))
+        local routes = app:routes()
+        if Output.interactive() then
+            Output.line(#routes > 0 and "Routes" or "No routes registered", "heading")
+        end
+        for _, route in ipairs(routes) do
+            Output.status(route.method, route.path, "command", 6)
         end
     elseif generate or controller or auth then
         assert(not registered, "configure app.migrations_dir to generate discoverable migrations")
@@ -338,42 +352,47 @@ local function main()
             local paths = files.paths(name)
             local application = require("engine.core.project").application_path()
             local prefix = auth and "/" or "/" .. name
-            print("Created:")
-            print("  " .. paths.model)
-            print("  " .. paths.controller)
-            print("  " .. paths.test)
-            print("  " .. migration)
-            print(string.format("Mounted %s at %s in %s", files.module(paths.controller), prefix, application))
-            print("Next steps:")
+            Output.created({ paths.model, paths.controller, paths.test, migration })
+            Output.line(string.format("Mounted %s at %s in %s", files.module(paths.controller), prefix, application), "heading")
             if controller then
-                print("1. Add the fields to " .. paths.model .. " and " .. migration .. ".")
-                print("2. Apply the table with luxid migrate.")
-                print("3. Run luxid test to check the mounted endpoint.")
+                Output.next_steps({
+                    "Add the fields to " .. paths.model .. " and " .. migration .. ".",
+                    "Apply the table with luxid migrate.",
+                    "Run luxid test to check the mounted endpoint.",
+                })
             else
-                print("1. Apply the auth tables with luxid migrate.")
-                print("2. Run luxid test to exercise sign-in, bearer auth, and password changes.")
-                print("3. Run luxid doctor if password hashing or database setup is not ready.")
+                Output.next_steps({
+                    "Apply the auth tables with luxid migrate.",
+                    "Run luxid test to exercise sign-in, bearer auth, and password changes.",
+                    "Run luxid doctor if password hashing or database setup is not ready.",
+                })
             end
         else
             local migration = require("engine.database.migrations.migration_files").generate(app.migrations_dir, action)
-            print("Created " .. migration)
-            print("Next steps:")
-            print("1. Edit " .. migration .. " and define its up(schema) and down(schema) changes.")
-            print("2. Apply it with luxid migrate.")
-            print("3. Run luxid test to check feature behavior against the migrated schema.")
+            Output.created({ migration })
+            Output.next_steps({
+                "Edit " .. migration .. " and define its up(schema) and down(schema) changes.",
+                "Apply it with luxid migrate.",
+                "Run luxid test to check feature behavior against the migrated schema.",
+            })
         end
     else
         local rollback = action == "rollback"
         local count = require("engine.database.migrations.migrations").run(registered or app.migrations_dir, rollback and "down" or "up")
         local noun = count == 1 and "migration" or "migrations"
-        print(string.format("%d %s %s", count, noun, rollback and "rolled back" or "applied"))
+        local message = string.format("%d %s %s", count, noun, rollback and "rolled back" or "applied")
+        Output.line(message, count > 0 and "success" or "heading")
     end
     return 0
 end
 
 local ok, status = pcall(main)
 if not ok then
-    io.stderr:write("luxid: ", tostring(status), "\n")
+    if Output then
+        Output.error(tostring(status), "luxid: ")
+    else
+        io.stderr:write("luxid: ", tostring(status), "\n")
+    end
     os.exit(1)
 end
 os.exit(status)

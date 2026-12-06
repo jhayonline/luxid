@@ -1,9 +1,11 @@
+local Output = require("engine.cli.output")
 local Doctor = {}
 
 local failed = false
+local tones = { PASS = "success", FAIL = "error", INFO = "command" }
 
 local function report(status, name, detail)
-    io.write(string.format("%-5s %s: %s\n", status, name, detail))
+    Output.status(status, name .. ": " .. detail, tones[status], 5)
     if status == "FAIL" then failed = true end
 end
 
@@ -48,6 +50,7 @@ end
 
 function Doctor.run()
     failed = false
+    if Output.interactive() then Output.line("Environment checks", "heading") end
     local openresty_lua = ";/opt/homebrew/opt/openresty/lualib/?.lua;/usr/local/opt/openresty/lualib/?.lua;/usr/local/openresty/lualib/?.lua"
     local openresty_c = ";/opt/homebrew/opt/openresty/lualib/?.so;/usr/local/opt/openresty/lualib/?.so;/usr/local/openresty/lualib/?.so"
     package.path = package.path .. openresty_lua
