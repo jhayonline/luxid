@@ -58,3 +58,14 @@ def live_flow(port, server_log):
         call("POST", "/issues", 401, {"title": "revoked"}, sam)
         assert call("GET", path, 200) == issue
 
+
+def multiworker(port, env):
+    with ExitStack() as stack:
+        peers = {}
+        for _ in range(128):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            _, _, headers = request(conn, "GET", "/missing")
+            pid = headers["X-Luxid-Worker"]
+            assert pid
+            if pid in peers:
+                conn.close()
