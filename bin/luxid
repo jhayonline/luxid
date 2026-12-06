@@ -219,6 +219,13 @@ local function main()
         local schedule = require("engine.scheduling.schedule")
         if generating then
             local files = schedule.install(app)
-end
+            for _, path in ipairs(files) do print("Created " .. path) end
+            if #files == 0 then print("Schedule setup files already exist") end
+            print("Add jobs to src/schedule.lua, apply migrations with luxid migrate, then run luxid schedule run.")
+        else
+            local queued = schedule.run()
+            print(string.format("%d scheduled %s queued", queued, queued == 1 and "job" or "jobs"))
+        end
+        return 0
 end
 end
