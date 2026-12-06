@@ -59,6 +59,8 @@ Long-lived OpenResty workers load controllers and assemble route matchers and ha
 
 ## Creating an application
 
+Install a tagged release or use a local checkout. [Installation guide](docs/INSTALL.md)
+
 See [LUXIDCOMMAND.md](docs/LUXIDCOMMAND.md) for the complete CLI reference. The [LuaLS guide](docs/LUALS.md) covers editor completion and project-specific record fields. To use Luxid with a coding agent, see the [coding agent guide](docs/AGENT.md).
 
 If you’re working on Luxid itself, start with the [repository navigation guide](docs/REPONAVIGATION.md).
