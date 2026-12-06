@@ -1,0 +1,11 @@
+local auth = require("engine.auth.auth")
+local client = require("engine.testing.test").client()
+local email, password = "member@example.test", "generated test passphrase"
+local id = auth.provision("Member", email, password)
+local login = client:post("/tokens", { email = email, password = password })
+assert(login.status == 201, "POST /tokens: expected 201, got " .. login.status)
+local member = client:bearer(login.body.token)
+local me = member:get("/me")
+assert(me.status == 200 and me.body.id == id)
+assert(member:delete("/tokens/current").status == 204)
+assert(member:get("/me").status == 401)
